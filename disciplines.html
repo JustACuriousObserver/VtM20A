@@ -1,0 +1,1099 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Disciplines — VtM Reference</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Crimson+Text:ital,wght@0,400;0,600;1,400&display=swap');
+
+  *{margin:0;padding:0;box-sizing:border-box}
+
+  body{
+    font-family:'Crimson Text',Georgia,serif;
+    background:#0a0a0a;
+    color:#d4c4a0;
+    min-height:100vh;
+    background-image:
+      radial-gradient(ellipse at 20% 50%, rgba(80,0,0,0.15) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 50%, rgba(80,0,0,0.1) 0%, transparent 60%);
+  }
+
+  /* ── Layout ── */
+  .page-header{
+    text-align:center;padding:28px 20px 18px;
+    border-bottom:1px solid #2a1212;
+    background:linear-gradient(180deg,rgba(60,10,10,0.3),transparent);
+    position:sticky;top:0;z-index:100;
+    backdrop-filter:blur(10px);
+    -webkit-backdrop-filter:blur(10px);
+    background-color:rgba(10,10,10,0.85);
+  }
+  .page-header h1{
+    font-family:'Cinzel',serif;font-size:1.8em;font-weight:700;
+    color:#c4a46c;letter-spacing:3px;text-transform:uppercase;
+    text-shadow:0 0 20px rgba(180,120,50,0.3);
+  }
+  .page-header .subtitle{
+    font-size:0.85em;color:#6a5a40;margin-top:4px;letter-spacing:1px;
+    font-style:italic;
+  }
+
+  .header-controls{
+    display:flex;justify-content:center;align-items:center;gap:16px;
+    margin-top:12px;flex-wrap:wrap;
+  }
+
+  .lang-toggle{
+    display:flex;border:1px solid #3a2020;border-radius:3px;overflow:hidden;
+  }
+  .lang-toggle button{
+    padding:6px 16px;background:transparent;border:none;
+    color:#6a5a40;font-family:'Cinzel',serif;font-size:0.7em;
+    letter-spacing:1px;text-transform:uppercase;cursor:pointer;
+    transition:all .3s;
+  }
+  .lang-toggle button.active{
+    background:#4a1515;color:#c4a46c;
+  }
+  .lang-toggle button:hover:not(.active){
+    color:#b0a080;
+  }
+
+  .back-link{
+    font-family:'Cinzel',serif;font-size:0.7em;
+    color:#6a4a4a;letter-spacing:1px;text-decoration:none;
+    border:1px solid #3a2020;padding:6px 14px;border-radius:3px;
+    transition:all .3s;
+  }
+  .back-link:hover{color:#aa6a6a;border-color:#7a3030}
+
+  .layout{
+    display:flex;min-height:calc(100vh - 120px);
+    max-width:1160px;margin:0 auto;
+  }
+
+  /* ── Sidebar ── */
+  .sidebar{
+    width:260px;min-width:260px;
+    border-right:1px solid #2a1212;
+    background:rgba(15,10,10,0.6);
+    padding:20px 0;
+    position:sticky;top:110px;
+    height:calc(100vh - 110px);
+    overflow-y:auto;
+  }
+  .sidebar h2{
+    font-family:'Cinzel',serif;font-size:0.75em;
+    color:#6a5a40;letter-spacing:2px;text-transform:uppercase;
+    padding:0 20px 12px;border-bottom:1px solid #1a1212;
+    margin-bottom:8px;
+  }
+  .sidebar-item{
+    display:block;width:100%;text-align:left;
+    padding:10px 20px;background:transparent;border:none;
+    color:#8a7a5a;font-family:'Crimson Text',serif;font-size:1em;
+    cursor:pointer;transition:all .2s;border-left:3px solid transparent;
+  }
+  .sidebar-item:hover{
+    color:#d4c4a0;background:rgba(80,20,20,0.15);
+  }
+  .sidebar-item.active{
+    color:#c4a46c;border-left-color:#8a3030;
+    background:rgba(80,20,20,0.2);
+  }
+  .sidebar-item .dots{
+    font-size:0.8em;color:#5a4a30;margin-right:2px;
+  }
+
+  /* ── Main Content ── */
+  .main{
+    flex:1;padding:32px 40px 60px;max-width:900px;
+  }
+
+  .discipline-header{
+    margin-bottom:32px;
+    padding-bottom:24px;
+    border-bottom:1px solid #2a1212;
+  }
+  .discipline-title{
+    font-family:'Cinzel',serif;font-size:1.6em;font-weight:700;
+    color:#c4a46c;letter-spacing:2px;text-transform:uppercase;
+    text-shadow:0 0 15px rgba(180,120,50,0.2);
+  }
+  .discipline-clans{
+    font-size:0.95em;color:#8a7a5a;margin-top:8px;
+  }
+  .discipline-clans strong{color:#a08a60}
+  .discipline-desc{
+    margin-top:16px;font-size:1.05em;line-height:1.7;
+    color:#b8a880;
+  }
+
+  /* ── Power Cards ── */
+  .power-card{
+    border:1px solid #2a1a1a;border-radius:4px;
+    margin-bottom:16px;
+    background:linear-gradient(180deg,rgba(20,15,10,0.6),rgba(15,10,8,0.4));
+    overflow:hidden;
+    transition:border-color .3s;
+  }
+  .power-card:hover{border-color:#3a2020}
+
+  .power-header{
+    display:flex;align-items:center;gap:12px;
+    padding:14px 20px;cursor:pointer;
+    transition:background .2s;
+    user-select:none;
+  }
+  .power-header:hover{background:rgba(80,20,20,0.1)}
+
+  .power-dots{
+    font-size:1.1em;color:#8a3030;min-width:90px;
+    letter-spacing:1px;
+  }
+  .power-name{
+    font-family:'Cinzel',serif;font-size:1em;font-weight:700;
+    color:#c4a46c;letter-spacing:1px;
+    flex:1;
+  }
+  .power-level{
+    font-family:'Cinzel',serif;font-size:0.7em;
+    color:#5a4a30;letter-spacing:1px;text-transform:uppercase;
+  }
+  .power-chevron{
+    color:#5a4a30;transition:transform .3s;font-size:0.8em;
+  }
+  .power-card.open .power-chevron{transform:rotate(180deg)}
+
+  .power-body{
+    display:none;
+    padding:0 20px 20px;
+    border-top:1px solid #1a1212;
+  }
+  .power-card.open .power-body{display:block}
+
+  .power-body h4{
+    font-family:'Cinzel',serif;font-size:0.75em;
+    color:#8a3030;letter-spacing:2px;text-transform:uppercase;
+    margin:20px 0 10px;
+  }
+  .power-body h4:first-child{margin-top:16px}
+
+  .power-body p{
+    font-size:1em;line-height:1.75;color:#b8a880;
+    margin-bottom:10px;
+  }
+  .power-body strong{color:#c4a46c}
+
+  /* ── Tables ── */
+  .vtm-table{
+    width:100%;border-collapse:collapse;
+    margin:12px 0 16px;
+    font-size:0.95em;
+  }
+  .vtm-table th{
+    font-family:'Cinzel',serif;font-size:0.75em;
+    color:#8a7a5a;letter-spacing:1px;text-transform:uppercase;
+    text-align:left;padding:8px 12px;
+    border-bottom:2px solid #3a2020;
+    background:rgba(40,15,15,0.3);
+  }
+  .vtm-table td{
+    padding:8px 12px;
+    border-bottom:1px solid #1a1212;
+    color:#b8a880;
+    vertical-align:top;
+  }
+  .vtm-table tr:hover td{
+    background:rgba(80,20,20,0.08);
+  }
+
+  /* ── Aura color swatches ── */
+  .aura-swatch{
+    display:inline-block;width:14px;height:14px;
+    border-radius:50%;border:1px solid #3a2a2a;
+    vertical-align:middle;margin-right:6px;
+  }
+
+  /* ── Special section (Seeing the Unseen) ── */
+  .special-section{
+    border:1px solid #2a2a1a;border-radius:4px;
+    margin-bottom:24px;padding:20px;
+    background:linear-gradient(180deg,rgba(30,25,15,0.4),rgba(15,12,8,0.3));
+  }
+  .special-section h3{
+    font-family:'Cinzel',serif;font-size:0.95em;font-weight:700;
+    color:#c4a46c;letter-spacing:1px;margin-bottom:14px;
+  }
+  .special-section p{
+    font-size:1em;line-height:1.75;color:#b8a880;margin-bottom:10px;
+  }
+  .special-section strong{color:#c4a46c}
+
+  /* ── Mobile ── */
+  .mobile-nav{display:none}
+
+  @media(max-width:800px){
+    .sidebar{display:none}
+    .main{padding:20px 16px 40px}
+    .mobile-nav{
+      display:block;padding:12px 16px;
+      border-bottom:1px solid #2a1212;
+      background:rgba(15,10,10,0.8);
+    }
+    .mobile-select{
+      width:100%;padding:10px 14px;
+      background:#1a1a1a;border:1px solid #2a1a1a;
+      color:#d4c4a0;font-family:'Crimson Text',serif;
+      font-size:1em;border-radius:3px;
+    }
+    .mobile-select:focus{outline:none;border-color:#6a3030}
+    .page-header h1{font-size:1.4em}
+  }
+
+  /* ── Scrollbar ── */
+  ::-webkit-scrollbar{width:6px}
+  ::-webkit-scrollbar-track{background:#0a0a0a}
+  ::-webkit-scrollbar-thumb{background:#3a2020;border-radius:3px}
+
+  /* ── Animations ── */
+  .power-body{animation:fadeIn .3s ease-out}
+  @keyframes fadeIn{
+    from{opacity:0;transform:translateY(-4px)}
+    to{opacity:1;transform:translateY(0)}
+  }
+
+  .hidden{display:none!important}
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <h1>Disciplines</h1>
+  <div class="subtitle">Vampire: The Masquerade — 20th Anniversary Edition</div>
+  <div class="header-controls">
+    <a href="index.html" class="back-link">← Index</a>
+    <div class="lang-toggle">
+      <button class="active" onclick="setLang('en')">EN</button>
+      <button onclick="setLang('ru')">RU</button>
+    </div>
+  </div>
+</div>
+
+<div class="mobile-nav">
+  <select class="mobile-select" id="mobileSelect" onchange="selectDiscipline(this.value)">
+  </select>
+</div>
+
+<div class="layout">
+  <nav class="sidebar">
+    <h2 data-en="Disciplines" data-ru="Дисциплины">Disciplines</h2>
+    <div id="sidebarList"></div>
+  </nav>
+
+  <main class="main" id="mainContent">
+    <!-- Content injected by JS -->
+  </main>
+</div>
+
+<script>
+// ════════════════════════════════════════
+// DATA
+// ════════════════════════════════════════
+
+const DISCIPLINES = {
+  animalism: {
+    name: { en: 'Animalism', ru: 'Анимализм' },
+    clans: { en: 'Gangrel, Nosferatu, Ravnos, Tzimisce', ru: 'Гангрел, Носферату, Равнос, Цимисхи' },
+    description: {
+      en: `<p>The Beast resides within all creatures, from scuttling cockroaches to scabrous rats up through untamed wolves and even powerful Kindred elders. Animalism allows the vampire to amplify his intensely primordial nature. He can not only communicate with animals, but can also force his will upon them, directing such beasts to do as he commands. As the vampire grows in power, he can even control the Beast within mortals and other supernaturals.</p>
+<p>Beasts grow distinctly agitated in the presence of a vampire who lacks this Discipline or the Skill of Animal Ken, often to the point of attacking or running from the vampire. In contrast, vampires possessing Animalism exude a dominant vibe to lower creatures, which attracts them.</p>
+<p>Animalism is commonly found with vampires of the Gangrel and Nosferatu Clans. <strong>Manipulation</strong> and <strong>Charisma</strong> are important for the use of Animalism powers; the stronger the vampire's personality, the more influence he has over animals.</p>`,
+      ru: `<p>Зверь сидит во всех существах, от кормящих тараканов до непослушных крыс, и до необузданных волков и даже могущественных древних Сородичах. Анимализм позволяет вампиру усилить свою сверхестественную первобытную природу. Он может не только общаться с животными, но и навязывать им свою волю, направляя таких зверей делать то, что он приказывает. По мере того как вампир становится сильнее, он может даже контролировать Зверя сидящего внутри смертных и других сверхъестественных существ.</p>
+<p>Звери явно возбуждаются в присутствии вампира, которому не хватает этой дисциплины или навыка <strong>Знание Животных</strong>, часто до такой степени, что они нападают на вампира или убегают от него. И наоборот, Сородичи, обладающие анимализмом, производит на животных успокаивающее воздействие — мало того, они часто приятгивают животных.</p>
+<p>Анимализм часто встречается у вампиров из кланов Гангрел и Носферату. <strong>Манипуляция</strong> и <strong>Харизма</strong> важны для использования сил анимализма; чем сильнее личность вампира, тем больше влияния у него на животных.</p>`
+    },
+    powers: [
+      {
+        level: 1, dots: '•',
+        name: { en: 'Feral Whispers', ru: 'Шепоты Зверя' },
+        description: {
+          en: `<p>This power is the basis from which all other Animalism abilities grow. The vampire creates an empathic connection with a beast, thereby allowing him to communicate or issue simple commands. The Kindred locks eyes with the animal, transmitting his desires through sheer force of will. Although it isn't necessary to actually "speak" in chirps, hisses, or barks, some vampires find that doing so helps strengthen the connection with the animal. Eye contact must be maintained the entire time; if it's broken, the Kindred must re-establish contact to continue communication.</p>
+<p>The simpler the creature, the more difficult it becomes to connect with the animal's Beast. Mammals, predatory birds, and larger reptiles are relatively easy to communicate with. Insects, invertebrates, and most fish are just too simple to connect with.</p>
+<p>Feral Whispers provides no guarantees that an animal will want to deal with the vampire, nor does it ensure that the animal will pursue any requests the vampire makes of it. Still, it does at least make the creature better disposed toward the Kindred. The manner in which the vampire presents his desires to the animal often depends on the type of creature. A Kindred can often bully smaller beasts into heeding commands, but he's better off couching orders for large predators as requests.</p>
+<p>If the vampire successfully uses the power, the animal performs the command to the best of its ability and intellect. Only the very brightest creatures understand truly complex directives (orders dealing with conditional situations or requiring abstract logic). Commands that the animal does understand remain deeply implanted, however, and guide its behavior for some time.</p>`,
+          ru: `<p>Эта способность — основа, из которой произрастает все могущество Анимализма. Вампир создает эмпатическую связь с животным, что позволяет ему обащаться с ним или внушать ему простые команды. Сородич заглядывает в глаза животному, передавая свои желания одной лишь силой воли. Хотя нет никакой необходимости «говорить» чирикая, шипя или гавкая, некоторые вампиры находят, что это помогает им усилить связь с животным. Смотреть в глаза нужно непрерывно; если взгляд отведен, Сородичу придется вновь заглянуть в глаза животному, чтобы восстановить контакт.</p>
+<p>Поскольку «Шепоты Зверя» требуют визуального контакта, способность не подействует на животных, которые не могут видеть. Вдобавок, чем примитивнее животное, тем сложнее установить контакт с его внутренним Зверем. Относительно легко общаться с млекопитающими, хищными птицами и большими рептилиями. Насекомые, беспозвоночные и большинство видов рыб (возможно, за исключением самых крупных, вроде акул) слишком примитивны, их внутренний зверь слишком слаб, чтобы можно было связаться с ним.</p>
+<p>«Шепотые Зверя» не дают никаких гарантий, что животное пожелает иметь дело с вампиром, и не гарантирует, что животное выполнит какие-либо его запросы. Однако они все-таки делают животное более благожелательно настроенным к Сородичу. Способ, которым Сородич выражает свои желания животному, зачастую зависит от вида животного. Сородич вполне может запугивать мелких животных, принуждая их выполнять требуемое, но для больших хищников лучше формулировать свои запросы в виде просьбы.</p>
+<p>Если вампир успешно применяет эту способность, животное выполняет команду наилучшим возможным образом, в меру своих способностей и интеллекта. Только очень умные животные понимают по-настоящему сложные распоряжения (приказы, касающиеся ситуаций с меняющимися условиями или требующие абстрактной логики). Тем не менее, команды, понятые животным, остаются глубоко внедренными и могут оказывать на него воздействие в течение некоторого времени.</p>`
+        },
+        system: {
+          en: `<p>No roll is necessary to talk with an animal, but the character must establish eye contact first. Issuing commands requires a <strong>Manipulation</strong> + <strong>Animal Ken</strong> roll. The difficulty depends on the creature: Predatory mammals (wolves, cats, vampire bats) are difficulty 6, other mammals and predatory birds (rats, owls) are difficulty 7, and other birds and reptiles (pigeons, snakes) are difficulty 8. This difficulty is reduced by one if the character speaks to the animal in its "native tongue," and can be adjusted further by circumstances and roleplaying skill.</p>
+<p>The number of successes the player achieves dictates how strongly the character's command affects the animal. One success is sufficient to have a cat follow an individual and lead the character to the same location, three successes are enough to have a raven spy on a target for weeks, and five successes ensure that a grizzly ferociously guards the entrance to the character's wilderness haven for some months.</p>
+<p>The character's Nature plays a large part in how he approaches these conversations. The character might try intimidating, teasing, cajoling, or rationalizing. The player should understand that he does not simply play his character in these situations, but the Beast Within as well.</p>
+<p>Using this power cannot force an animal to do something against its nature, or to force a creature to risk its life. While the aforementioned grizzly would stand guard to the vampire's haven and even fight for it, it would not do so against obviously superior numbers or something overwhelmingly supernatural. A predatory bird might be convinced to harry a target, but would definitely not hold ground. A docile dog or skittish cat would have no problem with reporting something it had seen, but it wouldn't enter combat unless given no other option — though it would likely agree to stand and fight and then flee at the first opportunity, if a harsh Kindred demanded it.</p>`,
+          ru: `<p>Не требуется никакого броска, чтобы заговорить с животным, но персонаж должен заглянуть ему в глаза. Чтобы дать команду, нужно сделать бросок <strong>Манипулирование</strong> + <strong>Знание Животных</strong>. Сложность зависит от существа. Хищные млекопитающие (волки, кошки, насекомоядные/кровососущие летучие мыши) — сложность 6, другие млекопитающие и хищные птицы (крысы, совы) — сложность 7, другие птицы и рептилии (голуби, змеи) — сложность 8. Сложность может уменьшиться на единицу, если персонаж заговорит с животным на его «родном языке,» и может меняться и далее в зависимости от обстоятельств и отыгрыша (мы настоятельно рекомендуем, чтобы любое общение между персонажами и животными отыгрывалось).</p>
+<p>Число успехов, полученных персонажем, указывает, насколько сильно команда персонажа воздействует на животное. Одного успеха достаточно, чтобы заставить кота проследить за кем-нибудь и привести туда же персонажа, трех успехов хватит, чтобы принудить ворона шпионить за целью в течение многих недель, а пять успехов гарантируют, что медведь-гризли будет рьяно охранять вход в лесное убежище персонажа в течение нескольких месяцев.</p>
+<p>Натура персонажа играет большую роль в том, как он подходит к этим беседам. Персонаж может использовать запугивание, поддразнивание, умасливание, рациональность или эмоциональные мольбы. Игрок должен понимать, что он не просто отыгрывает своего персонажа в этих ситуациях, но также и Внутреннего Зверя.</p>
+<p>Использование этой силы не может заставить животное сделать что-то против своей природы или заставить существо рисковать своей жизнью. В то время как вышеупомянутый гризли будет стоять на страже пристанища вампира и даже бороться за него, он не будет этого делать против явно превосходящих чисел или чего-то подавляюще сверхъестественного. Хищную птицу можно убедить нанести удар по цели, но она не будет драться до последнего. Послушная собака или пугливый кот не будет испытывать проблем, сообщая о том, что увидел, но он вступит в бой, только если не будет другого выбора — хотя он, вероятно, согласится встать и сражаться, а затем убежать при первой возможности, если этого потребует жестокий Сородич.</p>`
+        }
+      },
+      {
+        level: 2, dots: '••',
+        name: { en: 'Beckoning', ru: 'Манок' },
+        description: {
+          en: `<p>The vampire's connection to the Beast grows strong enough that he may call out in the voice of a specific type of animal — howling like a wolf, shrilling like a raven, etc. This call mystically summons creatures of the chosen type. Since each type of animal has a different call, Beckoning works for only a single species at a time.</p>
+<p>All such animals within earshot are summoned, and some percentage of them will heed the Beckoning if it is successful. While the vampire has no further control over the beasts who answer, the animals who do are favorably disposed toward him and are at least willing to listen to the Kindred's concerns. (The vampire can then use Feral Whispers on individual animals to command them, which may be at a decreased difficulty at Storyteller discretion.)</p>`,
+          ru: `<p>Связь вампира со Зверем крепнет до такой степени, что он может огласить призыв голосом определенного животного — провыть волком, прокаркать вороном и т.д. Этот зов мистически вызывает животных выбранного вида. Поскольку у разных видов животных разные призывы, «Манок» воздействует лишь на один вид животных одновременно.</p>
+<p>Отзываются все животные указанного вида в радиусе слышимости, но каждое животное может индивидуально решать, отзываться ли на призыв. Вампир не властен над животными, которых вызывает, но откликнувшиеся животные расположены к нему и по крайней мере склонны выслушать его просьбу. (После этого, вампир может использовать <strong>Шепоты Зверя</strong> на отдельных животных для отдачи команд. Сложность этого броска может быть понижена, <strong>на усмотрение Рассказчика</strong>)</p>`
+        },
+        system: {
+          en: `<p>The player rolls <strong>Charisma</strong> + <strong>Survival</strong> (difficulty 6) to determine the response to the character's call; consult the table below. Only animals that can hear the cry will respond. If the Storyteller decides no animals of that type are within earshot, the summons goes unanswered.</p>
+<p>The call can be as specific as the player desires. A character could call for all bats in the area, for only the male bats nearby, or for only the albino bat with the notched ear he saw the other night.</p>`,
+          ru: `<p>Игрок бросает <strong>Харизма</strong> + <strong>Выживание</strong> (сложность 6) для определения реакции на зов; см. таблицу ниже. Отзовуться лишь те животные, что слышат призыв. Если Рассказчик решит, что животных вызываемого вида нет в пределах слышимости, то призыв останется без ответа.</p>
+<p>Зов может быть настолько детальным, насколько пожелает персонаж. Персонаж может вызвать всех летучих мышей в окрестностях, или только мышей мужского пола, или же только белую летучую мышей с заостренными ушами, которую он видел прошлой ночью.</p>`
+        },
+        table: {
+          headers: { en: ['Successes', 'Result'], ru: ['Кол-во успехов', 'Результат'] },
+          rows: {
+            en: [
+              ['1 success', 'A single animal responds.'],
+              ['2 successes', 'One-quarter of the animals within earshot respond.'],
+              ['3 successes', 'Half of the animals respond.'],
+              ['4 successes', 'Most of the animals respond.'],
+              ['5 successes', 'All of the animals respond.']
+            ],
+            ru: [
+              ['1 успех', 'Отзывается одно животное'],
+              ['2 успеха', 'Четверть вызываемых животных'],
+              ['3 успеха', 'Половина вызываемых животных'],
+              ['4 успеха', 'Большинство животных'],
+              ['5 успехов', 'Отзываются все животные']
+            ]
+          }
+        }
+      },
+      {
+        level: 3, dots: '•••',
+        name: { en: 'Quell the Beast', ru: 'Усмирение Зверя' },
+        description: {
+          en: `<p>As the supreme predators of the natural world, Kindred are highly attuned to the bestial nature that dwells within every mortal heart. A vampire who develops this power may assert his will over a mortal (animal or human) subject, subduing the Beast within her. This quenches all powerful, strong emotions — hope, fury, love, fear — within the target. The Kindred must either touch his subject or stare into her eyes to channel his will effectively.</p>
+<p>Mortals who lack the fire of their inner Beasts are quite tractable, reacting to even stressful situations with indifference. Even the most courageous or maddened mortal becomes apathetic and listless, while an especially sensitive individual may suffer from a phobic derangement while under the power's influence.</p>
+<p>Different Clans evoke this power in different ways, though the effect itself is identical. Tzimisce call it Cowing the Beast, since they force the mortal's weaker spirit to shrivel in fear before the Kindred's own inner Beast. Nosferatu refer to it as Song of Serenity, since they soothe the subject's Beast into a state of utter complacency, thus allowing them to feed freely. Gangrel know the power as Quell the Beast, and force the mortal spirit into a state of fear or apathy as befits the individual vampire's nature.</p>`,
+          ru: `<p>Будучи величайшими природными хищниками, вампиры крайне чутки к сущности зверя, что обитает в каждой живой душе. Вампир, освоивший эту способность, может навязывать свою волю любому смертному существу (человеку или животному), подчиняя Зверя в нём. Эта дисциплина подавляет все сильные, агрессивные эмоции — надежду, ярость, воодушевление — в том, на кого она направлена. Сородич должен или коснуться жертвы или пристально заглянуть ей в глаза, чтобы эта способность возымела эффект.</p>
+<p>Смертные, в которых погас огонь внутреннего Зверя, очень податливы и равнодушно реагируют даже на на чрезвычайные ситуации. Даже самые отважные или взбешенные смертные становятся вялыми и апатичными, а особенно чувствительные личности могут страдать от какой-нибудь фобии, пока находятся под воздействием этой способности.</p>
+<p>Разные кланы по-разному применяют эту способность, но эффект всегда одинаков. Цимисхи называют ее «Устрашение Зверя», поскольку они принуждают более слабый дух смертного склониться в страхе пред собственным Зверем Сородича. Носферату называют ее «Песнь Безмятежности», поскольку они приводят Зверя цели в состояние полной удовлетворенности, тем самым обеспечивая возможность питаться ею без помех. Гангрелы называют ее «Усмирением Зверя» и повергают дух смертного в состояние ужаса или апатии, смотря что лучше соответствует натуре конкретного вампира.</p>`
+        },
+        system: {
+          en: `<p>The player rolls <strong>Manipulation</strong> + <strong>Intimidation</strong> if forcing down the Beast through fear, or <strong>Manipulation</strong> + <strong>Empathy</strong> if soothing it into complacency. The difficulty of the roll is 7 in either case. This is an extended action requiring as many total successes as the target has Willpower. Failure indicates that the player must start over from the beginning, while a botch indicates that the vampire may not affect that subject's Beast for the remainder of the scene.</p>
+<p>When a mortal's Beast is cowed or soothed, she can no longer use or regain Willpower. She ceases all struggles, whether mental or physical. She doesn't even defend herself if assaulted, though the Storyteller may allow a Willpower roll if the mortal believes her life is truly threatened. To recover from this power, the mortal's player rolls Willpower (difficulty 6) once per day until she accumulates enough successes to equal the vampire's Willpower. Kindred cannot be affected by this power.</p>
+<p>Though a vampire's Beast cannot be cowed with this ability, the Storyteller may allow characters to use the "soothing" variation of this power to pull a vampire out of frenzy. With three or more successes, the frenzying vampire may roll again to pull herself out of frenzy, using the same difficulty as the stimulus that caused the frenzy originally.</p>`,
+          ru: `<p>Игрок кидает <strong>Манипулирование</strong> + <strong>Запугивание</strong>, если укрощает Зверя при помощи страха, или <strong>Манипулирование</strong> + <strong>Эмпатия</strong>, если погружает его в состояние податливости. В любом случае, бросок производится со сложностью 7. Это продолжительное действие, где необходимо набрать столько успехов, сколько у жертвы Силы Воли. Неудача означает, что игрок должен начать все сначала, а провал значит, что вампир не сможет воздействовать на Зверя этой жертвы до конца сцены.</p>
+<p>Когда Зверь жертвы подавлен ужасом или пребывает в покое, она не может использовать или восполнять свою Силу Воли. Она прекращает любую борьбу, физическую или ментальную. Она даже не защищается, если на неё нападают, хотя Рассказчик может разрешить делать бросок Силы Воли, если жизни смертного грозит опасность. Чтобы выйти из-под воздействия этой способности, смертный должен делать бросок Силы Воли (сложность 6) каждый день, пока не наберет количество успехов, равное Силе Воли вампира. Нельзя применять это умение на самих Сородичей.</p>
+<p>Хотя на Зверя вампира нельзя быть нельзя повлиять этой способностью в привычном смысле, Рассказчик может позволить персонажам использовать "податливую" версию этой силы, чтобы вытащить вампира из безумия. С тремя или более успехами вампир в безумии, может снова вырваться из безумия, используя ту же сложность, которая изначально и вызвала безумие.</p>`
+        }
+      },
+      {
+        level: 4, dots: '••••',
+        name: { en: 'Subsume the Spirit', ru: 'Слияние Духа' },
+        description: {
+          en: `<p>By locking his gaze with that of an animal, the vampire may mentally possess the creature. Some elders believe that since animals don't have souls but spirits, the vampire can move his own soul into the animal's body. Many younger vampires think it a matter of transferring one's consciousness into the animal's mind. In either case, it's agreed that the beast's weaker spirit (or mind) is pushed aside by the Kindred's own consciousness. The vampire's body falls into a motionless state akin to torpor while his mind takes control of the animal's actions, remaining this way until the Kindred's consciousness returns.</p>
+<p>Some haughty Tzimisce eschew this power, considering it debasing to enter the body of a lesser creature. When they do stoop to using it, they possess only predators. Conversely, Gangrel revel in connecting to the natural world in this way. They delight in sampling different animals' natures.</p>`,
+          ru: `<p>Глубоко заглянув в глаза животному, вампир может психически вселиться в него. Некоторые старые Сородичи полагают, что, поскольку у животных нет души, а только дух, вампир может вселить свою душу в тело животного. Большинство молодые вампиров полагает, что это перемещение собственного сознания в разум животного. Так или иначе, считается что более слабый дух (или разум) животного оттесняется в сторону сознанием Сородича. Пока сознание вампира управляет животным его тело погружается в состояние неподвижности, схожее с торпором, до тех пор пока сознание Сородича не вернется.</p>
+<p>Некоторые Цимисхи брезгуют этой способностью, считая унизительным входить в тело низших созданий. Если они опускаются до такого, они используют только хищных зверей. И напротив, Гангрелы наслаждаются этой связью с дикой природой столь фундаментальным образом. Они наслаждаются, испытывая различные виды зверей.</p>`
+        },
+        system: {
+          en: `<p>The player rolls <strong>Manipulation</strong> + <strong>Animal Ken</strong> (difficulty 8) as the character looks into the animal's eyes. The number of successes allows the character to employ some mental Disciplines while possessing the animal, as noted below.</p>
+<p>This power entwines the character's consciousness closely with the animal's spirit, so much so that the character may continue to think and feel like that animal even after breaking the connection. This effect continues until the character spends a total of seven nights or three Willpower points to resist and finally overcome the animal nature. This should be roleplayed, though the character will be affected to a lesser degree if the player chooses to spend Willpower.</p>
+<p>At the end of any particularly exciting incident during possession, the player rolls <strong>Wits</strong> + <strong>Empathy</strong> (difficulty 8) for the character to retain his own mind. Failure indicates that the character's mind returns to his own body, but still thinks in purely animalistic terms. A botch returns the character to his body, and also sends him into frenzy.</p>
+<p>The character may travel as far from his own physical body as he chooses while possessing the animal. The character retains no conscious connection with his vampire body during this time, though. The vampire may also venture out during the day, albeit in the animal's body. However, the character's own body must be awake to do so, requiring a successful roll to remain awake. If the character leaves the animal's body (by choice, if his body falls asleep, or after sustaining significant injury), the vampire's consciousness returns to his physical form instantaneously.</p>
+<p>Although the vampire has no conscious link to his body while possessing the animal, he does form a sympathetic bond. Anything the animal feels, the vampire also experiences, from pleasure to pain. In fact, any damage the animal's body sustains is also applied to the character's body, though the Kindred body may soak as normal. If the animal dies before the vampire's soul can flee from the body, the character's body falls into torpor.</p>`,
+          ru: `<p>Игрок кидает <strong>Манипулирование</strong> + <strong>Знание Животных</strong> (сложность 8), заглядывая животному в глаза (можно вселяться лишь в животных, у которых есть глаза). Количество полученных успехов определяет, насколько успешно персонаж подавляет дух животного. Менее трех успехов означает, что персонаж должен использовать пункты <strong>Силы Воли</strong>, чтобы предпринимать действия прямо противоречащие инстинктам животного в данной ситуации. Менее пяти успехов означает, что персонаж ведет себя скорее как животное — его душа охвачена нуждами и побуждениями духа и тела животного. Многочисленные успехи позволяют персонажу использовать некоторые ментальные дисциплины, согласно нижеследующей таблице.</p>
+<p>Эта способность тесно сплетает сознание персонажа с духом животного, персонаж может продолжать думать и вести себя как животное даже после разрыва связи. Данный эффект продолжает действовать до тех пор, пока не пройдёт семь ночей, или персонаж потратит три пункта силы воли чтобы сопротивляться и окончательно побороть звериную натуру.</p>
+<p>После некоторых особо волнующих событий во время слияния, персонаж должен сделать бросок <strong>Сообразительность</strong> + <strong>Эмпатия</strong> (сложность 8), чтобы сохранить свое собственное сознание. Неудача означает, что персонаж возвращается в свое тело, но продолжает мыслить совершенно как животное. Провал означает, что персонаж возвращается в своё тело и немедленно впадает в Безумие.</p>
+<p>Находясь в животном, персонаж может отдаляться от своего тела настолько далеко, насколько физически способен. Однако в течение этого времени персонаж не поддерживает сознательной связи с собственным телом. Персонаж может даже выходить наружу днем, пусть и в зверином теле. Однако тело персонажа тоже должно бодрствовать, для чего необходим успешный бросок сопротивления сну. Если персонаж покидает тело животного (по собственному желанию, если его тело засыпает, после получения серьезного ранения), его сознание мгновенно возвращается в его физическую оболочку.</p>
+<p>Хотя вампир не поддерживает осознанной связи со своим телом, пока находится в животном, он создает с ним симпатическую связь. Все, что чувствует животное, также чувствует и вампир, от удовольствия до боли. По сути, если животное получает повреждения, то их получает и тело персонажа, хотя Сородич может поглощать урон, как обычно. Если животное погибает до того, как душа вампира покинет тело зверя, то собственное тело персонажа впадает в торпор.</p>`
+        },
+        table: {
+          headers: { en: ['Successes', 'Result'], ru: ['Кол-во успехов', 'Результат'] },
+          rows: {
+            en: [
+              ['1 success', 'Cannot use Disciplines'],
+              ['2 successes', 'Can use Auspex and other sensory powers'],
+              ['3 successes', 'Can also use Presence and other powers of emotional manipulation'],
+              ['4 successes', 'Can also use Dementation, Dominate, and other powers of mental manipulation'],
+              ['5 successes', 'Can also use Chimerstry, Necromancy, Thaumaturgy, and other mystical powers']
+            ],
+            ru: [
+              ['1 успех', 'Нельзя использовать Дисциплины'],
+              ['2 успеха', 'Можно использовать Прорицание'],
+              ['3 успеха', 'Можно также использовать Присутствие'],
+              ['4 успеха', 'Можно также использовать Помешательство, Доминирование'],
+              ['5 успехов', 'Можно также использовать Химерию, Некромантию, Тауматургию']
+            ]
+          }
+        }
+      },
+      {
+        level: 5, dots: '•••••',
+        name: { en: 'Drawing Out the Beast', ru: 'Призыв Зверя' },
+        description: {
+          en: `<p>At this level of Animalism, the Kindred has a keen understanding of the Beast Within, and is able to release his feral urges upon another mortal or vampire. The recipient of the vampire's Beast is instantly overcome by frenzy. This is an unnatural frenzy, however, as the victim is channeling the Kindred's own fury. As such, the vampire's own behavior, expressions, and even speech patterns are evident in the subject's savage actions.</p>
+<p>Gangrel and Tzimisce are especially fond of unleashing their Beasts onto others. Gangrel do so to stir their ghouls into inspired heights of savagery during combat. Tzimisce care less about who receives their Beast than retaining their own composure.</p>`,
+          ru: `<p>На этом уровне «Анимализма» Сородич обретает тонкое понимание Внутреннего Зверя и способен "передать" его необузданные побуждения другому существу. Получатель Зверя вампира немедленно впадает в Безумие. Но это неестественное Безумие, поскольку жертве передается ярость самого Сородича. Таким образом, в диких поступках получателя проявляется поведение, выражения и даже обороты речи самого вампира.</p>
+<p>Гангрелы и Цимисхи особенно славятся умением спускать своего Зверя на других. Гангрелы делают это, чтобы во время боя поднять своих гулей на вдохновенные высоты свирепости. Цимисхи куда меньше заботятся о том, кто получит их Зверя, чем о сохранении собственного самообладания.</p>`
+        },
+        system: {
+          en: `<p>The player must announce his preferred target (since it must be someone within sight, Drawing Out the Beast cannot be used if the vampire is alone), then roll <strong>Manipulation</strong> + <strong>Self-Control/Instinct</strong> (difficulty 8). Refer to the table below for the results.</p>
+<p>If the attempt fails, the character himself immediately enters frenzy. As the character relaxes in expectation of relieving his savage urges, the Beast takes that opportunity to dig deeper. In this case, the frenzy lasts twice as long as normal and is twice as difficult to shrug off; its severity also increases exponentially. Botching this roll is even more catastrophic; the heightened frenzy grows so extreme that not even expending Willpower curbs its duration or effects.</p>
+<p>If the character leaves the target's presence before the frenzy expends itself, the vampire loses his Beast, perhaps permanently. While no longer vulnerable to frenzy, the character cannot use or regain Willpower and becomes increasingly lethargic. To recover the Beast, he must find the person who now possesses it and coax the Beast into its proper vessel. The most effective way to do so is to behave in ways that make the Beast want to return — however, this isn't a guarantee that it will wish to do so. Alternatively, the character can simply kill the host (thus causing the Beast to return to the vampire immediately).</p>`,
+          ru: `<p>Для применения этой способности вампир должен пребывать в Безумии или на его грани. Игрок должен указать на желаемую цель (это должен быть кто-то в поле зрения вампира, «Призвание Зверя» невозможно применить, если вампир один), затем сделать бросок <strong>Манипулирование</strong> + <strong>Самоконтроль/Инстинкт</strong> (сложность 8). Результаты смотрите по нижеследующей таблице.</p>
+<p>Если попытка неудачна, то персонаж сам немедленно впадает в безумие. Поскольку персонаж расслабляется в предвкушении освобождения от своих свирепых побуждений, Зверь пользуется возможностью, чтобы подкопаться поглубже. В таком случае Безумие длится в два раза дольше обычного и выйти из него в два раза сложнее; его серьезность также увеличивается в соответствующей степни. Провал этого броска еще более катастрофичен; усилившееся Безумие настолько велико, что даже трата Силы Воли не уменьшит его длительности или эффектов.</p>
+<p>Если персонаж покидает присутствие цели до того, как Безумие завершится, вампир теряет своего Зверя, возможно, навсегда. Пусть больше и неуязвимый для Безумия, персонаж не может использовать или восстанавливать Силу Воли и становится все более вялым. Чтобы вернуть Зверя, он должен найти индивидуума, который теперь его носит в себе, и попытатся вернуть Зверя в прежнее пристанище. Наиболее эффективный способ добиться этого — вести себя так, чтобы Зверь захотел вернуться, хотя это не гарантия того, что Зверь захочет это сделать. В качестве альтернативы персонаж может просто убить носителя (благодаря чему Зверь немедленно вернется в тело вампира).</p>`
+        },
+        table: {
+          headers: { en: ['Successes', 'Result'], ru: ['Кол-во успехов', 'Результат'] },
+          rows: {
+            en: [
+              ['1 success', 'The character transfers the Beast, but unleashes it upon a random individual.'],
+              ['2 successes', 'The character is stunned by the effort and may not act next turn, but transfers the Beast successfully. Alternatively, the character may act normally during the turn, but must spend a Willpower point or suffer a single level of lethal damage.'],
+              ['3 successes', 'The character transfers the Beast successfully.']
+            ],
+            ru: [
+              ['1 успех', 'Персонаж передает Зверя, но обрушивает его на случайного индивидуума.'],
+              ['2 успеха', 'Персонаж оглушен усилием и не может действовать в следующий ход, но успешно передает Зверя. Иначе, персонаж способен действовать, но должен потрать пункт Силы Воли или получить один уровень летальных повреждений.'],
+              ['3 успеха', 'Персонаж успешно передает Зверя.']
+            ]
+          }
+        }
+      },
+      {
+        level: 6, dots: '••••• •',
+        name: { en: 'Animal Succulence', ru: 'Вкус Животного' },
+        description: {
+          en: `<p>Most vampires find the blood of animals flat, tasteless, and lacking in nutritional value. Some Gangrel and Nosferatu, however, have refined their understanding of the spirits of such "lesser prey" to the point that they are able to draw much more sustenance from beasts than normal Kindred can. This power does not allow an elder to subsist solely on the blood of animals, but it does allow him to go for extended periods of time without taking vitae from humans or other Kindred.</p>`,
+          ru: `<p>Большинство вампиров находят кровь животных пресной, бузвкусной и недостаточно питательной. Однако некоторые Гангрелы и Носферату отточили свое понимание духа "низшей добычи" до такой степени, что звери для них становятся куда более питательными, чем для обычных Сородичей. Эта способность не позволяет старейшине существовать исключительно на крови животных, но позволяет ему проводить долгие периоды времени, без необходимости вкушать витэ людей или других Сородичей.</p>`
+        },
+        system: {
+          en: `<p>No roll is needed; once learned, this power is always in effect. Animal Succulence allows a character to count each blood point drawn from an animal as two in her blood pool. This does not increase the size of the vampire's blood pool, just the nutritional value of animal blood.</p>
+<p>Animal Succulence does not allow a character to completely ignore his craving for the blood of "higher" prey; in fact, it heightens his desire for "real food." Every three times (rounded down) the character drinks from an animal, a cumulative +1 difficulty is applied to the next <strong>Self-Control/Instinct</strong> roll the player makes when the character is confronted with the possibility of dining on human or Kindred blood.</p>
+<p>Animal Succulence does not increase the blood point value of the blood of other supernatural creatures (Gangrel, werecreatures, and so on) who have taken animal forms, nor does it change the vampire's feeding preferences (such as the Ventrue have).</p>`,
+          ru: `<p>Броска не требуется, будучи изученной, эта способность всегда пребывает активной. "Вкус Животного" позволяет персонажу считать каждый пункт крови, выпитый из животного, двумя пунктами в своем запасе крови. Это не увеличивает объемов запаса крови вампира, а лишь питательную ценность звериной крови.</p>
+<p>Вкус Животного не позволяет персонажу полностью подавить страсть к крови «высшей» добычи; наоборот, это даже усиливает его желание насытиться «настоящей пищей». Каждые три раза (округление идет вниз), когда персонаж питается животным, добавляется кумулятивный штраф в +1 к его следующему броску <strong>Самоконтроля</strong> при столкновении с возможностью угоститься кровью человека или Сородича.</p>
+<p>"Вкус Животного" не увеличивает питательность крови других сверхъестественных существ (Гангрелов, оборотней, и тд.), принявших форму животного, и не меняет вкусовых предпочтений вампира (Вентру, например).</p>`
+        }
+      },
+      {
+        level: 6, dots: '••••• •',
+        name: { en: 'Shared Soul', ru: 'Общая Душа' },
+        description: {
+          en: `<p>This power allows a character to probe the mind of any one animal she touches. Shared Soul can be very disconcerting to both parties involved, as each participant is completely immersed in the thoughts and emotions of the other. With enough effort or time, each participant can gain a complete understanding of the other's mind. Shared Soul is most often used to extract an animal's memories of a specific event, but some Gangrel use this power as a tool in the search for enlightenment, feeling they come to a better understanding of their own Beasts through rapport with true beasts. Too close of a bond, however, can leave the two souls entangled after the sharing ends, causing the vampire to adopt mannerisms, behavior patterns, or even ethics (or lack thereof) similar to those of the animal.</p>`,
+          ru: `<p>Эта способность позволяет персонажу проникнуть в разум любого животного, которого он коснётся. Общая Душа может необычайно обескураживать обе вовлеченные стороны, поскольку каждый из участников полностью погружается в мысли и чувства другого. Если потратить достаточно времени, каждый из участников может полностью понять разум второго. Общую Душу чаще всего используют, чтобы извлечь воспоминания животного о конкретном событии, но некоторые Гангрелы пользуются этим умением как инструментом в поиске просветления, полагая, что они лучше поймут собственного Зверя через понимание настоящих зверей. Но слишком тесная связь может привести к тому, что две души останутся переплетенными и после того, как слияние завершится, из-за чего вампир обретет повадки, особенности поведения и даже этику (или ее отсутствие) животного.</p>`
+        },
+        system: {
+          en: `<p>The character touches the intended subject creature, and the player rolls <strong>Perception</strong> + <strong>Animal Ken</strong> (difficulty 6). The player spends a <strong>Willpower</strong> point for every turn past the first that contact is maintained. Locating a specific memory takes six turns, minus one turn for every success on the roll. A complete bond takes 10 turns, minus one turn for every success on the roll. A botch on this roll may, at the Storyteller's discretion, send the vampire into a frenzy or give the character a derangement related to the behavior patterns of the animal (extreme cowardice if the vampire contacted the soul of mouse, bloodlust if the subject was a rabid dog, and so forth).</p>`,
+          ru: `<p>Персонаж прикасается к выбранному существу, а игрок делает бросок <strong>Восприятие</strong> + <strong>Знание Животных</strong> (сложность 6). Игрок тратит пункт <strong>Силы Воли</strong> на каждый ход после первого, пока продолжает поддерживать контакт. Нахождение конкретного воспоминания занимает шесть ходов, минус один за каждый полученный успех. Установление полной связи занимает 10 ходов, минус один за каждый успех в броске. Провал в этом броске может, по усмотрению Рассказчика, погрузить вампира в Безумие или наградить персонажа психозом, связанным с поведенческими особенностями животного (крайней трусливостью, если вампир соприкасался с душой мыши, кровожадностью, если это был бешеный пес, и так далее).</p>`
+        }
+      },
+      {
+        level: 6, dots: '••••• •',
+        name: { en: 'Species Speech', ru: 'Звериная Речь' },
+        description: {
+          en: `<p>The basic power Feral Whispers (Animalism 1) allows character to communicate with only one animal at a time. With Species Speech, a character can enter into psychic communion with all creatures of a certain species that are present. Species Speech is most often used after an application of The Beckoning (Animalism 2), which can draw a crowd of likely subjects.</p>`,
+          ru: `<p>Базовая способность Шепоты Зверя (Анимализм 1) позволяет персонажу общаться лишь с одним животным единовременно. При помощи Звериной Речи персонаж может вступить в духовное единение со всеми присутствующими существами указанного вида. «Звериную Речь» чаще всего применяют после использования Манка (Анимализм 1), который призывает толпу подходящих особей.</p>`
+        },
+        system: {
+          en: `<p>The player rolls <strong>Manipulation</strong> + <strong>Animal Ken</strong> (difficulty 7) to establish contact with the targeted group of animals. Once the character establishes contact, the player makes a second roll to issue commands. There is no practical upper limit on the number of animals that can be commanded with this power, although all of the intended subjects must be in the vampire's immediate vicinity. Only one species of animal can be commanded at a time; thus, if a character is standing in the middle of the reptile house at the zoo, she could command all of the Komodo dragons, all of the boa constrictors, or all of the skinks, but she could not simultaneously give orders to every reptile or snake present. Species Speech functions much like Feral Whispers in all other respects.</p>`,
+          ru: `<p>Игрок делает бросок <strong>Манипулирование</strong> + <strong>Знание Животных</strong> (сложность 7), чтобы установить контакт с указанной группой животных. Как только персонаж устанавливает контакт, он делает второй бросок, чтобы отдать команды. Нет никакого высшего лимита количества животных, которыми можно повелевать при помощи этой способности, но все желаемые субьекты должны находиться в непосредственной близости от персонажа. Можно командовать лишь одним видом животных одновременно; то есть, если персонаж стоит посреди секции рептилий в зоопарке, он может командовать всеми ящерицами комодо, всеми удавами или всеми сцинками, но не может одновременно отдавать приказы каждой из присутствующих рептилий или змей. В остальных отношениях Звериная Речь действует наподобие Шепотов Зверя.</p>`
+        }
+      },
+      {
+        level: 7, dots: '••••• ••',
+        name: { en: 'Conquer the Beast', ru: 'Покорение Зверя' },
+        description: {
+          en: `<p>Masters of Animalism have a much greater understanding of both beasts in general and the Beast in particular. Those who have developed this power can master their own Beasts to a degree impossible for lesser Kindred to attain. Conquer the Beast allows the vampire both to control her frenzies and to enter them at will. Some elders say that the development of this power is one of the first steps on the road to Golconda.</p>`,
+          ru: `<p>Мастера Анимализма достигли гораздо более глубокого понимания зверей в общем и Зверя в частности. Те, кто освоили эту способность, могут контролировать своего зверя до недостижимой остальными Сородичами степени. Покорение Зверя позволяет вампиру контролировать себя в Безумии и входить в него по желанию. Некоторые старейшины говорят, что постижение этой способности — первый шаг на пути к Голконде.</p>`
+        },
+        system: {
+          en: `<p>The character can enter frenzy at will. The player rolls <strong>Willpower</strong> (difficulty 7). Success sends the character into a controlled frenzy. He can choose his targets at will, but gains limited Dominate and wound penalty resistance and Rötschreck immunity as per the normal frenzy rules. A botch on the roll sends the vampire into an uncontrolled frenzy which Conquer the Beast may not be used to end.</p>
+<p>The player may also roll Willpower (difficulty 9) to enable the character to control an involuntary frenzy. In this case, a Willpower point must be spent for every turn that the vampire remains in frenzy. The player may make Self-Control/Instinct rolls as normal to end a frenzy, but if the vampire runs out of Willpower points before the frenzy ends, he drops into an uncontrolled frenzy again. A botch on the Willpower roll raises the difficulty of the vampire's Self-Control/Instinct rolls by two and renders Conquer the Beast unusable for the remainder of the night.</p>`,
+          ru: `<p>Персонаж может впадать в безумие по желанию. Игрок делает бросок <strong>Силы Воли</strong> (Сложность 7). Успех вводит персонажа в контролируемое безумие. Он может выбирать, кого атаковать, но обладает сопротивлением к Доминированию, ранам и страхом перед огнём как в нормальном безумии. Провал броска отправляет вампира в неконтролируемое безумие, из которого нельзя выйти посредство данной способности.</p>
+<p>Игрок может сделать бросок на Силу Воли (Сложность 9) чтобы попытаться контролировать нормальное безумие. В этом случае придётся тратить пункт Силы Воли каждый ход что вампир находится в безумии. Игрок может сделать бросок на Самоконтроль/Инстинкт чтобы попытаться прекратить безумие обычным способом, но если у вампира закончатся пункты Силы Воли до того как безумие закончится, он снова потеряет над ним контроль. Провал броска Силы Воли повышает сложность <strong>Самоконтроль/Инстинкт</strong> на два и делает Покорение Зверя непригодным для использования до конца ночи.</p>`
+        }
+      },
+      {
+        level: 8, dots: '••••• •••',
+        name: { en: 'Taunt the Caged Beast', ru: 'Дразнить Зверя' },
+        description: {
+          en: `<p>Some Kindred are so attuned to the Beast that they can unleash it in another individual at will. Vampires who have developed this power are able to send adversaries into frenzy with a finger's touch and the resultant momentary contact with the victim's Beast. The physical contact allows the vampire's own Beast to reach out and awaken that of the victim, enraging it by threatening its territory.</p>`,
+          ru: `<p>Некоторые Сородичи настолько познали Зверя, что могут высвободить его в другом существе по желанию. Вампиры, которые овладели этой силой, способны отправить противника безумие одним касанием пальца. Физический контакт позволяет собственному Зверю вампира коснуться Зверя жертвы и пробудить его, угрожая его территории.</p>`
+        },
+        system: {
+          en: `<p>The character touches the target. The player spends a Willpower point and rolls <strong>Manipulation</strong> + <strong>Empathy</strong> (difficulty 7). The victim makes a Self-Control/Instinct roll (difficulty 5 + the number of successes); failure results in an immediate frenzy. A botch causes the character to unleash his own Beast and frenzy instead. This power may be used on those individuals who are normally incapable of frenzy, sending ordinary humans into murderous rages worthy of the most bloodthirsty Brujah berserker.</p>`,
+          ru: `<p>Персонаж должен коснуться жертвы. Игрок тратит один пункт Силы Воли и делает бросок <strong>Манипулирование</strong> + <strong>Эмпатия</strong> (сложность 7). Жертва делает бросок <strong>Самоконтроль/Инстинкт</strong> (сложность 5 + количество успехов вампира применяющего способность); неудача приводит к немедленному безумию. Провал заставляет вампира применяющего способность высвободить своего собственного Зверя и самому впасть в безумие. Эта сила может быть использована на тех, кто обычно не способен к безумию, отправляя обычных людей в кровожадные ярости, достойные самого кровожадного берсеркера Бруха.</p>`
+        }
+      },
+      {
+        level: 9, dots: '••••• ••••',
+        name: { en: 'Unchain the Beast', ru: 'Спустить Зверя' },
+        description: {
+          en: `<p>The self-destructive nature of Cainites can be turned against them by an elder who possesses this formidable power. With a glance, the vampire can awaken the Beasts of her enemies, causing physical injury and excruciating agony as the victim's own violent impulses manifest in physical form to tear him apart from within. A target of this power erupts into a fountain of blood and gore as claw and bite wounds from an invisible source spontaneously tear his flesh asunder.</p>`,
+          ru: `<p>Саморазрушительная природа Канитов может быть обращена против них старейшиной, обладающим этой грозной способностью. Одним взглядом, вампир может разбудить Зверя своих врагов, причиняя физические травмы и мучительную агонию, когда Зверь жертвы начинает рвать её изнутри. Цель этой способности взрывается фонтаном крови и мяса, и рваные и резаные раны проступают на её теле, наносимые невидимым зверем.</p>`
+        },
+        system: {
+          en: `<p>The character makes eye contact with the intended victim. The player spends three blood points and rolls <strong>Manipulation</strong> + <strong>Intimidation</strong> (difficulty of the victim's Self-Control/Instinct + 4). Each success inflicts one health level of aggravated damage, which can be soaked normally. A botch inflicts one health level of lethal damage to the invoking character for each "1" rolled. This damage can also be soaked normally.</p>`,
+          ru: `<p>Персонаж устанавливает зрительный контакт с жертвой. Игрок тратит три пункта Крови и делает бросок <strong>Манипулирование</strong> + <strong>Запугивание</strong> (сложность равна <strong>Самоконтроль/Инстинкт жертвы + 4</strong>). Каждый успех наносит один уровень аггравированного урона, который жертва может поглотить как любой другой аггравированный урон. Провал наносит вампиру применяющему способность один уровень летального урона за каждую единицу броска.</p>`
+        }
+      }
+    ]
+  },
+
+  auspex: {
+    name: { en: 'Auspex', ru: 'Прорицание' },
+    clans: { en: 'Malkavian, Toreador, Tremere, Tzimisce', ru: 'Малкавианы, Тореадор, Тремер, Цимисхи' },
+    description: {
+      en: `<p>Auspex gives the vampire uncanny sensory abilities. She starts with the capacity to heighten her natural senses significantly, but as she grows in power, she can perceive psychic auras and read the thoughts of another being. Auspex can also pierce through mental illusions such as those created by Obfuscate.</p>
+<p>However, a vampire with Auspex needs to be careful. Her increased sensory sensitivity can cause her to be drawn in by beautiful things or stunned by loud noises or pungent smells. Sudden or dynamic events can disorient an Auspex-using character unless her player makes a Willpower roll to block them out (difficulty of at least 4, although the more potent the source of distraction, the higher the difficulty). Failure overwhelms the character's senses, making her oblivious to her surroundings for a turn or two. While the Malkavians and Toreador are more prone to these kinds of distractions, the Tremere and Tzimisce aren't immune.</p>
+<p>Dots in <strong>Perception</strong> are very useful for using Auspex powers, as more successes help the character gain more sensory information.</p>`,
+      ru: `<p>Прорицание дарует вампиру невероятные способности восприятия. Прежде всего Прорицание значительно усиливает все чувства Сородича, но это всего лишь начало. Развив свои способности, вампир может видеть ауры и читать мысли других существ. Кроме того, Прорицание способно проникать сквозь маскировку, создаваемую ментальными иллюзиями, такими как Затемнение.</p>
+<p>Однако вампиру следует быть осторожным, ведь эта обостренная чувствительность заставляет его отвлекаться на красивые предметы, вздрагивать от громких звуков или испытывать ошеломление от омерзительных запахов. Внезапные динамичные события могут дезориентировать персонажа, применяющего Прорицание, если только тот не сделает бросок Силы Воли (минимальная сложность 4, но чем мощнее источник раздражения, тем выше сложность), чтобы отгородиться от них. Неудача потрясает чувства вампира, и в результате он перестает воспринимать окружающее на один или два хода. Малкавианы и Тореадоры наиболее восприимчивы к подобным раздражителям. Сородичи из кланов Тремер и Цимисхи лучше управляют своим чувственным восприятием, но и они не ограждены от случайных отвлекающих событий.</p>
+<p>Высокое значение <strong>Восприятия</strong> — отличное подспорье при использовании «Прорицания». Чем лучше бросок, тем больше сенсорной информации получит персонаж.</p>`
+    },
+    specialSection: {
+      title: { en: 'Seeing the Unseen', ru: 'Узреть Незримое' },
+      content: {
+        en: `<p>Auspex enables Kindred to perceive many things beyond the limits of lesser senses. Among its many uses, Auspex can detect the presence of a supernatural being who is hidden from normal sight (a vampire using Obfuscate, for example, or a ghost) or pierce illusions created by the Discipline of Chimerstry. Note: "Normal sight" includes regular, non-Auspex use of the Awareness skill.</p>
+<p><strong>Obfuscate:</strong> When a vampire tries to use her heightened perceptions to notice a Kindred hidden with Obfuscate, she detects the subject's presence if her Auspex rating is higher than his Obfuscate, and she succeeds at a <strong>Perception + Awareness</strong> roll (difficulty equals 7 minus the number of dots by which her Auspex exceeds his Obfuscate). Conversely, if the target's Obfuscate outranks her Auspex, he remains undiscovered. If the two ratings are equal, both characters make a resisted roll of <strong>Perception + Awareness</strong> (Auspex user) against <strong>Manipulation + Subterfuge</strong> (Obfuscate user). The difficulty for both rolls is 7, and the character with the most successes wins.</p>
+<p><strong>Chimerstry:</strong> Likewise, vampires with Auspex may seek to penetrate illusions created with Chimerstry. The Auspex-wielder must actively seek to pierce the illusion (i.e., the player must tell the Storyteller that his character is trying to detect an illusion). The Auspex-user and Chimerstry-wielder then compare relative ratings, per Obfuscate, above. The process is otherwise identical to piercing Obfuscate.</p>
+<p><strong>Other Powers:</strong> Since the powers of beings like magi and wraiths function differently from vampiric Disciplines, a simple comparison of relative ratings isn't applicable. To keep things simple, both characters make a resisted roll. The vampire rolls <strong>Perception + Awareness</strong>, while the subject rolls <strong>Manipulation + Subterfuge</strong>. Again, the difficulty is 7, and the character with the most successes wins.</p>`,
+        ru: `<p>Прорицание позволяет Сородичу воспринимать множество вещей, недоступных смертным. Помимо иных способов применения, Прорицание способно обнаружить присутствие сверхъестественного существа, скрытого от обычного взора (вампира, использующего Затемнение, мага, скрывающегося под невидимостью, призрака) или проникнуть сквозь иллюзию, созданную Дисциплиной Химерия.</p>
+<p><strong>Затемнение:</strong> Когда вампир пытается использовать свое обостренное восприятие, чтобы заметить Сородича, скрывающегося под Затемнением, он определяет присутствие индивидуума, если значение его Прорицания выше значения Затемнения прячущегося. И наоборот, если значение Затемнения цели превышает значение Прорицания, она остается незамеченной. Если оба значения равны, оба персонажа делают противопоставляемый бросок <strong>Восприятие + Хитрость</strong> (персонаж, использующий Прорицание) против <strong>Манипулирования + Хитрости</strong> (использующий Затемнение). Сложность обоих бросков 7, побеждает персонаж с наибольшим количеством успехов.</p>
+<p><strong>Химерия:</strong> Схожим образом, вампиры, владеющие Прорицанием, могут пытаться проникнуть сквозь иллюзии, создаваемые Химерией. Владеющий Прорицанием должен активно пытаться проникнуть сквозь иллюзию (т.е., игрок должен сказать Рассказчику, что его персонаж пытается определить иллюзию). Владеющий Прорицанием и владеющий Химерией затем сравнивают значения дисциплин, как и в описанным выше случае с Затемнением. Во всех прочих отношениях процесс идентичен проникновению сквозь Затемнение.</p>
+<p><strong>Другие Способности:</strong> Поскольку способности существ вроде магов и призраков работают иначе, чем вампирские Дисциплины, простое сравнение относительных значений не применимо. Чтобы упростить дело, оба персонажа делают противопоставляемый бросок. Вампир делает бросок <strong>Восприятие + Хитрость</strong>, а его противник — <strong>Манипулирование + Хитрость</strong>. Сложность опять-таки 7, и побеждает персонаж, набравший больше успехов.</p>`
+      }
+    },
+    powers: [
+      {
+        level: 1, dots: '•',
+        name: { en: 'Heightened Senses', ru: 'Обостренные Чувства' },
+        description: {
+          en: `<p>This power increases the acuity of all of the vampire's senses, effectively doubling the clarity and range of sight, hearing, and smell. While her senses of taste and touch extend no farther than normal, they likewise become far more distinct; the vampire could taste the hint of liquor in a victim's blood or feel the give of the board concealing a hollow space in the floor. The Kindred may magnify her senses at will, sustaining this heightened focus for as long as she desires. At the Storyteller's option, this may make hunting easier.</p>
+<p>Occasionally, this talent provides extrasensory or even precognitive insights. These brief, unfocused glimpses may be odd premonitions, flashes of empathy, or eerie feelings of foreboding. The vampire has no control over these perceptions, but with practice can learn to interpret them with a fair degree of accuracy.</p>
+<p>Expanded senses come at a price, however. Bright lights, loud noises and strong smells present a hazard while the vampire uses this power. In addition to the possibility for distraction, an especially sudden or potent stimulus (like the glare of a spotlight or a clap of thunder) can blind or deafen the Kindred for an hour or more.</p>`,
+          ru: `<p>Эта способность обостряет все чувства вампира, эффективно удваивая четкость и поле зрения, пределы слышимости и обоняния. Хотя чувства осязания и вкуса не простираются дальше обычного, они также становятся куда более острыми; вампир способен ощутить слабый привкус спиртного в крови жертвы или почувствовать прогибание доски, скрывающей выемку под полом. Сородич может усиливать свои чувства просто по желанию, поддерживая обостренную чувствительность так долго, как пожелает. По усмотрению Рассказчика, это помогает облегчить охоту.</p>
+<p>Иногда это умение дарует экстрасенсорные или даже провидческие прозрения. Эти короткие рассеянные вспышки могут быть странными предчувствиями, проблесками эмпатии или дурными предзнаменованиями. Вампир не может управлять этими ощущениями, но с практикой может научиться интерпретировать их с некоторой степенью точности.</p>
+<p>Усиленные чувства, впрочем, имеют свою цену. Пока вампир использует эту способность, яркий свет, громкие звуки и сильные запахи представляют опасность. Вдобавок к упомянутой выше возможности потери концентрации, особенно внезапный раздражитель — вроде вспышки прожектора или удара грома — способен ослепить или оглушить Сородича на час или более.</p>`
+        },
+        system: {
+          en: `<p>It takes a reflexive action to activate this ability, but no roll or other cost is required. In certain circumstances, dice rolls associated with using the character's senses (such as <strong>Perception + Alertness</strong>) decrease in difficulty by a number equal to the character's Auspex rating when the power is engaged.</p>
+<p>The Storyteller may also use this power to see if the character perceives a threat. In this case, the Storyteller privately rolls the character's unmodified Auspex rating, applying whatever difficulty he feels best suits the circumstances. For example, sensing that a pistol is pointed at the back of the character's head may require a roll of difficulty 5, while the sudden realization that a rival for Primogen is planning her assassination may require a 9. Note that even this "precognition" comes only as a result of interpreting details the Kindred is able to notice. It's not an all-purpose insight or miraculous revelation.</p>
+<p>At the character's discretion, she may selectively heighten one specific sense, rather than leaving them all on. In these cases, the difficulty to perceive stimuli using that sense drops by one, but the difficulty to avoid distraction or temporary bedazzlement increases by one.</p>
+<p>This power does not let characters see in pitch darkness, as does Eyes of the Beast, but it does reduce difficulty penalties to act in such darkness from +2 to +1, and the character may make ranged attacks in pitch darkness if she can hear, smell, or otherwise detect her foe.</p>`,
+          ru: `<p>Способность активируется рефлекторным действием, но не требует бросков или траты чего-либо. В определённых обстоятельствах, бросок использующий чувства персонажа (<strong>Восприятие + Внимание</strong>, к примеру) понижает сложность на количество точек Прорицания персонажа, если эта способность активна.</p>
+<p>Рассказчик может использовать эту способность если персонаж чувствует опасность. В этом случае, рассказчик делает тайный бросок <strong>Прорицания</strong> персонажа без дополнительных модификаторов, с подходящей обстоятельствам сложностью. Например, сложность почувствовать пистолет, целящийся персонажу в затылок, будет равна 5; почувствовать момент, когда враждебный Примоген замышляет убийство персонажа будет иметь сложность 9. Однако, такое "Предвидение" всё ещё результат интерпретации деталей, которые персонаж способен заметить. Это не инструмент чудотворных откровений.</p>
+<p>По желанию персонажа, он может усилить только одно конкретное чувство, а не все разом. В этом случае, сложность восприятия связанного с этим чувством <strong>понижается на единицу</strong>, но сложность сопротивления раздражителям <strong>повышается на единицу</strong>.</p>
+<p>Эта способность не позволяет персонажу видеть в кромешной тьме, как «Глаза Зверя», но позволяет уменьшить штрафы на действия в кромешной темноте с +2 до +1, и персонаж может производить в кромешной тьме атаки дальнего боя, если он способен слышать, обонять или иным способом чувствовать противника.</p>`
+        }
+      },
+      {
+        level: 2, dots: '••',
+        name: { en: 'Aura Perception', ru: 'Восприятие Ауры' },
+        description: {
+          en: `<p>Using this power, the vampire can perceive the psychic "auras" that radiate from mortals and supernatural beings alike. These halos comprise a shifting series of colors that take practice to discern with clarity. Even the simplest individual has many shifting hues within his aura; strong emotions predominate, while momentary impressions or deep secrets flash through in streaks and swirls.</p>
+<p>The colors change in sympathy with the subject's emotional state, blending into new tones in a constantly dancing pattern. The stronger the emotions involved, the more intense the hues become. A skilled vampire can learn much from her subject by reading the nuances of color and brilliance in the aura's flow.</p>
+<p>Aside from perceiving emotional states, vampires use Aura Perception to detect supernatural beings. The colors in Kindred auras, while intense, are quite pale; mage halos often flare and crackle with arcane power; the race of shapeshifters has strikingly bright, almost frantic, auras; ghosts have weak auras that flicker fitfully like a dying flame; and faerie creatures' radiance is shot through with capricious rainbow hues.</p>`,
+          ru: `<p>Применяя эту способность вампир может видеть нематериальные «ауры», излучаемые как смертными, так и сверхъестественными существами. Эти ореолы состоят из серий меняющихся цветов, и требуется практика, чтобы четко их различать. Даже у самого простого индивидуума в ауре множество меняющихся оттенков; сильные эмоции превалируют, а мгновенные впечатления или глубокие тайны мелькают полосками и завихрениями.</p>
+<p>Цвета меняются в соответствии с эмоциональным состоянием индивидуума, перетекая в новые оттенки непрестанно пляшущим узором. Чем сильнее указанные эмоции, тем более интенсивными становятся оттенки. Опытный вампир может многое узнать об индивидууме, читая нюансы цветов и яркость течения ауры.</p>
+<p>Помимо восприятия эмоционального состояния, вампиры используют «Восприятие Ауры» для определения сверхъестественных существ. Цвета в аурах Сородичей, пусть и четкие, но довольно бледные; ауры магов часто вспыхивают и мерцают сдерживаемой силой; у оборотней поразительно яркие, почти яростные ореолы; у призраков слабые ауры, лихорадочно мерцающие, словно гаснущее пламя; а сияние фей пронизано радужными оттенками.</p>`
+        },
+        system: {
+          en: `<p>After the character stares at the subject for at least a few seconds, the player rolls <strong>Perception</strong> + <strong>Empathy</strong> (difficulty 8); each success indicates how much of the subject's aura the character sees and understands (see the table below). A failure indicates that the play of colors and patterns yields no prevailing impression. A botch indicates a false or erroneous interpretation.</p>
+<p>A character may choose to perform a very cursory aura scan of a large area like a nightclub's dance floor or the audience in a gallery. In this case, the player decides which characteristic of auras she's looking for, and that's the only information she's able to glean if the roll is successful.</p>
+<p>The character may focus in on a particular subject's aura only once per scene with any degree of clarity. Any subsequent attempts that result in failure should be considered botches. After 24 hours, the character may try again at no penalty.</p>
+<p>It is possible, though difficult, to sense the aura of a being who is otherwise invisible to normal sight.</p>`,
+          ru: `<p>После того как персонаж всмотрится в существо по крайней мере несколько секунд, игрок делает бросок <strong>Восприятие</strong> + <strong>Эмпатия</strong> (сложность 8); каждый успех определяет, насколько хорошо персонаж видит и понимает ауру (см. таблицу ниже). Неудача означает что персонаж не смог истолковать увиденное. Провал означает неверное или ложное толкование.</p>
+<p>Персонаж может решить устроить обширное чтение ауры (весь ночной клуб, или вся картинная галерея). В этом случае, он выбирает, ауры с какими характеристиками он ищет, и замечает только искомые ауры.</p>
+<p>Персонаж может точно прочитать ауру одного конкретного существа только один раз за сцену. Каждая следущая неудачная попытка должна быть расценена как провал — персонаж легко может выдать желаемое за действительное — но успешные проверки всё ещё возможны. Через 24 часа, этот штраф снимается.</p>
+<p>Можно, пусть это и сложно, почувствовать ауру существа, которое иначе невидимо для обычного зрения.</p>`
+        },
+        table: {
+          headers: { en: ['Successes', 'Result'], ru: ['Кол-во успехов', 'Результат'] },
+          rows: {
+            en: [
+              ['1 success', 'Can distinguish only the shade (pale or bright).'],
+              ['2 successes', 'Can distinguish the main color.'],
+              ['3 successes', 'Can recognize the color patterns.'],
+              ['4 successes', 'Can detect subtle shifts.'],
+              ['5 successes', 'Can identify mixtures of color and pattern.']
+            ],
+            ru: [
+              ['1 успех', 'Можно разобрать лишь оттенок (бледная или яркая)'],
+              ['2 успеха', 'Можно разобрать основной цвет'],
+              ['3 успеха', 'Можно разобрать цвет узоров'],
+              ['4 успеха', 'Можно разобрать мелкие изменения'],
+              ['5 успехов', 'Можно идентифицировать смеси цветов и узора']
+            ]
+          }
+        },
+        extraTable: {
+          title: { en: 'Aura Colors', ru: 'Цвета Ауры' },
+          headers: { en: ['Condition', 'Aura Color'], ru: ['Состояние', 'Цвет ауры'] },
+          rows: {
+            en: [
+              ['Afraid', '#ffa500', 'Orange'],
+              ['Aggressive', '#660099', 'Purple'],
+              ['Angry', '#ff0000', 'Red'],
+              ['Bitter', '#964b00', 'Brown'],
+              ['Calm', '#42aaff', 'Light Blue'],
+              ['Compassionate', '#ffc0cb', 'Pink'],
+              ['Conservative', '#e6e6fa', 'Lavender'],
+              ['Depressed', '#808080', 'Gray'],
+              ['Desirous or Lustful', '#960018', 'Deep Red'],
+              ['Distrustful', '#90ee90', 'Light Green'],
+              ['Envious', '#013220', 'Dark Green'],
+              ['Excited', '#8b00ff', 'Violet'],
+              ['Generous', '#fc0fc0', 'Rose'],
+              ['Happy', '#e32636', 'Vermilion'],
+              ['Hateful', '#000000', 'Black'],
+              ['Idealistic', '#ffff00', 'Yellow'],
+              ['Innocent', '#ffffff', 'White'],
+              ['Lovestruck', '#0000ff', 'Blue'],
+              ['Obsessed', '#00ff00', 'Green'],
+              ['Sad', '#c0c0c0', 'Silver'],
+              ['Spiritual', '#ffd700', 'Gold'],
+              ['Suspicious', '#000080', 'Dark Blue'],
+              ['Anxious', null, 'Scrambled like static'],
+              ['Confused', null, 'Mottled, shifting colors'],
+              ['Diablerist', null, 'Black veins in aura'],
+              ['Daydreaming', null, 'Sharp flickering colors'],
+              ['Frenzied', null, 'Rapidly rippling colors'],
+              ['Psychotic', null, 'Hypnotic, swirling colors'],
+              ['Vampire', null, 'Aura colors are pale'],
+              ['Ghoul', null, 'Pale blotches in the aura'],
+              ['Magic Use', null, 'Myriad sparkles in aura'],
+              ['Werebeast', null, 'Bright, vibrant aura'],
+              ['Ghost', null, 'Weak, intermittent aura'],
+              ['Faerie', null, 'Rainbow highlights in aura']
+            ],
+            ru: [
+              ['Страх', '#ffa500', 'Оранжевый'],
+              ['Агрессивность', '#660099', 'Тёмно-пурпурный'],
+              ['Гнев', '#ff0000', 'Красный'],
+              ['Горечь', '#964b00', 'Коричневый'],
+              ['Спокойствие', '#42aaff', 'Голубой'],
+              ['Сострадание', '#ffc0cb', 'Розовый'],
+              ['Консервативность', '#e6e6fa', 'Лавандовый'],
+              ['Подавленность', '#808080', 'Серый'],
+              ['Желание или похоть', '#960018', 'Темно-красный'],
+              ['Недоверие', '#90ee90', 'Салатовый'],
+              ['Зависть', '#013220', 'Темно-зеленый'],
+              ['Волнение', '#8b00ff', 'Фиолетовый'],
+              ['Великодушие', '#fc0fc0', 'Ярко-розовый'],
+              ['Счастье', '#e32636', 'Ализариновый'],
+              ['Ненависть', '#000000', 'Черный'],
+              ['Идеализм', '#ffff00', 'Желтый'],
+              ['Невинность', '#ffffff', 'Белый'],
+              ['Влюбленность', '#0000ff', 'Синий'],
+              ['Одержимость', '#00ff00', 'Зеленый'],
+              ['Печаль', '#c0c0c0', 'Серебристый'],
+              ['Одухотворенность', '#ffd700', 'Золотистый'],
+              ['Подозрительность', '#000080', 'Темно-синий'],
+              ['Смущение', null, 'Пятнистые, меняющиеся цвета'],
+              ['Диаблерист', null, 'Черные прожилки в ауре'],
+              ['Мечтательность', null, 'Резкие, трепещущие цвета'],
+              ['Безумие', null, 'Быстро пульсирующие цвета'],
+              ['Сумасшествие', null, 'Гипнотические, вихрящиеся цвета'],
+              ['Вампир', null, 'Соответствующий цвет бледный'],
+              ['Использующий магию', null, 'Бессчетные искры в ауре'],
+              ['Оборотень', null, 'Яркая, трепещущая аура'],
+              ['Призрак', null, 'Слабая, пульсирующая аура'],
+              ['Фея', null, 'Радужные линии в ауре']
+            ]
+          }
+        }
+      },
+      {
+        level: 3, dots: '•••',
+        name: { en: "The Spirit's Touch", ru: 'Прикосновение Духа' },
+        description: {
+          en: `<p>When someone handles an object for any length of time, he leaves a psychic impression on the item. A vampire with this level of Auspex can "read" these sensations, learning who handled the object, when he last held it, and what was done with it recently. (For these purposes, a corpse counts as an "object" and can be read accordingly.) These visions are seldom clear and detailed, registering more like a kind of "psychic snapshot." Still, the Kindred can learn much even from such a glimpse. Although most visions concern the last person to handle the item, a long-time owner leaves a stronger impression than someone who held the object briefly.</p>
+<p>Gleaning information from the spiritual residue requires the vampire to hold the object and enter a shallow trance. She is only marginally aware of her surroundings while using The Spirit's Touch, but a loud noise or jarring physical sensation breaks the trance instantly.</p>`,
+          ru: `<p>Когда кто-нибудь держит предмет в течение некоторого времени, он оставляет на объекте душевный отпечаток. Вампир, владеющий данным уровнем «Прорицания» способен «считывать» эти ощущения, узнавая, кто держал предмет, когда его в последний раз держали, и что недавно делалось им. В этом смысле, труп будет считаться объектом и может быть "считан" схожим образом. Видения эти редко бывают четкими и детальными, и воспринимаются скорее как некие «моментальный снимок души». Однако Сородич может немало извлечь даже из подобного проблеска. Хотя большинство видений относятся к последнему индивидууму, державшему предмет, долговременные владельцы оставляют более сильный отпечаток, чем те, кто держали объект недолго.</p>
+<p>Чтобы извлечь информацию из оставленного душой отпечатка, вампир должен взять предмет и погрузиться в неглубокий транс. Во время использования «Прикосновения Духа», он лишь отдаленно осознает происходящее вокруг себя, но громкий шум или резкое физическое воздействие немедленно прервут транс.</p>`
+        },
+        system: {
+          en: `<p>The player rolls <strong>Perception</strong> + <strong>Empathy</strong>. The difficulty is determined by the age of the impressions and the mental and spiritual strength of the person or event that left them. Sensing information from a pistol used for a murder hours ago may require a 4, while learning who owned a bloodstained puppet fashioned a century ago might be a 9.</p>
+<p>The greater the individual's emotional connection to the object, the stronger the impression he leaves on it — and the more information the Kindred can glean from it. Events involving strong emotions (a giftgiving, a torture, a long family history) likewise leave stronger impressions than short or casual contact do. Assume that each success offers one piece of information, as per the chart below.</p>
+<p>At the Storyteller's discretion, some impressions on objects may be so strong — a knife plunged into Caesar's breast, the tip of the Spear of Destiny, a fang pulled from the maw of Dracula — that any use of this power may be deemed a success.</p>`,
+          ru: `<p>Игрок делает бросок <strong>Восприятие</strong> + <strong>Эмпатия</strong>. Сложность определяется давностью отпечатков и ментальной и духовной силой личности или события, оставившего их. Восприятие сведений о пистолете, пару часов назад использованном в убийстве, может идти со сложностью 4, а для выяснении того, кто является хозяином найденного несколько дней назад комплекта ключей, сложность может быть 9.</p>
+<p>Чем сильнее эмоциональная связь индивидуума с объектом, тем более сильный отпечаток он на нем оставляет — и тем больше сведений может извлечь оттуда Сородич. Кроме того, события, связанные с сильными переживаниями (дарение, пытки, долгая семейная история), также оставляют более сильные отпечатки, чем короткое и случайное соприкосновение. Считайте, что каждый успех обеспечивает одним элементом информации, согласно таблице ниже.</p>
+<p>По усмотрению Рассказчика, некоторые отпечатки — кинжал, которым зарезали Цезаря; Копьё Лонгина; клык Дракулы — несут такой сильный отпечаток, что его невозможно не почувствовать.</p>`
+        },
+        table: {
+          headers: { en: ['Successes', 'Information'], ru: ['Кол-во Успехов', 'Информация'] },
+          rows: {
+            en: [
+              ['Botch', 'The character is overwhelmed by psychic impressions for the next 30 minutes and unable to act.'],
+              ['Failure', 'No information of value.'],
+              ['1 success', 'Very basic information: the last owner\'s gender or hair color, for instance.'],
+              ['2 successes', 'A second piece of basic information.'],
+              ['3 successes', 'More useful information about the last owner, such as age and state of mind the last time he used the item.'],
+              ['4 successes', 'The person\'s name.'],
+              ['5+ successes', 'A wealth of information: nearly anything you want to know about the person\'s relationship with that object is available.']
+            ],
+            ru: [
+              ['Провал', 'Персонаж ошарашен психическим воздействием и не способен предпринимать никаких действий следущие полчаса.'],
+              ['Неудача', 'Никакой ценной информации.'],
+              ['1 успех', 'Очень основная информция: пол человека оставившего отпечаток, цвет его волос, например.'],
+              ['2 успеха', 'Второй отрывок основной информации.'],
+              ['3 успеха', 'Более полезная информация, возраст или намерения человека оставившего отпечаток.'],
+              ['4 успеха', 'Имя человека.'],
+              ['5+ успехов', 'Полнота информации: практически всё что вы хотите знать о человеке оставшем отпечаток.']
+            ]
+          }
+        }
+      },
+      {
+        level: 4, dots: '••••',
+        name: { en: 'Telepathy', ru: 'Телепатия' },
+        description: {
+          en: `<p>The vampire projects a portion of her consciousness into a nearby mortal's mind, creating a mental link through which she can communicate wordlessly or even read the target's deepest thoughts. The Kindred "hears" in her own mind the thoughts plucked from a subject as if they were spoken to her.</p>
+<p>This is one of the most potent vampiric abilities, since, given time, a Kindred can learn virtually anything from a subject without him ever knowing. The Tremere and Tzimisce in particular find this power especially useful in gleaning secrets from others, or for directing their mortal followers with silent precision.</p>`,
+          ru: `<p>Вампир проецирует часть своего сознания в разум находящегося поблизости смертного, создавая ментальную связь, через которую он может общаться без слов или даже читать самые сокровенные мысли цели. Сородич «слышит» в собственном сознании вытянутые из объекта мысли, так, словно они были сказаны ему вслух.</p>
+<p>Эта одна из самых могущественных способностей вампира, поскольку при наличии времени, Сородич может узнать об индивидууме практически все, а тот даже и не заметит. Тремер и Цимисхи считают это умение особенно полезным для выведывания чужих тайн, или для направления своих смертных последователей с безмолвной точностью.</p>`
+        },
+        system: {
+          en: `<p>The player rolls <strong>Intelligence</strong> + <strong>Subterfuge</strong> (difficulty of the subject's <strong>current Willpower points</strong>). Projecting thoughts into the target's mind requires one success. The subject recognizes that the thoughts come from somewhere other than his own consciousness, though he cannot discern their actual origin without a successful <strong>Perception + Awareness</strong> roll (difficulty equal to the vampire's <strong>Manipulation + Subterfuge</strong>).</p>
+<p>To read minds, one success must be rolled for each item of information plucked or each layer of thought pierced. Deep secrets or buried memories are harder to obtain than surface emotions or unspoken comments, requiring five or more successes to access.</p>
+<p>Reading thoughts with Telepathy does not commonly work upon the undead mind. A character may expend a Willpower point to make the effort, making the roll normally afterward. Likewise, it is equally difficult to read the thoughts of other supernatural creatures. However, the character may project her thoughts without expending a Willpower point. These thoughts, however, are still obviously intrusions into the target's mind, but the character may attempt to disguise her mental "voice" with a roll of <strong>Manipulation + Subterfuge</strong> (difficulty equals the target's <strong>Perception + Awareness</strong>) so the target doesn't recognize her as the "speaker."</p>
+<p>Storytellers are encouraged to describe thoughts as flowing streams of impressions and images, rather than as a sequence of prose. Instead of making flat statements, describe fleeting visions: a couple kissing in a doorway, white-knuckled hands on a steering wheel, the roar of an engine — and above all, a blazing anger coupled with emotional agony. Such descriptions not only add to the story, but also force the player to interpret what her character gleans.</p>`,
+          ru: `<p>Игрок делает бросок <strong>Интеллект</strong> + <strong>Хитрость</strong> (сложность равна <strong>текущему количеству пунктов Силы Воли</strong> объекта). Для проецирования мыслей в разум объекта требуется один успех. Объект осознает, что мысли исходят не из его собственного сознания, хотя и не способен установить их истинный источник без броска <strong>Восприятие</strong> + <strong>Восприимчивость</strong> (Сложность равна <strong>Манипулирование + Хитрость</strong> вампира).</p>
+<p>Для чтения мыслей, требуется выбросить один успех на каждую полученную единицу информации или каждый уровень сознания, через который удается проникнуть. Глубокие тайны и похороненные воспоминания получить куда сложнее, чем поверхностные эмоции или неозвученные комментарии, и чтобы добраться до них, требуется пять или более успехов.</p>
+<p>«Телепатия» как правило не срабатывает с разумом не-мертвых. Персонаж может потратить пункт Силы Воли, чтобы предпринять попытку, после чего делается обычный бросок. Точно так же сложно прочесть мысли сверхъестественных существ. Однако, персонаж может проецировать свои мысли без трат пунктов Силы Воли. Эти мысли всё еще очевидно чужеродны для цели, но персонаж применяющий телепатию, может попытаться сокрыть себя как их источник броском <strong>Манипулирование + Хитрость</strong> (сложность равна <strong>Восприятие + Восприимчивость</strong> цели).</p>
+<p>Рассказчикам стоит описывать мысли как поток образов и впечатлений, а не как последовательные фразы. Вместо прямых заявлений, описывайте череду сменяющихся образов: парочка, страстно целующаяся в дверном проеме; побелевшие костяшки пальцев на руле; рёв мотора — и надо всем этим ослепительная ярость одновременно с эмоциональной болью. Подобное описание не только обогащает историю, но также вынуждает игрока самому решать, что же прочел его персонаж.</p>`
+        }
+      },
+      {
+        level: 5, dots: '•••••',
+        name: { en: 'Psychic Projection', ru: 'Духовная Проекция' },
+        description: {
+          en: `<p>The Kindred with this awesome ability projects her senses out of her physical shell, stepping from her body as an entity of pure thought. The vampire's astral form is immune to physical damage or fatigue, and can "fly" with blinding speed anywhere across the earth — or even underground — so long as she remains below the moon's orbit.</p>
+<p>The Kindred's material form lies in a torpid state while her astral self is active, and the vampire isn't aware of anything that befalls her body until she returns to it. An ephemeral silver cord connects the Kindred's psyche to her body. If this cord is severed, her consciousness becomes stranded in the astral plane (the realm of ghosts, spirits, and shades). Attempting to return to the vampire's physical shell is a long and terrifying ordeal, especially since there is no guarantee that she will accomplish the journey successfully. This significant danger keeps many Kindred from leaving their bodies for long, but those who dare can learn much.</p>`,
+          ru: `<p>При помощи этого поразительного умения Сородич проецирует собственное восприятие за пределы своей физической оболочки, покидая тело в виде сущности, состоящей из чистой мысли. Астральная форма вампира неуязвима для физического урона или усталости, и способна «летать» с молниеносной скоростью где угодно на земле — или даже под землей — до тех пор, пока остается ниже лунной орбиты.</p>
+<p>Пока его астральная половина активна, физическая форма Сородича лежит в торпороподобном состоянии, и вампир не осознает ничего, что происходит с его телом, до тех пор, пока не вернется к нему. Душа и тело Сородича соединяются эфемерным серебряным жгутом. Если этот жгут разорвать, сознание останется затерянным на астральном плане, в царстве призраков, духов и теней. Попытки вернуться к физической оболочке вампира — долгое и пугающее предприятие, особенно потому что не существует гарантии того, что путешествие окажется успешным. Эта серьезная опасность удерживает многих Сородичей от того, чтобы покидать свое тело надолго, но те, кто осмеливаются, могут многое узнать.</p>`
+        },
+        system: {
+          en: `<p>Journeying in astral form requires the player to expend a <strong>point of Willpower</strong> and make a <strong>Perception + Awareness</strong> roll. Difficulty varies depending on the distance and complexity of the intended trip; 5 is within sight, 7 is nearby or to a familiar location, and 9 reflects a trip far from familiar territory. The greater the number of successes rolled, the more focused the character's astral presence is, and the easier it is for her to reach her desired destination.</p>
+<p>Failure means the character is unable to separate her consciousness from her body, while a botch can have nasty consequences — flinging her astral form to a random destination on Earth or in the spirit realm, or hurtling toward the desired destination so forcefully that the silver cord snaps.</p>
+<p>Each scene in Psychic Projection requires another point of Willpower and a new roll. Failure indicates that the vampire has lost her way and must retrace the path of her silver cord. A botch at this stage means the cord snaps, stranding the character's psychic form in the mysterious astral plane.</p>
+<p>An astral form may travel at great speeds (roughly 1,500 kilometres per hour as a general guide) and carries no clothing or material objects of any kind. Interaction with the physical world is impossible while using Psychic Projection. At best, the character may <strong>spend a Willpower point</strong> to manifest as a ghostlike shape. This apparition lasts one turn before fading away; while she can't affect anything physically during this time, the character can speak.</p>
+<p>Despite lacking physical substance, an astral character can use Auspex normally. At the Storyteller's discretion, such a character may employ some or all Animalism, Dementation, Dominate, Necromancy, Obtenebration, Presence, Thaumaturgy, and similar non-corporeal powers she has, though this typically requires a minimum of three successes on the initial Psychic Projection roll.</p>
+<p>If two astral shapes encounter one another, they interact as if they were solid. They may talk, touch, and even fight as if both were in the material world. Since they have no physical bodies, astral characters seeking to interact "physically" substitute Mental and Social Traits for Physical ones (<strong>Wits</strong> replaces <strong>Dexterity</strong>, <strong>Manipulation</strong> supplants <strong>Strength</strong>, and <strong>Intelligence</strong> replaces <strong>Stamina</strong>). Due to the lack of a material form, the only real way to damage another psychic entity is to cut its silver cord. When fighting this way, consider Willpower points to be health levels; when a combatant loses all of her Willpower, the cord is severed.</p>`,
+          ru: `<p>Чтобы путешествовать в астральной форме, игрок должен потратить <strong>пункт Силы Воли</strong> и сделать бросок <strong>Восприятие + Восприимчивость</strong>. Сложность зависит от расстояния и трудности желаемого странствия; 5 — покуда хватает взгляда, а 9 означает путешествие далеко от знакомой территории. Чем больше выброшено успехов, тем лучше сфокусировано астральное присутствие персонажа, и тем проще ему добраться до желаемого пункта назначения.</p>
+<p>Неудача означает, что персонаж не смог отделить свое сознание от тела, а провал может вызвать пренеприятнейшие последствия — заброску астральной формы в случайную локацию на земле или в мире духов, или настолько стремительное продвижение к желаемому пункту назначения, что серебряный жгут обрывается.</p>
+<p>Смена курса или продвижение к следующему пункту назначения требует еще одного <strong>пункта Силы Воли</strong> и нового броска. Неудача указывает, что вампир потерял дорогу и должен вернуться назад по своему серебряному жгуту. Провал на этой стадии означает, что жгут лопается, оставляя духовную форму персонажа на загадочном астральном плане.</p>
+<p>Астральная форма может двигаться с огромной скоростью (примерно 1500 км/ч) и у нее с собой нет никакой одежды или каких-либо иных материальных объектов. Во время использования «Духовной Проекции» взаимодействие с материальным миром невозможно. В лучшем случае персонаж может потратить <strong>пункт Силы Воли</strong>, чтобы показаться в виде призрачной фигуры. Это видение существует один ход, прежде чем истаять; хотя персонаж в это время и не способен ни на что повлиять физически, он может говорить.</p>
+<p>Несмотря на отсутствие материальной сущности, персонаж в астральной форме может пользоваться «Прорицанием» как обычно. По усмотрению Рассказчика, он может применять любые имеющиеся у него способности Анимализма, Помешательства, Доминирования, Некромантии, Власти над Тенью, Присутствия и/или Тауматургии, но для этого обычно требуется хотя бы три успеха в изначальном броске «Духовной Проекции».</p>
+<p>Если две астральных формы встречаются, они могут взаимодействовать так, словно они материальны. Они могут разговаривать, соприкасаться и даже сражаться друг с другом, как если бы находились в материальном мире. Поскольку у них нет физических тел, астральные персонажи, желающие взаимодействовать «физически», заменяют Ментальными и Социальными характеристиками Физические (<strong>Сообразительность</strong> заменяет <strong>Ловкость</strong>, <strong>Манипулирование</strong> становится <strong>Силой</strong>, и <strong>Интеллект</strong> заменяет <strong>Выносливость</strong>). Из-за отсутствия материальной формы, единственный реальный способ повредить другой духовной сущности — оборвать ее серебряный жгут. При подобной схватке пункты Силы Воли считаются уровнями здоровья; когда сражающийся теряет всю свою Силу Воли, жгут обрывается.</p>`
+        }
+      },
+      {
+        level: 6, dots: '••••• •',
+        name: { en: 'Clairvoyance', ru: 'Ясновидение' },
+        description: {
+          en: `<p>By using Clairvoyance, a vampire can perceive distant events without using Psychic Projection. By concentrating on a familiar person, place, or object, a character can observe the subject's immediate vicinity while staying aware of her own surroundings.</p>`,
+          ru: `<p>При помощи «Ясновиденья» вампир может наблюдать за происходящими далеко событиями, не пользуясь «Духовной Проекцией». Сосредоточившись на знакомом индивидууме, месте или предмете, персонаж может осмотреть область, где находится этот объект, продолжая осозновать и собственное окружение.</p>`
+        },
+        system: {
+          en: `<p>The player rolls <strong>Perception</strong> + <strong>Empathy</strong> (difficulty 6) and describes the target she's trying to look in on. If the roll is successful, the character can then perceive the events and environment surrounding the desired target for one turn per success. Other Auspex powers may be used on the scene being viewed; these are rolled normally. Clairvoyance does split the vampire's perceptions between what she is viewing at a distance and what is taking place around her. As a result, while using this power, a character is at +3 difficulty on all rolls relating to actions that affect her physical surroundings.</p>`,
+          ru: `<p>Игрок делает бросок <strong>Восприятие</strong> + <strong>Эмпатия</strong> (сложность 6) и описывает цель, на которую хочет взглянуть. Если бросок успешен, персонаж может затем наблюдать за событиями и местностью вокруг желаемой цели на один ход за каждый успех. В обозреваемом месте можно использовать и другие способности «Прорицания»; для этого делаются стандартные броски. «Ясновиденье» разделяет восприятие вампира между тем, что он наблюдает на расстоянии и тем, что творится рядом с ним. Поэтому во время использования этой способности персонаж получает +3 к сложности всех бросков, воздействующих на то, что окружает его физически.</p>`
+        }
+      },
+      {
+        level: 6, dots: '••••• •',
+        name: { en: 'Prediction', ru: 'Предсказание' },
+        description: {
+          en: `<p>Some people are capable of finishing their friends' sentences. Elder vampires with Prediction sometimes begin their friends' sentences. Prediction is a constant low-level telepathic scan of the minds of everyone the character is in proximity to. While this power does not give the vampire the details of his neighbors' conscious thoughts, it does provide a wealth of cues as to the subjects' moods, suppressed reflexes, and attitudes toward the topic of conversation.</p>`,
+          ru: `<p>Некоторые умеют заканчивать предложения, начатые их друзьями. Старые вампиры владеющие «Предсказанием» иногда начинают предложения своих друзей. «Предсказание» это постоянное низкоуровневое телепатическое сканирование мыслей всех, находящихся поблизости с персонажем. Пусть эта способность и не открывает вампиру подробностей сознательных мыслей тех, кто находится рядом, она обеспечивает огромным количеством намеков на их настроения, подавленные реакции и отношение к предмету разговора.</p>`
+        },
+        system: {
+          en: `<p>Whenever the character is in conversation and either participant in the discussion makes a Social roll, the player may pre-empt the roll to spend a blood point and make a <strong>Perception</strong> + <strong>Empathy</strong> roll (difficulty of the target's <strong>Manipulation + Subterfuge</strong>). Each success is an additional die that can be applied to the player's Social roll or subtracted from the dice pool of the Social roll being made against the character.</p>`,
+          ru: `<p>Когда персонаж беседует и любой из участников разговора делает Социальный бросок, игрок может перехватить бросок, потратить пункт крови и сделать бросок <strong>Восприятие</strong> + <strong>Эмпатия</strong> (сложность равна <strong>Манипулированию + Хитрости</strong> цели). Каждый успех станет дополнительным кубиком, который можно добавить к Социальному броску игрока или отнять от запаса кубиков Социального броска, который производится против персонажа.</p>`
+        }
+      },
+      {
+        level: 6, dots: '••••• •',
+        name: { en: 'Telepathic Communication', ru: 'Телепатическая Связь' },
+        description: {
+          en: `<p>Telepathy allows a character to pick up only the surface thoughts of other individuals, and to speak to one at a time. With Telepathic Communication, a character can form a more powerful link between his mind and that of other subjects, allowing them to converse in words, concepts, and sensory images at the speed of thought (and without the need for Willpower expenditure, unlike with Telepathy). Vampires with this level of Auspex can act as "switchboard operators," creating a telepathic web that allows all participants to share thoughts with some or all other members of the network as they choose.</p>`,
+          ru: `<p>«Телепатия» позволяет персонажу воспринимать только поверхностные мысли других индивидуумов и общаться с одним единовременно. При помощи «Телепатической Связи» персонаж может создать связь между собственным разумом и разумами других индивидуумов, позволяя им со скоростью мысли общаться посредством слов, идей и ощущений. Вампиры, обладающие этим уровнем «Прорицания», могут выступать в качестве «операторов коммутатора», создавая телепатическую сеть, которая позволяет всем участникам делиться мыслями с другим или со всеми сразу участниками сети.</p>`
+        },
+        system: {
+          en: `<p>The player rolls <strong>Charisma</strong> + <strong>Empathy</strong> (difficulty equals the target's <strong>current Willpower points</strong>) to establish contact, although a willing subject may allow the vampire access and thus obviate the need for a roll. The maximum range at which a subject may be contacted and the maximum number of individuals who may be linked simultaneously with this power depends on the Auspex rating of the vampire who initiates contact (see the table below).</p>`,
+          ru: `<p>Игрок делает бросок <strong>Харизма</strong> + <strong>Эмпатия</strong> (сложность равна <strong>текущему запасу пунктов Силы Воли</strong> цели), чтобы установить контакт, хотя добровольный участник может открыть вампиру доступ и таким образом устранить необходимость в броске. Максимальное расстояние, на котором можно связаться с объектом, и максимальное количество индивидуумов, которых можно одновременно связать, зависит от значения «Прорицания» вампира, инициирующего контакт (смотри таблицу ниже).</p>`
+        },
+        table: {
+          headers: { en: ['Auspex Rating', 'No. of Targets', 'Approx. Range'], ru: ['Рейтинг Прорицания', 'Кол-во целей', 'Примерное расстояние'] },
+          rows: {
+            en: [
+              ['Auspex 6', '3 subjects', '800 km'],
+              ['Auspex 7', 'Perception rating', '1,500 km'],
+              ['Auspex 8', 'Perception + Empathy', '800 km per point of Intelligence'],
+              ['Auspex 9', '2× (Perception + Empathy)', '1,500 km per point of Intelligence']
+            ],
+            ru: [
+              ['Прорицание 6', '3 цели', '800 километров'],
+              ['Прорицание 7', 'Рейтинг Восприятия', '1500 километров'],
+              ['Прорицание 8', 'Восприятие + Эмпатия', '800 км за рейтинг Интеллекта'],
+              ['Прорицание 9', '2× (Восприятие + Эмпатия)', '1500 км за рейтинг Интеллекта']
+            ]
+          }
+        }
+      },
+      {
+        level: 7, dots: '••••• ••',
+        name: { en: 'Karmic Sight', ru: 'Кармическое Зрение' },
+        description: {
+          en: `<p>The power of Aura Perception allows a vampire to take a brief glimpse at the soul of a subject. This power takes Aura Perception several steps forward, allowing a vampire who has mastered Auspex to probe the inner workings of a subject's mind and soul.</p>`,
+          ru: `<p>Способность «Восприятия Ауры» позволяет вампиру ненадолго взглянуть на душу субъекта. Эта способность продвигает «Восприятие Ауры» значительно вперёд, позволяя вампиру, освоившему Прорицание, исследовать глубинные движения разума и души субъекта.</p>`
+        },
+        system: {
+          en: `<p>The player rolls <strong>Perception</strong> + <strong>Empathy</strong> (difficulty equals the subject's <strong>current Willpower</strong>). The degree of success determines the information gained.</p>`,
+          ru: `<p>Игрок делает бросок <strong>Восприятие</strong> + <strong>Эмпатия</strong> (сложность равна значению <strong>постоянной Силы Воли</strong> цели). То, какая информация получена, определяется степенью успешности броска.</p>`
+        },
+        table: {
+          headers: { en: ['Successes', 'Result'], ru: ['Кол-во успехов', 'Эффект'] },
+          rows: {
+            en: [
+              ['Botch', "The character gains a Derangement or Flaw similar to one of the target's for one night, at Storyteller discretion."],
+              ['1 success', 'As per five successes on an Aura Perception roll.'],
+              ['2 successes', "Subject's Nature, Demeanor, and Humanity or Path can be determined."],
+              ['3 successes', "Any outside influences on the subject's mind or soul, such as Dominate or a demonic pact, can be detected."],
+              ['4 successes', "Subject's Willpower, Humanity or Path, and Virtue ratings can be determined."],
+              ['5+ successes', 'The state of the subject\'s karma may be determined. This reveals the general balance between "good" and "bad" actions the subject has performed. If the plot merits it, the character may receive visions of incidents in the subject\'s past that radically altered his destiny. Some fate-related Merits and Flaws (e.g. Dark Fate) can be identified as well.']
+            ],
+            ru: [
+              ['Провал', 'Персонаж на одну ночь получает психоз или Психологический/Ментальный/Сверхъестественный Недостаток цели, по выбору Рассказчика.'],
+              ['1 успех', 'Как при пяти успехах в броске «Восприятия Ауры».'],
+              ['2 успеха', 'Можно определить Натуру, Маску и Человечность/Путь субъекта.'],
+              ['3 успеха', 'Можно выявить любые внешние воздействия на разум или душу субъекта, вроде Доминирования или сделки с демоном.'],
+              ['4 успеха', 'Можно узнать значения Силы Воли, Человечности/Пути и Добродетелей субъекта.'],
+              ['5+ успехов', 'Можно выяснить состояние кармы субъекта. Это открывает общее соотношение «хороших» и «плохих» поступков, совершённых субъектом. Если сюжет этому способствует, персонаж может получить видения событий из прошлого субъекта, которые радикально изменили его судьбу. При такой степени успешности можно выявить некоторые Достоинства и Недостатки, связанные с судьбой.']
+            ]
+          }
+        }
+      },
+      {
+        level: 7, dots: '••••• ••',
+        name: { en: 'Mirror Reflex', ru: 'Зеркало Действий' },
+        description: {
+          en: `<p>This power was developed by a Toreador elder who made a fearsome reputation through her fencing prowess, acting as a hired champion in dozens of Ventrue duels. Mirror Reflex is similar to Prediction in that it is in essence a low-level telepathic scan of an opponent, but this power taps into physical (rather than social) reflexes, allowing the character to anticipate an enemy's moves in personal combat.</p>`,
+          ru: `<p>Эта способность была разработана старейшиной-Тореадором, прославившемся своими навыками фехтовальщика и выступавшим в качестве наёмного бойца во множестве поединков Вентру. «Зеркало Действий» похоже на «Предсказание» в том плане, что по сути является низкоуровневым телепатическим сканированием противника, но эта способность исследует физические (а не социальные) рефлексы, позволяя персонажу предугадывать любые действия противника в ближнем бою.</p>`
+        },
+        system: {
+          en: `<p>The player spends a blood point and rolls <strong>Perception</strong> + the <strong>combat skill the opponent is using</strong> (difficulty of the subject's <strong>Manipulation + combat skill in use</strong>). Each success is an additional die that can be applied to the character's dice pools during the next turn of combat for any actions taken against the scanned opponent. The use of Mirror Reflex does take one combat action, and the power has a maximum range in metres equal to the character's Willpower rating.</p>`,
+          ru: `<p>Игрок тратит пункт крови и делает бросок <strong>Восприятие</strong> + <strong>боевой навык, используемый противником</strong> (сложность равна <strong>Манипулированию + используемому боевому навыку</strong>). Каждый успех — это дополнительный кубик, добавляемый к запасу кубиков на следующий ход на любое действие, предпринимаемое против просканированного противника. Для применения «Зеркала Действий» требуется одно действие в бою, а дальность работы способности равна значению Силы Воли персонажа в метрах.</p>`
+        }
+      },
+      {
+        level: 8, dots: '••••• •••',
+        name: { en: 'Psychic Assault', ru: 'Психическая Атака' },
+        description: {
+          en: `<p>Psychic Assault is nothing less than a direct mind-to-mind attack which uses the sheer force of an elder's will to overpower his target. Victims of Psychic Assault show little outward sign of the attack, save for nosebleeds and expressions of intense agony; all injuries inflicted by means of this psychic pressure are internal. A medical examination of a mortal victim of a Psychic Assault invariably shows the cause of death to be a heart attack or aneurysm, while vampires killed with this power decay to dust instantly, regardless of age.</p>`,
+          ru: `<p>Психическое нападение — это не что иное, как прямая ментальная атака, которая бьёт по цели чистой силой воли. Жертвы психического нападения проявляют незначительные внешние признаки нападения, за исключением кровотечения из носа и выражений сильной агонии; все травмы, полученные в результате этого психического давления, являются внутренними. Медицинское обследование смертной жертвы психического нападения неизменно показывает, что причиной смерти является сердечный приступ или аневризм, в то время как вампиры, убитые этой силой, мгновенно превращаются в пыль, независимо от возраста.</p>`
+        },
+        system: {
+          en: `<p>The character must touch or make eye contact with his target. The player spends <strong>three blood points</strong> (and a <strong>Willpower point</strong>, if assaulting a vampire or other supernatural being) and rolls <strong>Manipulation</strong> + <strong>Intimidation</strong> in a contested roll against the victim's Willpower. The result depends on the number of net successes the attacker rolls.</p>`,
+          ru: `<p>Персонаж должен прикоснуться или установить зрительный контакт со своей целью. Игрок тратит <strong>три пункта крови</strong> (и <strong>один пункт силы воли</strong>, если он нападает на вампира или другое сверхъестественное существо) и бросает <strong>Манипуляцию + Запугивание</strong> со сложностью равной <strong>Силы Воли</strong> жертвы. Результат зависит от количества успехов, которые получит атакующий.</p>`
+        },
+        table: {
+          headers: { en: ['Successes', 'Result'], ru: ['Кол-во успехов', 'Эффект'] },
+          rows: {
+            en: [
+              ['Botch', 'The target becomes immune to the attacker\'s Psychic Assault for one night per each "1" rolled.'],
+              ['Failure', 'The target is unharmed and may determine that a psychic assault is taking place by succeeding on a Perception + Awareness roll (difficulty 6).'],
+              ['1 success', 'The target is shaken but unharmed. He loses a temporary Willpower point.'],
+              ['2 successes', 'The target is badly frightened. He loses three temporary Willpower points and, if a vampire, must roll Courage (difficulty of the attacker\'s Auspex rating) to avoid Rötschreck.'],
+              ['3 successes', 'The target loses six temporary Willpower points and, if a vampire, must roll Courage as above. If this causes him to lose his last temporary Willpower point, he loses a permanent Willpower point and receives three health levels of bashing damage (soaked normally).'],
+              ['4 successes', 'The target loses all temporary Willpower points and half of his permanent Willpower points (round down) and suffers three health levels of lethal damage (soaked normally).'],
+              ['5+ successes', 'The target must roll his permanent Willpower (difficulty 7). If he succeeds, apply the effect of four successes, and is also rendered unconscious for the rest of the night. If he fails, the Psychic Assault kills him instantly.']
+            ],
+            ru: [
+              ['Провал', 'Цель становится невосприимчива к Психической Атаке, на одну ночь за каждую единицу в броске.'],
+              ['Неудача', 'Цель остаётся невредима после психической атаки и может бросить Восприятие + Восприимчивость (Сложность 6) чтобы понять, что Психическая Атака имела место.'],
+              ['1 успех', 'Цель напугана, но невредима. Она теряет один пункт временной Силы Воли.'],
+              ['2 успеха', 'Цель сильно напугана. Она теряет три пунтка временной Силы Воли. Если цель — вампир, она должна сделать бросок Смелость (Сложность равна рейтингу Прорицания персонажа) чтобы избежать Ротшрека.'],
+              ['3 успеха', 'Цель теряет шесть временных пунктов Силы Воли. Если цель — вампир, она должна сделать бросок Смелость как описано выше. Если таким образом цель теряет все временные пункты Силы Воли, цель теряет постоянный пункт Силы Воли и получает три уровня ударных повреждений (которые может поглощать).'],
+              ['4 успеха', 'Цель теряет все временные пункты Силы Воли и половину своих постоянных пунктов Силы Воли, а также получает три уровня летальных повреждений.'],
+              ['5+ успехов', 'Цель должна совершить бросок постоянной Силы Воли (Сложность 7). При успехе, к цели применяется эффект четырёх успехов и она теряет сознание до конца ночи. При неудаче, цель моментально погибает.']
+            ]
+          }
+        }
+      },
+      {
+        level: 9, dots: '••••• ••••',
+        name: { en: 'False Slumber', ru: 'Притворный Сон' },
+        description: {
+          en: `<p>Possibly the source of many Malkavians' conviction that their sire is alive and well on the astral plane, this power allows a Methuselah's spirit to leave his body while in torpor. While seemingly asleep, the vampire is able to project astrally, think, and perceive events normally.</p>`,
+          ru: `<p>Возможно, эта сила — источник убеждения многих Малкавиан в том, что их отец жив и здоров на астральном плане. Эта сила позволяет духу старейшины покидать своё тело во время торпора. Пока вампир, по-видимому, спит, он способен астрально проецировать, мыслить и воспринимать события нормально.</p>`
+        },
+        system: {
+          en: `<p>No roll is needed. This power is considered to be active whenever the vampire's body is in torpor, and astral travels are handled as per the rules for Psychic Projection. The vampire is not able to awaken physically at will, however — waking from torpor is handled per the normal rules for such an action.</p>
+<p>A vampire with this power whose silver cord is severed in astral combat loses all Willpower points, as per the rules for astral combat under Psychic Projection, but is not killed. Instead, he loses the use of this Auspex power and half of his permanent Willpower points. Both the Auspex 9 power and the Willpower must be bought back with experience points. The vampire's soul slowly returns to his body over the course of a year and a day, during which time he may not be awakened from torpor by any means.</p>`,
+          ru: `<p>Бросков не требуется. Эта способность считается активной всё время пребывания вампира в торпоре, и Духовная Проекция проводится по обычным правилам. Вампир не способен пробудиться по желанию, но пробуждение от торпора отыгрывается в обычной манере.</p>
+<p>Вампиры обладающие этой способностью и утратившие серебряный жгут во время астрального боя не умрут. Вместо этого, он теряет способность использовать эту силу Прорицания и половину своего запаса постоянной Силы Воли. И Прорицание 9 и пункты постоянной силы воли придётся покупать заново, за опыт. Душа вампира медленно возвращается в тело в течении года и одного дня. В это время, вампира нельзя разбудить от торпора ни одним способом.</p>`
+        }
+      }
+    ]
+  }
+};
+
+
+// ════════════════════════════════════════
+// STATE & RENDERING
+// ════════════════════════════════════════
+
+let currentLang = 'en';
+let currentDiscipline = 'animalism';
+
+function getSortedDisciplineIds(lang) {
+  return Object.keys(DISCIPLINES).sort((a, b) => {
+    return DISCIPLINES[a].name[lang].localeCompare(DISCIPLINES[b].name[lang], lang);
+  });
+}
+
+function renderSidebar() {
+  const lang = currentLang;
+  const sorted = getSortedDisciplineIds(lang);
+
+  // Desktop sidebar
+  const sidebarList = document.getElementById('sidebarList');
+  sidebarList.innerHTML = sorted.map(id => {
+    const active = id === currentDiscipline ? ' active' : '';
+    return `<button class="sidebar-item${active}" onclick="selectDiscipline('${id}')" data-id="${id}">${DISCIPLINES[id].name[lang]}</button>`;
+  }).join('');
+
+  // Mobile select
+  const mobileSelect = document.getElementById('mobileSelect');
+  mobileSelect.innerHTML = sorted.map(id => {
+    const selected = id === currentDiscipline ? ' selected' : '';
+    return `<option value="${id}"${selected}>${DISCIPLINES[id].name[lang]}</option>`;
+  }).join('');
+
+  // Sidebar header
+  document.querySelectorAll('[data-en]').forEach(el => {
+    el.textContent = el.getAttribute('data-' + lang);
+  });
+}
+
+function setLang(lang) {
+  currentLang = lang;
+  document.querySelectorAll('.lang-toggle button').forEach(b => {
+    b.classList.toggle('active', b.textContent.trim() === lang.toUpperCase());
+  });
+  renderSidebar();
+  render();
+}
+
+function selectDiscipline(id) {
+  currentDiscipline = id;
+  renderSidebar();
+  render();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function render() {
+  const d = DISCIPLINES[currentDiscipline];
+  const lang = currentLang;
+  let html = '';
+
+  // Discipline header
+  html += `<div class="discipline-header">
+    <div class="discipline-title">${d.name[lang]}</div>
+    <div class="discipline-clans"><strong>${lang === 'en' ? 'Clans' : 'Кланы'}:</strong> ${d.clans[lang]}</div>
+    <div class="discipline-desc">${d.description[lang]}</div>
+  </div>`;
+
+  // Special section (like Seeing the Unseen for Auspex)
+  if (d.specialSection) {
+    html += `<div class="special-section">
+      <h3>${d.specialSection.title[lang]}</h3>
+      ${d.specialSection.content[lang]}
+    </div>`;
+  }
+
+  // Powers
+  d.powers.forEach((p, i) => {
+    html += `<div class="power-card" id="power-${i}">
+      <div class="power-header" onclick="togglePower(${i})">
+        <span class="power-dots">${p.dots}</span>
+        <span class="power-name">${p.name[lang]}</span>
+        <span class="power-level">${lang === 'en' ? 'Level' : 'Ур.'} ${p.level}</span>
+        <span class="power-chevron">▼</span>
+      </div>
+      <div class="power-body">
+        <h4>${lang === 'en' ? 'Description' : 'Описание'}</h4>
+        ${p.description[lang]}
+        <h4>${lang === 'en' ? 'System' : 'Система'}</h4>
+        ${p.system[lang]}`;
+
+    // Main table
+    if (p.table) {
+      html += renderTable(p.table, lang);
+    }
+
+    // Extra table (e.g. Aura Colors)
+    if (p.extraTable) {
+      html += `<h4>${p.extraTable.title[lang]}</h4>`;
+      html += renderAuraTable(p.extraTable, lang);
+    }
+
+    html += `</div></div>`;
+  });
+
+  document.getElementById('mainContent').innerHTML = html;
+}
+
+function renderTable(t, lang) {
+  let html = '<table class="vtm-table"><thead><tr>';
+  t.headers[lang].forEach(h => { html += `<th>${h}</th>`; });
+  html += '</tr></thead><tbody>';
+  t.rows[lang].forEach(row => {
+    html += '<tr>';
+    row.forEach(cell => { html += `<td>${cell}</td>`; });
+    html += '</tr>';
+  });
+  html += '</tbody></table>';
+  return html;
+}
+
+function renderAuraTable(t, lang) {
+  let html = '<table class="vtm-table"><thead><tr>';
+  t.headers[lang].forEach(h => { html += `<th>${h}</th>`; });
+  html += '</tr></thead><tbody>';
+  t.rows[lang].forEach(row => {
+    html += '<tr>';
+    html += `<td>${row[0]}</td>`;
+    if (row[1]) {
+      html += `<td><span class="aura-swatch" style="background:${row[1]}"></span>${row[2]}</td>`;
+    } else {
+      html += `<td>${row[2]}</td>`;
+    }
+    html += '</tr>';
+  });
+  html += '</tbody></table>';
+  return html;
+}
+
+function togglePower(i) {
+  const card = document.getElementById('power-' + i);
+  card.classList.toggle('open');
+}
+
+// Initial render
+renderSidebar();
+render();
+</script>
+</body>
+</html>
