@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>System — VtM Reference</title>
+<link rel="stylesheet" href="vtm.css">
+<script src="vtm.js"></script>
+<script src="vtm-links.js"></script>
+<script src="data/system/character.js"></script>
+<style>
+  .sidebar{padding:20px 0}
+  .sidebar-item{display:block;padding:9px 20px;font-size:1em;text-decoration:none}
+  .sidebar h2.sidebar-group{margin-top:16px;padding-top:14px;border-top:1px solid #1a1212}
+  .sidebar-item.sys-out{color:#b08a5a}
+  .sidebar-item.sys-out:hover{color:#e0c08a}
+  .main{flex:1;padding:32px 40px 60px;max-width:900px;min-width:0}
+  .sys-header{margin-bottom:24px;padding-bottom:18px;border-bottom:1px solid #2a1212}
+  .sys-title{font-family:'Cinzel',serif;font-size:1.6em;font-weight:700;color:#c4a46c;letter-spacing:2px;text-transform:uppercase;text-shadow:0 0 15px rgba(180,120,50,0.2)}
+  .sys-crumb{font-family:'Cinzel',serif;font-size:0.7em;color:#6a5a40;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:6px}
+  .sys-block{margin-bottom:28px;font-size:1.02em;line-height:1.75;color:#b8a880}
+  .sys-block p{line-height:1.75}
+  .sys-block strong{color:#c4a46c}
+  .sys-block h3{font-family:'Cinzel',serif;font-size:1em;font-weight:700;color:#c4a46c;letter-spacing:1px;margin:28px 0 12px;padding-bottom:8px;border-bottom:1px solid #1a1212}
+  .sys-block h3:first-child{margin-top:0}
+  .sys-block h4{font-family:'Cinzel',serif;font-size:0.88em;font-weight:700;color:#c4a46c;letter-spacing:1px;margin:22px 0 10px}
+  .sys-quote{margin:0 0 22px;padding:12px 20px;border-left:3px solid #4a1a1a;background:rgba(30,15,15,0.3);border-radius:0 4px 4px 0;font-style:italic;color:#c4b490}
+  .sys-terms{margin:8px 0 16px}
+  .sys-terms dt{font-family:'Cinzel',serif;font-size:0.85em;font-weight:700;color:#c4a46c;letter-spacing:.5px;margin-top:12px}
+  .sys-terms dd{margin:2px 0 0 18px;color:#a89870}
+  .sys-list,.sys-steps{margin:6px 0 16px 22px}
+  .sys-list li,.sys-steps li{margin-bottom:6px}
+  .sys-box{margin:20px 0;padding:14px 20px;border:1px solid #3a2020;border-radius:4px;background:rgba(40,15,15,0.25)}
+  .sys-box h4{margin-top:0}
+  .sys-pointline{margin-top:10px;padding:10px 16px;text-align:center;font-family:'Cinzel',serif;font-size:0.8em;letter-spacing:1px;color:#c4a46c;border:1px solid #2a1a1a;background:rgba(20,15,10,0.5)}
+  .sys-example{padding-left:14px;border-left:2px solid #2a1a1a;color:#9a8a6a}
+  .sys-cta{display:flex;align-items:center;gap:14px;margin:0 0 26px;padding:12px 18px;border:1px solid #5a2a20;border-radius:4px;background:linear-gradient(90deg,rgba(80,20,20,0.35),rgba(20,10,10,0.2));color:#b8a880;font-size:1em}
+  .sys-cta .cta-text{flex:1}
+  .main a.sys-cta-btn{font-family:'Cinzel',serif;font-size:0.75em;letter-spacing:1px;text-transform:uppercase;text-decoration:none;color:#e0c08a;border:1px solid #8a4a30;padding:8px 14px;border-radius:3px;white-space:nowrap}
+  .main a.sys-cta-btn:hover{background:#4a1515;color:#f0d49a}
+
+  .vtm-table{width:100%;border-collapse:collapse;font-size:0.95em;margin:8px 0 14px}
+  .vtm-table th{font-family:'Cinzel',serif;font-size:0.7em;color:#8a7a5a;letter-spacing:1px;text-transform:uppercase;text-align:left;padding:10px 12px;border-bottom:2px solid #3a2020;background:rgba(40,15,15,0.3);white-space:nowrap}
+  .vtm-table td{padding:9px 12px;border-bottom:1px solid #1a1212;color:#b8a880;vertical-align:top}
+  .vtm-table tr:hover td{background:rgba(80,20,20,0.08)}
+  .table-category{font-family:'Cinzel',serif;font-size:0.75em;font-weight:700;color:#8a3030;letter-spacing:2px;text-transform:uppercase;padding:16px 12px 8px}
+  .table-wrap{overflow-x:auto}
+
+  .grid-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px;margin:10px 0 18px}
+  .grid-item{padding:10px 14px;border:1px solid #1a1a1a;border-radius:3px;background:rgba(20,15,10,0.4);font-size:0.95em;line-height:1.5;color:#9a8a6a}
+  .grid-item b{display:block;font-family:'Cinzel',serif;font-size:0.85em;color:#c4a46c;letter-spacing:.5px;margin-bottom:3px}
+  .grid-item b a{text-decoration:none}
+
+  .trait-group{margin-top:34px}
+  .trait-group-intro{color:#a89870;margin-bottom:14px}
+  .trait-card{margin-bottom:14px;padding:14px 18px;border:1px solid #1f1a14;border-radius:4px;background:linear-gradient(180deg,rgba(20,15,10,0.6),rgba(15,10,8,0.4))}
+  .trait-card h4{margin:0 0 8px;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px}
+  .trait-card h4 .alt{font-family:'Crimson Text',serif;font-weight:400;font-style:italic;color:#8a7a5a;letter-spacing:0}
+  .trait-card .short{font-style:italic;color:#9a8a6a;margin-bottom:8px}
+  .badge{font-family:'Cinzel',serif;font-size:0.62em;letter-spacing:1px;text-transform:uppercase;padding:2px 8px;border:1px solid #5a2a20;border-radius:2px;color:#c08060;font-weight:400}
+  .dot-list{list-style:none;margin:10px 0 4px;display:flex;flex-direction:column;gap:4px}
+  .dot-list li{display:flex;gap:12px;font-size:0.96em;line-height:1.55;color:#a89870}
+  .dot-list .dots{flex:0 0 62px;color:#a03a2a;letter-spacing:2px;font-size:0.9em;padding-top:2px}
+  .trait-meta{margin-top:10px;padding-top:8px;border-top:1px solid #1a1212;display:flex;flex-direction:column;gap:4px;font-size:0.95em}
+  .meta-label{font-family:'Cinzel',serif;font-size:0.68em;color:#6a5a40;letter-spacing:1.5px;text-transform:uppercase;margin-right:8px}
+  .arch-wp{margin-top:8px;font-size:0.95em;color:#c4b490}
+
+  .maneuver-card{border:1px solid #2a1a1a;border-radius:4px;margin-bottom:10px;background:linear-gradient(180deg,rgba(20,15,10,0.6),rgba(15,10,8,0.4));overflow:hidden;transition:border-color .3s}
+  .maneuver-card:hover{border-color:#3a2020}
+  .maneuver-head{display:flex;align-items:center;gap:12px;width:100%;padding:12px 18px;cursor:pointer;transition:background .2s;background:transparent;border:none;text-align:left;font:inherit;color:inherit}
+  .maneuver-head:hover{background:rgba(80,20,20,0.1)}
+  .maneuver-head:focus-visible{outline:2px solid #c4a46c;outline-offset:-2px}
+  .maneuver-name{font-family:'Cinzel',serif;font-size:0.95em;font-weight:700;color:#c4a46c;letter-spacing:1px;flex:1}
+  .maneuver-traits{font-size:0.85em;color:#6a5a40;white-space:nowrap}
+  .maneuver-chevron{color:#5a4a30;transition:transform .3s;font-size:0.8em}
+  .maneuver-card.open .maneuver-chevron{transform:rotate(180deg)}
+  .maneuver-body{display:none;padding:12px 18px 16px;border-top:1px solid #1a1212;animation:fadeIn .3s ease-out}
+  .maneuver-card.open .maneuver-body{display:block}
+  .maneuver-body p{font-size:1em;line-height:1.75;color:#b8a880}
+  .maneuver-stat-row{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px;padding-top:10px;border-top:1px solid #1a1212}
+  .maneuver-stat{display:flex;flex-direction:column;gap:2px}
+  .maneuver-stat-label{font-family:'Cinzel',serif;font-size:0.65em;color:#6a5a40;letter-spacing:1.5px;text-transform:uppercase}
+  .maneuver-stat-value{font-size:0.95em;color:#b8a880}
+  .path-index{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px;margin:10px 0 22px}
+  .path-index a{display:block;padding:10px 14px;border:1px solid #1f1a14;border-radius:3px;background:rgba(20,15,10,0.4);text-decoration:none;color:#9a8a6a;font-size:0.92em;line-height:1.45}
+  .path-index a:hover{border-color:#5a2a20;background:rgba(60,20,20,0.25)}
+  .path-index a b{display:block;font-family:'Cinzel',serif;font-size:0.9em;color:#c4a46c;letter-spacing:.5px;margin-bottom:2px}
+  .path-card .maneuver-traits{white-space:normal;text-align:right}
+  .path-body h4{font-family:'Cinzel',serif;font-size:0.85em;font-weight:700;color:#c4a46c;letter-spacing:1px;margin:20px 0 8px}
+  .path-body p{margin-bottom:10px}
+  .path-meta{display:flex;flex-direction:column;gap:6px;margin:4px 0 14px;padding:10px 14px;border:1px solid #2a1a1a;border-radius:3px;background:rgba(20,15,10,0.45)}
+  .disc-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+  .disc-chips a{font-family:'Cinzel',serif;font-size:0.7em;letter-spacing:1px;text-transform:uppercase;text-decoration:none;padding:3px 9px;border:1px solid #5a2a20;border-radius:2px;color:#c08060}
+  .disc-chips a:hover{background:#3a1515;color:#e0c08a}
+  .sins-table td:first-child{width:56px;text-align:center;color:#c4a46c;font-family:'Cinzel',serif}
+  .derangement-card p{margin-bottom:8px}
+  .merit-index-cat{margin:0 0 12px;padding:10px 16px 4px;border:1px solid #1f1a14;border-radius:3px;background:rgba(20,15,10,0.4)}
+  .merit-index-cat h4{margin:0 0 8px}
+  .merit-index-cat h4 a{text-decoration:none;color:#c4a46c}
+  .merit-index ul{list-style:none;margin:4px 0 10px;column-width:200px;column-gap:20px}
+  .merit-index li{break-inside:avoid;font-size:0.93em;line-height:1.55;color:#6a5a40}
+  .merit-index li a{text-decoration:none}
+  .merit-card h4 .badge,.trait-card h4 .badge{white-space:nowrap}
+  .badge.flaw{border-color:#3a3a4a;color:#9a98b0}
+  .merit-card ul.sys-list{margin-top:0}
+  .sys-note{font-style:italic;color:#9a8a6a}
+  .ghoul-stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:4px 18px}
+  .ritus-card .sys-box{margin:12px 0 4px;padding:10px 16px}
+  .ritus-card .sys-box p:last-child{margin-bottom:0}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+
+  @media(max-width:800px){
+    .sidebar{display:none}
+    .main{padding:20px 16px 40px}
+    .mobile-nav{display:block;padding:12px 16px;border-bottom:1px solid #2a1212;background:rgba(15,10,10,0.8)}
+    .page-header h1{font-size:1.4em}
+    .vtm-table{font-size:0.85em}
+    .vtm-table th,.vtm-table td{padding:8px}
+    .dot-list .dots{flex-basis:50px}
+    .sys-cta{flex-direction:column;align-items:flex-start}
+  }
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <h1 data-en="System" data-ru="Система">System</h1>
+  <div class="subtitle">Vampire: The Masquerade — 20th Anniversary Edition</div>
+  <div class="header-controls">
+    <a href="index.html" class="back-link">← Index</a>
+    <div class="lang-toggle">
+      <button class="active" onclick="setLang('en')">EN</button>
+      <button onclick="setLang('ru')">RU</button>
+    </div>
+  </div>
+</div>
+
+<div class="mobile-nav">
+  <select class="mobile-select" id="mobileSelect" onchange="selectSection(this.value)"></select>
+</div>
+
+<div class="layout">
+  <nav class="sidebar" id="sidebarList"></nav>
+  <main class="main" id="mainContent"></main>
+</div>
+
+<script>
+// ════════════════════════════════════════
+// SYSTEM — the rules reference
+// Character creation text comes from data/system/character.js (built from keyed EN/RU sources; see the
+// comment at the top of that file). The Combat tables below were moved here from the old combat.html.
+// Addresses: system.html#<section>[/<slug>], e.g. #attributes/strength, #backgrounds/pooling-backgrounds,
+// #vitals/generation, #archetypes/fanatic, #paths/<path id>, #derangements/<id>, #merits/<merit id> (or a category: physical,
+// mental, social, supernatural), #ghouls/<slug> (types, vassals, creating-a-ghoul, aging, war-ghouls, szlachta, obertus...),
+// #ritae/<ritus id>, #weapons. Merits and Flaws, Ghouls and Sabbat Ritae come from the V20 Appendix. The creator is character.html.
+// ════════════════════════════════════════
+
+const UI = {
+  creation: { en: 'Character Creation', ru: 'Создание персонажа' },
+  combat: { en: 'Combat', ru: 'Бой' },
+  creator: { en: 'Character Creator', ru: 'Конструктор персонажа' },
+  ctaText: { en: 'Build a character step by step with these rules, then save, print or export the sheet.', ru: 'Создайте персонажа шаг за шагом по этим правилам, затем сохраните, распечатайте или выгрузите лист.' },
+  ctaBtn: { en: 'Open the Character Creator →', ru: 'Открыть конструктор →' },
+  steps: [
+    { en: 'Step One: Character Concept', ru: 'Шаг первый: концепция персонажа' },
+    { en: 'Step Two: Select Attributes', ru: 'Шаг второй: Атрибуты' },
+    { en: 'Step Three: Select Abilities', ru: 'Шаг третий: Способности' },
+    { en: 'Step Four: Select Advantages', ru: 'Шаг четвёртый: Преимущества' },
+    { en: 'Step Five: Finishing Touches', ru: 'Шаг пятый: последние штрихи' }
+  ],
+  spark: { en: 'Spark of Life', ru: 'Искра жизни' },
+  sampleConcepts: { en: 'Sample Concepts', ru: 'Примеры концепций' },
+  clansList: { en: 'The Clans', ru: 'Кланы' },
+  clanDisciplines: { en: 'Clan Disciplines', ru: 'Клановые Дисциплины' },
+  bloodlinesNote: { en: 'Bloodlines and the Variations of the Blood are described on the <a href="clans.html#variations">Clans & Bloodlines</a> page.', ru: 'Линии крови и Вариации Крови описаны на странице <a href="clans.html#variations">Кланы и Линии Крови</a>.' },
+  trait: { en: 'Trait', ru: 'Характеристика' },
+  cost: { en: 'Cost', ru: 'Стоимость' },
+  willpowerReg: { en: 'Willpower', ru: 'Сила Воли' },
+  specialties: { en: 'Specialties', ru: 'Специализации' },
+  suggested: { en: 'Suggested', ru: 'Примеры' },
+  possessedBy: { en: 'Possessed by', ru: 'Чаще всего у' },
+  sabbatOnly: { en: 'Sabbat only', ru: 'Только Шабаш' },
+  poolable: { en: 'Can be pooled', ru: 'Можно объединять' },
+  groups: {
+    physical: { en: 'Physical Attributes', ru: 'Физические Атрибуты' },
+    social: { en: 'Social Attributes', ru: 'Социальные Атрибуты' },
+    mental: { en: 'Mental Attributes', ru: 'Ментальные Атрибуты' },
+    talents: { en: 'Talents', ru: 'Таланты' },
+    skills: { en: 'Skills', ru: 'Навыки' },
+    knowledges: { en: 'Knowledges', ru: 'Познания' }
+  },
+  willpower: { en: 'Willpower', ru: 'Сила Воли' },
+  willpowerTable: { en: 'Willpower Ratings', ru: 'Оценки Силы Воли' },
+  rating: { en: 'Rating', ru: 'Оценка' },
+  bloodPool: { en: 'Blood Pool', ru: 'Запас крови' },
+  generation: { en: 'Generation', ru: 'Поколение' },
+  genCols: [
+    { en: 'Generation', ru: 'Поколение' }, { en: 'Max. Trait Rating', ru: 'Макс. оценка Характеристики' },
+    { en: 'Blood Pool Max.', ru: 'Макс. запас крови' }, { en: 'Blood Points/Turn', ru: 'Пунктов крови за ход' }
+  ],
+  health: { en: 'Health', ru: 'Здоровье' },
+  healthCols: [{ en: 'Health Level', ru: 'Уровень здоровья' }, { en: 'Dice Pool Penalty', ru: 'Штраф к пулу' }, { en: 'Movement and Effect', ru: 'Передвижение и последствия' }],
+  xpCols: [{ en: 'Trait', ru: 'Характеристика' }, { en: 'Experience Cost', ru: 'Стоимость в опыте' }],
+  // Morality: Paths of Enlightenment and derangements
+  morality: { en: 'Morality', ru: 'Мораль' },
+  nickname: { en: 'Nickname', ru: 'Прозвище' },
+  virtues: { en: 'Virtues', ru: 'Добродетели' },
+  bearing: { en: 'Bearing', ru: 'Осанка' },
+  beliefs: { en: 'Basic Beliefs', ru: 'Основные убеждения' },
+  ethics: { en: 'The Ethics of the Path', ru: 'Этика Пути' },
+  history: { en: 'History', ru: 'История' },
+  practices: { en: 'Current Practices', ru: 'Современные практики' },
+  followers: { en: 'Description of Followers', ru: 'Описание последователей' },
+  following: { en: 'Following the Path', ru: 'Следование Пути' },
+  commonAbilities: { en: 'Common Abilities', ru: 'Обычные Способности' },
+  preferredDisciplines: { en: 'Preferred Disciplines', ru: 'Предпочитаемые Дисциплины' },
+  sins: { en: 'Hierarchy of Sins', ru: 'Иерархия Грехов' },
+  sinCols: [{ en: 'Rating', ru: 'Оценка' }, { en: 'Moral Guideline', ru: 'Нравственное правило' }, { en: 'Rationale', ru: 'Обоснование' }],
+  humanitySinCols: [{ en: 'Humanity', ru: 'Человечность' }, { en: 'Moral Guideline', ru: 'Нравственное правило' }],
+  bearingOfHumanity: { en: 'Bearing of Humanity', ru: 'Осанка Человечности' },
+  bearingTable: { en: 'Bearing modifiers by rating', ru: 'Модификаторы осанки по оценке' },
+  morePaths: { en: 'The Paths of Enlightenment, Conviction and Instinct are described under <a href="#paths">Morality → Paths of Enlightenment</a>.', ru: 'Пути Просвещения, Убеждённость и Инстинкт описаны в разделе <a href="#paths">Мораль → Пути Просвещения</a>.' },
+  // Merits and Flaws
+  merit: { en: 'Merit', ru: 'Достоинство' },
+  flaw: { en: 'Flaw', ru: 'Недостаток' },
+  merits: { en: 'Merits', ru: 'Достоинства' },
+  flaws: { en: 'Flaws', ru: 'Недостатки' },
+  restrictions: { en: 'Restrictions', ru: 'Ограничения' },
+  multi: { en: 'Can be taken more than once', ru: 'Можно брать несколько раз' },
+  oftenWith: { en: 'Often taken with', ru: 'Часто берут вместе с' },
+  humanityName: { en: 'Humanity', ru: 'Человечность' },
+  // Appendix: Ghouls and Sabbat Ritae
+  appendix: { en: 'Appendix', ru: 'Приложение' },
+  // Combat
+  weapons: { en: 'Weapons', ru: 'Оружие' },
+  armour: { en: 'Armour', ru: 'Броня' },
+  maneuvers: { en: 'Combat Maneuvers', ru: 'Боевые Приёмы' }
+};
+
+const t = x => x == null ? '' : (typeof x === 'object' ? (x[currentLang] != null ? x[currentLang] : x.en) : String(x));
+const dotsOf = n => '●'.repeat(n);
+
+// ════════════════════════════════════════
+// COMBAT DATA (moved from combat.html)
+// ════════════════════════════════════════
+
+// Weapon categories: melee_edged, melee_blunt, ranged_small, ranged_rifle, thrown
+// Concealability: P = Pocket, J = Jacket, T = Trenchcoat, N = Not concealable
+const WEAPONS = [
+  // ── Melee (Edged) ──
+  { category: 'melee_edged', name: {en:'Knife',ru:'Нож'}, damage:{en:'Strength+1',ru:'Сила+1'}, conceal:'J', type:'lethal', note:'' },
+  { category: 'melee_edged', name: {en:'Sword',ru:'Меч'}, damage:{en:'Strength+2',ru:'Сила+2'}, conceal:'T', type:'lethal', note:'' },
+  { category: 'melee_edged', name: {en:'Stake',ru:'Кол'}, damage:{en:'Strength+1',ru:'Сила+1'}, conceal:'T', type:'lethal', note:{en:'Pierces heart on targeted strike',ru:'Пронзает сердце при прицельном ударе'} },
+  // ── Melee (Blunt) ──
+  { category: 'melee_blunt', name: {en:'Club',ru:'Дубинка'}, damage:{en:'Strength+2',ru:'Сила+2'}, conceal:'T', type:'bashing', note:'' },
+  { category: 'melee_blunt', name: {en:'Staff',ru:'Посох'}, damage:{en:'Strength+2',ru:'Сила+2'}, conceal:'N', type:'bashing', note:'' },
+  // ── Ranged (Small Arms) ──
+  { category: 'ranged_small', name: {en:'Revolver, Lt.',ru:'Револьвер, лёгкий'}, damage:'4', conceal:'P', type:'lethal', note:'' },
+  { category: 'ranged_small', name: {en:'Semi-Auto, Lt.',ru:'Полуавтомат, лёгкий'}, damage:'4', conceal:'J', type:'lethal', note:'' },
+  { category: 'ranged_small', name: {en:'Semi-Auto, Hvy.',ru:'Полуавтомат, тяжёлый'}, damage:'5', conceal:'J', type:'lethal', note:'' },
+  { category: 'ranged_small', name: {en:'Shotgun',ru:'Дробовик'}, damage:'8', conceal:'T', type:'lethal', note:'' },
+  // ── Ranged (Rifle) ──
+  { category: 'ranged_rifle', name: {en:'Rifle',ru:'Винтовка'}, damage:'8', conceal:'N', type:'lethal', note:'' },
+  { category: 'ranged_rifle', name: {en:'SMG, Small',ru:'ПП, малый'}, damage:'4', conceal:'J', type:'lethal', note:{en:'3-round burst',ru:'Очередь в 3 патрона'} },
+  { category: 'ranged_rifle', name: {en:'Assault Rifle',ru:'Штурмовая винтовка'}, damage:'7', conceal:'N', type:'lethal', note:{en:'3-round burst or full auto',ru:'Очередь в 3 патрона или автоматический огонь'} },
+  // ── Thrown ──
+  { category: 'thrown', name: {en:'Throwing Knife',ru:'Метательный нож'}, damage:{en:'Strength',ru:'Сила'}, conceal:'J', type:'lethal', note:'' },
+];
+
+const WEAPON_CATEGORIES = {
+  melee_edged: { en: 'Melee — Edged', ru: 'Ближний бой — Клинковое' },
+  melee_blunt: { en: 'Melee — Blunt', ru: 'Ближний бой — Дробящее' },
+  ranged_small: { en: 'Ranged — Small Arms', ru: 'Стрелковое — Малое' },
+  ranged_rifle: { en: 'Ranged — Rifles & Automatics', ru: 'Стрелковое — Винтовки и автоматы' },
+  thrown: { en: 'Thrown', ru: 'Метательное' }
+};
+
+const CONCEAL_LABELS = {
+  en: { P: 'Pocket', J: 'Jacket', T: 'Trenchcoat', N: 'Not concealable' },
+  ru: { P: 'Карман', J: 'Куртка', T: 'Плащ', N: 'Невозможно' }
+};
+
+const ARMOUR = [
+  { name:{en:'Reinforced Clothing',ru:'Укреплённая одежда'}, rating:'1', penalty:'0', note:'' },
+  { name:{en:'Armour T-shirt',ru:'Бронежилет-футболка'}, rating:'2', penalty:'1', note:'' },
+  { name:{en:'Kevlar Vest',ru:'Кевларовый жилет'}, rating:'3', penalty:'1', note:'' },
+  { name:{en:'Flak Jacket',ru:'Бронежилет'}, rating:'4', penalty:'2', note:'' },
+  { name:{en:'Full Body Armour',ru:'Полная броня'}, rating:'5', penalty:'3', note:'' },
+];
+
+// Combat maneuvers. Each: { name, traits, accuracy, damage, description } with {en, ru}.
+// Brawl is «Борьба» in Russian, as on the Disciplines and character creation pages.
+const MANEUVERS = [
+  {
+    name: { en: 'Bite', ru: 'Укус' },
+    traits: { en: 'Dex + Brawl', ru: 'Ловкость + Борьба' },
+    accuracy: { en: '+1', ru: '+1' },
+    damage: { en: 'Strength+1 (aggravated)', ru: 'Сила+1 (аггравированный)' },
+    description: {
+      en: '<p>A vampire who makes a bite attack can choose to drain blood from the victim on the next turn, rather than cause further damage. Each turn of feeding inflicts one additional health level of damage and drains one blood point. Mortals and neonates find being bitten pleasurable; vampires of sufficiently low generation may not.</p>',
+      ru: '<p>Вампир, совершивший атаку укусом, может на следующий ход выпить кровь жертвы вместо нанесения урона. Каждый ход питания наносит один дополнительный уровень повреждений и поглощает один пункт крови. Смертные и новообращённые находят укус приятным; вампиры достаточно низкого поколения — не обязательно.</p>'
+    }
+  },
+  {
+    name: { en: 'Clinch', ru: 'Захват' },
+    traits: { en: 'Str + Brawl', ru: 'Сила + Борьба' },
+    accuracy: { en: 'Normal', ru: 'Обычная' },
+    damage: { en: 'Strength (bashing)', ru: 'Сила (ударный)' },
+    description: {
+      en: '<p>On a successful roll, the attacker goes into a clinch with the target. In subsequent turns, both combatants make contested Strength + Brawl rolls. The winner can choose to inflict Strength damage, hold the opponent immobile, or throw the opponent. A clinch is also required to attempt a bite attack.</p>',
+      ru: '<p>При успешном броске атакующий входит в захват с целью. В последующих ходах оба участника делают противопоставленные броски Сила + Борьба. Победитель может нанести урон Силой, обездвижить противника или отбросить его. Захват также необходим для атаки укусом.</p>'
+    }
+  },
+  {
+    name: { en: 'Dodge', ru: 'Уклонение' },
+    traits: { en: 'Dex + Athletics', ru: 'Ловкость + Атлетика' },
+    accuracy: { en: 'Special', ru: 'Особая' },
+    damage: { en: 'None', ru: 'Нет' },
+    description: {
+      en: '<p>The character forgoes her action for the turn to avoid an incoming attack. A successful dodge roll reduces or eliminates the attacker\'s successes. Each success on a dodge roll removes one of the attacker\'s successes.</p>',
+      ru: '<p>Персонаж жертвует своим действием за ход, чтобы увернуться от входящей атаки. Успешный бросок уклонения снижает или полностью устраняет успехи атакующего. Каждый успех броска уклонения убирает один успех атакующего.</p>'
+    }
+  },
+  {
+    name: { en: 'Kick', ru: 'Пинок' },
+    traits: { en: 'Dex + Brawl', ru: 'Ловкость + Борьба' },
+    accuracy: { en: 'Normal', ru: 'Обычная' },
+    damage: { en: 'Strength+1 (bashing)', ru: 'Сила+1 (ударный)' },
+    description: {
+      en: '<p>A standard kick attack. This can be a snap kick, side kick, spin kick, or any similar technique. The difficulty is +1 higher than a standard Brawl attack.</p>',
+      ru: '<p>Стандартная атака ногой. Это может быть короткий удар, боковой, удар с разворота или подобная техника. Сложность на 1 выше стандартной атаки Борьбой.</p>'
+    }
+  },
+  {
+    name: { en: 'Strike', ru: 'Удар' },
+    traits: { en: 'Dex + Brawl', ru: 'Ловкость + Борьба' },
+    accuracy: { en: 'Normal', ru: 'Обычная' },
+    damage: { en: 'Strength (bashing)', ru: 'Сила (ударный)' },
+    description: {
+      en: '<p>A standard punch, slap, or other hand strike. The base maneuver for unarmed combat.</p>',
+      ru: '<p>Стандартный удар кулаком, пощёчина или другой удар рукой. Базовый приём рукопашного боя.</p>'
+    }
+  }
+];
+
+// ════════════════════════════════════════
+// SECTIONS
+// ════════════════════════════════════════
+
+const SECTIONS = [
+  { group: 'creation' },
+  { id: 'overview', title: () => SYS.sections.overview.title, render: renderOverview },
+  { id: 'process', title: () => SYS.sections.process.title, render: renderProcess },
+  { id: 'archetypes', title: () => SYS.sections.archetypes.title, render: renderArchetypes },
+  { id: 'attributes', title: () => SYS.sections.attributes.title, render: renderAttributes },
+  { id: 'abilities', title: () => SYS.sections.abilities.title, render: renderAbilities },
+  { id: 'backgrounds', title: () => SYS.sections.backgrounds.title, render: renderBackgrounds },
+  { id: 'virtues', title: () => SYS.sections.virtues.title, render: renderVirtues },
+  { id: 'vitals', title: () => SYS.sections.vitals.title, render: renderVitals },
+  { id: 'merits', title: () => SYS.sections.merits.title, render: renderMerits },
+  { id: 'experience', title: () => SYS.sections.experience.title, render: renderExperience },
+  { href: 'character.html', title: () => UI.creator },
+  { group: 'morality' },
+  { id: 'paths', title: () => SYS.sections.paths.title, render: renderPaths },
+  { id: 'derangements', title: () => SYS.sections.derangements.title, render: renderDerangements },
+  { group: 'combat' },
+  { id: 'weapons', title: () => UI.weapons, render: renderWeapons },
+  { id: 'armour', title: () => UI.armour, render: renderArmour },
+  { id: 'maneuvers', title: () => UI.maneuvers, render: renderManeuvers },
+  { group: 'appendix' },
+  { id: 'ghouls', title: () => SYS.sections.ghouls.title, render: renderGhouls },
+  { id: 'ritae', title: () => SYS.sections.ritae.title, render: renderRitae }
+];
+const PAGES = SECTIONS.filter(s => s.id);
+
+let currentLang = 'en';
+let currentSection = 'overview';
+
+function setLang(lang) {
+  currentLang = lang;
+  saveLang(lang);
+  document.documentElement.lang = lang;
+  document.querySelectorAll('.lang-toggle button').forEach(b => {
+    b.classList.toggle('active', b.textContent.trim() === lang.toUpperCase());
+  });
+  document.querySelectorAll('[data-en]').forEach(el => {
+    el.textContent = el.getAttribute('data-' + lang);
+  });
+  renderSidebar();
+  render();
+}
+
+function selectSection(id) {
+  const s = SECTIONS.find(x => x.id === id || x.href === id);
+  if (!s) return;
+  if (s.href) { location.href = s.href; return; }
+  currentSection = id;
+  vtmSetHash([id]);
+  renderSidebar();
+  render();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function renderSidebar() {
+  const nav = document.getElementById('sidebarList');
+  let side = '', opts = '', open = false;
+  SECTIONS.forEach((s, i) => {
+    if (s.group) {
+      side += `<h2 class="${i ? 'sidebar-group' : ''}">${t(UI[s.group])}</h2>`;
+      opts += (open ? '</optgroup>' : '') + `<optgroup label="${t(UI[s.group])}">`;
+      open = true;
+    } else if (s.href) {
+      side += `<a class="sidebar-item sys-out" href="${s.href}">${t(s.title())} →</a>`;
+      opts += `<option value="${s.href}">${t(s.title())} →</option>`;
+    } else {
+      const active = s.id === currentSection;
+      side += `<button class="sidebar-item${active ? ' active' : ''}" onclick="selectSection('${s.id}')">${t(s.title())}</button>`;
+      opts += `<option value="${s.id}"${active ? ' selected' : ''}>${t(s.title())}</option>`;
+    }
+  });
+  nav.innerHTML = side;
+  document.getElementById('mobileSelect').innerHTML = opts + (open ? '</optgroup>' : '');
+  vtmShowActive(nav);
+}
+
+function render() {
+  const s = PAGES.find(x => x.id === currentSection) || PAGES[0];
+  const group = SECTIONS.slice(0, SECTIONS.indexOf(s)).reverse().find(x => x.group);
+  document.getElementById('mainContent').innerHTML = `<div class="sys-header">
+      <div class="sys-crumb">${t(UI[group.group])}</div>
+      <div class="sys-title">${t(s.title())}</div>
+    </div>` + s.render();
+}
+
+// ── Pieces ──
+function cta() {
+  return `<div class="sys-cta"><span class="cta-text">${t(UI.ctaText)}</span><a class="sys-cta-btn" href="character.html">${t(UI.ctaBtn)}</a></div>`;
+}
+function dotList(dots) {
+  return `<ul class="dot-list">${dots.map((d, i) => `<li><span class="dots">${dotsOf(i + 1)}</span><span>${t(d)}</span></li>`).join('')}</ul>`;
+}
+function table(cols, rows) {
+  return `<div class="table-wrap"><table class="vtm-table"><thead><tr>${cols.map(c => `<th>${t(c)}</th>`).join('')}</tr></thead>
+    <tbody>${rows.map(r => `<tr>${r.map(c => `<td>${t(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+}
+// Splits a block of HTML at its <h4> headings, so lists can be placed after the matching part.
+function splitH4(html) {
+  return html.split(/(?=<h4>)/);
+}
+
+// ── Character creation sections ──
+function renderOverview() {
+  return cta() + `<div class="sys-block">${t(SYS.sections.overview.html)}</div>`;
+}
+
+function renderProcess() {
+  const P = SYS.sections.process;
+  let h = cta() + `<div class="sys-block">${t(P.summary)}</div>`;
+  // Step One: concept list after "Concept", clan list after "Clan"
+  const s1 = splitH4(t(P.step1));
+  const concepts = `<h4>${t(UI.sampleConcepts)}</h4><div class="grid-list">${SYS.concepts.map(c =>
+    `<div class="grid-item"><b>${t(c.name)}</b>${t(c.examples)}</div>`).join('')}</div>`;
+  const clans = `<h4>${t(UI.clansList)}</h4><div class="grid-list">${Object.keys(SYS.clanShort).map(id => {
+    const l = SYS_LINEAGES.find(x => x.id === id);
+    const href = l.href || vtmLineageHref(id);
+    return `<div class="grid-item"><b><a href="${href}">${t(l.name)}</a></b>${t(SYS.clanShort[id])}</div>`;
+  }).join('')}</div><p>${t(UI.bloodlinesNote)}</p>`;
+  h += `<div class="sys-block" data-slug="step-1"><h3>${t(UI.steps[0])}</h3>${s1[0]}${s1[1] || ''}${concepts}${s1[2] || ''}${clans}${s1.slice(3).join('')}</div>`;
+  h += `<div class="sys-block" data-slug="step-2"><h3>${t(UI.steps[1])}</h3>${t(P.step2)}</div>`;
+  h += `<div class="sys-block" data-slug="step-3"><h3>${t(UI.steps[2])}</h3>${t(P.step3)}</div>`;
+  // Step Four: clan Discipline list after "Disciplines"
+  const s4 = splitH4(t(P.step4));
+  const discs = `<h4>${t(UI.clanDisciplines)}</h4><div class="grid-list">${Object.keys(SYS.disciplineShort).map(id =>
+    `<div class="grid-item"><b><a href="${vtmDisciplineHref(id)}">${VTM_DISCIPLINE_NAMES[id][currentLang === 'ru' ? 1 : 0]}</a></b>${t(SYS.disciplineShort[id])}</div>`).join('')}</div>`;
+  h += `<div class="sys-block" data-slug="step-4"><h3>${t(UI.steps[3])}</h3>${s4[0]}${s4[1] || ''}${discs}${s4.slice(2).join('')}</div>`;
+  h += `<div class="sys-block" data-slug="step-5"><h3>${t(UI.steps[4])}</h3>${t(P.step5)}</div>`;
+  h += `<div class="sys-block" data-slug="freebie-points"><h3>${t(P.freebieTitle)}</h3>${table([UI.trait, UI.cost], SYS.freebieCosts)}</div>`;
+  h += `<div class="sys-block" data-slug="spark-of-life"><h3>${t(UI.spark)}</h3>${t(P.spark)}</div>`;
+  return h;
+}
+
+function renderArchetypes() {
+  let h = `<div class="sys-block">${t(SYS.sections.archetypes.html)}</div>`;
+  Object.keys(SYS.archetypes).forEach(id => {
+    const a = SYS.archetypes[id];
+    h += `<div class="trait-card" data-slug="${id}"><h4>${t(a.name)}</h4>
+      <div class="short">${t(a.short)}</div><p>${t(a.text)}</p>
+      <div class="arch-wp"><span class="meta-label">${t(UI.willpowerReg)}</span>${t(a.wp)}</div></div>`;
+  });
+  return h;
+}
+
+function traitCard(id, x) {
+  let meta = '';
+  if (x.spec) meta += `<div><span class="meta-label">${t(x.catchall ? UI.suggested : UI.specialties)}</span>${t(x.spec)}</div>`;
+  if (x.suggested) meta += `<div><span class="meta-label">${t(UI.suggested)}</span>${t(x.suggested)}</div>`;
+  if (x.by) meta += `<div><span class="meta-label">${t(UI.possessedBy)}</span>${t(x.by)}</div>`;
+  let badges = '';
+  if (x.sabbat) badges += `<span class="badge">${t(UI.sabbatOnly)}</span>`;
+  if (x.pool) badges += `<span class="badge">${t(UI.poolable)}</span>`;
+  const alt = x.alt ? `<span class="alt">/ ${t(x.alt)}</span>` : '';
+  return `<div class="trait-card" data-slug="${id}">
+    <h4>${t(x.name)}${alt}${badges}</h4>
+    ${x.short ? `<div class="short">${t(x.short)}</div>` : ''}
+    <p>${t(x.text)}</p>
+    ${x.dots ? dotList(x.dots) : ''}
+    ${x.after ? `<p>${t(x.after)}</p>` : ''}
+    ${meta ? `<div class="trait-meta">${meta}</div>` : ''}
+  </div>`;
+}
+
+function renderAttributes() {
+  const S = SYS.sections.attributes;
+  let h = `<div class="sys-block">${t(S.html)}</div>`;
+  ['physical', 'social', 'mental'].forEach(g => {
+    h += `<div class="sys-block trait-group" data-slug="${g}"><h3>${t(UI.groups[g])}</h3><p class="trait-group-intro">${t(S[g])}</p>`;
+    Object.keys(SYS.attributes).filter(id => SYS.attributes[id].group === g).forEach(id => { h += traitCard(id, SYS.attributes[id]); });
+    h += `</div>`;
+  });
+  return h;
+}
+
+function renderAbilities() {
+  const S = SYS.sections.abilities;
+  let h = `<div class="sys-block">${t(S.html)}</div>`;
+  ['talents', 'skills', 'knowledges'].forEach(g => {
+    h += `<div class="sys-block trait-group" data-slug="${g}"><h3>${t(UI.groups[g])}</h3><p class="trait-group-intro">${t(S[g])}</p>`;
+    Object.keys(SYS.abilities).filter(id => SYS.abilities[id].group === g).forEach(id => { h += traitCard(id, SYS.abilities[id]); });
+    h += `</div>`;
+  });
+  return h;
+}
+
+function renderBackgrounds() {
+  const S = SYS.sections.backgrounds;
+  let h = `<div class="sys-block">${t(S.html)}</div>`;
+  Object.keys(SYS.backgrounds).forEach(id => { h += traitCard(id, SYS.backgrounds[id]); });
+  h += `<div class="sys-block trait-group" data-slug="pooling-backgrounds"><h3>${t(S.poolingTitle)}</h3>${t(S.pooling)}</div>`;
+  return h;
+}
+
+function renderVirtues() {
+  const S = SYS.sections.virtues;
+  let h = `<div class="sys-block">${t(S.html)}</div>`;
+  Object.keys(SYS.virtues).forEach(id => { h += traitCard(id, SYS.virtues[id]); });
+  h += `<div class="sys-block trait-group" data-slug="humanity"><h3>${t(S.humanityTitle)}</h3>${t(S.humanity)}
+    <p>${t(UI.morePaths)}</p></div>`;
+  const H = SYS.humanity;
+  h += `<div class="sys-block trait-group" data-slug="hierarchy-of-sin"><h3>${t(H.sinsTitle)}</h3><p>${t(H.sinsIntro)}</p>
+    ${sinsTable(UI.humanitySinCols, H.sins.map((g, i) => [10 - i, g]))}
+    <p><span class="meta-label">${t(UI.bearingOfHumanity)}</span><strong>${t(H.bearingName)}.</strong> ${t(H.bearing)} <a href="#paths/bearing">${t(UI.bearingTable)} →</a></p></div>`;
+  return h;
+}
+
+function renderVitals() {
+  const S = SYS.sections.vitals;
+  const gen = SYS_GENERATIONS.map(g => [
+    t(SYS.generationNames[g.gen]) + (g.gen === 13 ? '+' : ''), g.max, g.pool, g.turn
+  ]);
+  return `<div class="sys-block" data-slug="willpower"><h3>${t(UI.willpower)}</h3>${t(S.willpower)}
+      <h4>${t(UI.willpowerTable)}</h4>${table([UI.rating, UI.willpower], SYS.willpowerLevels.map((w, i) => [i + 1, w]))}</div>
+    <div class="sys-block" data-slug="blood-pool"><h3>${t(UI.bloodPool)}</h3>${t(S.blood)}</div>
+    <div class="sys-block" data-slug="generation"><h3>${t(UI.generation)}</h3>${table(UI.genCols, gen)}${t(S.generationNotes)}</div>
+    <div class="sys-block" data-slug="health"><h3>${t(UI.health)}</h3>${t(S.health)}
+      ${table(UI.healthCols, SYS.health.map(x => [x.name, t(x.penalty) || '—', x.text]))}</div>`;
+}
+
+function renderExperience() {
+  const S = SYS.sections.experience;
+  return `<div class="sys-block">${t(S.html)}</div>
+    <div class="sys-block" data-slug="new-traits"><h3>${t(S.newTraitsTitle)}</h3>${t(S.newTraits)}</div>
+    <div class="sys-block" data-slug="awarding-experience"><h3>${t(S.awardingTitle)}</h3>${t(S.awarding)}</div>
+    <div class="sys-block" data-slug="experience-costs"><h3>${t(S.costsTitle)}</h3>${table(UI.xpCols, SYS.xpCosts)}${t(S.costNotes)}</div>`;
+}
+
+// ── Morality sections ──
+const paras = list => list.map(p => `<p>${t(p)}</p>`).join('');
+function sinsTable(cols, rows) {
+  return `<div class="table-wrap"><table class="vtm-table sins-table"><thead><tr>${cols.map(c => `<th>${t(c)}</th>`).join('')}</tr></thead>
+    <tbody>${rows.map(r => `<tr>${r.map(c => `<td>${t(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+}
+function renderPaths() {
+  const S = SYS.sections.paths;
+  const points = list => `<ul class="sys-list">${list.map(x => `<li><strong>${t(x.b)}</strong> ${t(x.t)}</li>`).join('')}</ul>`;
+  let h = `<div class="sys-block">${paras(S.intro)}${points(S.points)}<p>${t(S.after)}</p></div>
+    <div class="sys-block" data-slug="systems"><h3>${t(S.systemsTitle)}</h3>${paras(S.systems)}</div>
+    <div class="sys-block" data-slug="conviction"><h3>${t(S.convictionTitle)}</h3>${paras(S.conviction)}${dotList(S.convictionDots)}</div>
+    <div class="sys-block" data-slug="instinct"><h3>${t(S.instinctTitle)}</h3>${paras(S.instinct)}${dotList(S.instinctDots)}</div>
+    <div class="sys-block" data-slug="creating-a-path-follower"><h3>${t(S.creatingTitle)}</h3><p>${t(S.creating)}</p>${points(S.creatingPoints)}</div>
+    <div class="sys-block" data-slug="switching-from-humanity"><h3>${t(S.switchingTitle)}</h3>${paras(S.switching)}</div>
+    <div class="sys-block" data-slug="bearing"><h3>${t(S.bearingTitle)}</h3><p>${t(S.bearing)}</p>${table(S.bearingCols, S.bearingRows)}</div>`;
+  const ids = Object.keys(SYS.paths);
+  h += `<div class="sys-block" data-slug="list"><h3>${t(S.listTitle)}</h3><div class="path-index">${ids.map(id => {
+    const p = SYS.paths[id];
+    return `<a href="#paths/${id}"><b>${t(p.name)}</b>${t(p.nickname).replace(/ \(.*/, '')} · ${t(p.virtues)}</a>`;
+  }).join('')}</div>`;
+  h += ids.map(id => pathCard(id)).join('') + `</div>`;
+  return h;
+}
+function pathCard(id) {
+  const p = SYS.paths[id];
+  const sec = (label, list) => `<h4>${t(label)}</h4>${paras(list)}`;
+  const chips = p.discIds.map(d => `<a href="${vtmDisciplineHref(d)}">${VTM_DISCIPLINE_NAMES[d][currentLang === 'ru' ? 1 : 0]}</a>`).join('');
+  return `<div class="maneuver-card path-card" id="path-${id}" data-slug="${id}">
+    <button type="button" class="maneuver-head" aria-expanded="false" aria-controls="path-body-${id}" onclick="togglePath('${id}')">
+      <span class="maneuver-name">${t(p.name)}</span>
+      <span class="maneuver-traits">${t(p.virtues)}</span>
+      <span class="maneuver-chevron" aria-hidden="true">▼</span>
+    </button>
+    <div class="maneuver-body path-body" id="path-body-${id}">
+      <div class="path-meta">
+        <div><span class="meta-label">${t(UI.nickname)}</span>${t(p.nickname)}</div>
+        <div><span class="meta-label">${t(UI.virtues)}</span>${t(p.virtues)}</div>
+        <div><span class="meta-label">${t(UI.bearing)}</span><strong>${t(p.bearingName)}.</strong> ${t(p.bearing)}</div>
+      </div>
+      ${sec(UI.beliefs, p.beliefs)}
+      <h4>${t(UI.ethics)}</h4><ul class="sys-list">${p.ethics.map(x => `<li>${t(x)}</li>`).join('')}</ul>
+      ${sec(UI.history, p.history)}${sec(UI.practices, p.practices)}${sec(UI.followers, p.followers)}${sec(UI.following, p.following)}
+      <h4>${t(UI.commonAbilities)}</h4><p>${t(p.abilities)}</p>
+      <h4>${t(UI.preferredDisciplines)}</h4><p>${t(p.disciplines)}</p><div class="disc-chips">${chips}</div>
+      <h4>${t(UI.sins)}</h4>${sinsTable(UI.sinCols, p.sins.map((x, i) => [10 - i, x.g, x.r]))}
+      ${p.sidebars.map(b => `<div class="sys-box"><h4>${t(b.title)}</h4><p>${t(b.text)}</p></div>`).join('')}
+    </div>
+  </div>`;
+}
+function togglePath(id, open) {
+  const card = document.getElementById('path-' + id);
+  const isOpen = card.classList.toggle('open', open);
+  card.querySelector('.maneuver-head').setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+}
+function renderDerangements() {
+  const S = SYS.sections.derangements;
+  return `<div class="sys-block">${paras(S.intro)}</div>` + Object.keys(SYS.derangements).map(id => {
+    const d = SYS.derangements[id];
+    return `<div class="trait-card derangement-card" data-slug="${id}"><h4>${t(d.name)}</h4>
+      <div class="short">${t(d.short)}</div>${paras(d.text)}</div>`;
+  }).join('');
+}
+
+// ── Merits and Flaws (V20 Appendix) ──
+const MERIT_CATS = ['physical', 'mental', 'social', 'supernatural'];
+const isRu = () => currentLang === 'ru';
+const LL = (en, ru) => isRu() ? ru : en;
+// Points in words: "1 pt", "2 pts", "1–5 pts" / «1 очко», «2 очка», «1–5 очков».
+function ptWord(n) {
+  if (!isRu()) return n === 1 ? 'pt' : 'pts';
+  const d = n % 10, h = n % 100;
+  return d === 1 && h !== 11 ? 'очко' : (d >= 2 && d <= 4 && (h < 12 || h > 14) ? 'очка' : 'очков');
+}
+function costText(c) {
+  let s;
+  if (c.length === 1) s = String(c[0]);
+  else if (c.every((v, i) => !i || v === c[i - 1] + 1)) s = c[0] + '–' + c[c.length - 1];
+  else s = c.slice(0, -1).join(', ') + LL(' or ', ' или ') + c[c.length - 1];
+  return s + ' ' + ptWord(c[c.length - 1]);
+}
+function meritsOf(cat, kind) {
+  return Object.keys(SYS.merits).filter(id => SYS.merits[id].cat === cat && SYS.merits[id].kind === kind);
+}
+const meritLink = id => `<a href="#merits/${id}">${t(SYS.merits[id].name)}</a>`;
+function lineageLink(id) {
+  const l = SYS_LINEAGES.find(x => x.id === id);
+  return l ? `<a href="${l.href || vtmLineageHref(id)}">${t(l.name)}</a>` : id;
+}
+const discLink = d => `<a href="${vtmDisciplineHref(d)}">${VTM_DISCIPLINE_NAMES[d][isRu() ? 1 : 0]}</a>`;
+const SECT_LABELS = { camarilla: { en: 'Camarilla', ru: 'Камарилья' }, sabbat: { en: 'Sabbat', ru: 'Шабаш' } };
+const sectLink = id => `<a href="${vtmSectHref(id)}">${t(SECT_LABELS[id] || id)}</a>`;
+function traitName(key) {
+  if (key === 'hum') return t(UI.humanityName);
+  if (key === 'wp') return t(UI.willpower);
+  const [kind, id] = key.split(':');
+  const x = kind === 'attr' ? SYS.attributes[id] : SYS.abilities[id];
+  return x ? t(x.name) : id;
+}
+// The restrictions the creator checks, in words.
+function meritRules(r) {
+  const out = [];
+  const list = a => a.join(', ');
+  if (r.sects) out.push(LL('Only for: ', 'Только: ') + list(r.sects.map(sectLink)));
+  if (r.notSects) out.push(LL('Not for: ', 'Недоступно: ') + list(r.notSects.map(sectLink)));
+  if (r.notClans) out.push(LL('Not for: ', 'Недоступно: ') + list(r.notClans.map(lineageLink)));
+  if (r.clanHas) out.push(list(r.clanHas.map(lineageLink)) + LL(': already have this Flaw from their Clan, so it gives them no points', ': этот Недостаток уже есть у клана, поэтому очков он не даёт'));
+  if (r.noAnyClan) out.push(LL('Not for <a href="glossary.html#caitiff">Caitiff</a>', 'Недоступно <a href="glossary.html#caitiff">Каитиффам</a>'));
+  if (r.notAppearance0) out.push(LL('Not for Clans with Appearance 0', 'Недоступно кланам с Внешностью 0'));
+  if (r.min) Object.keys(r.min).forEach(k => out.push(LL(`${traitName(k)} ${r.min[k]} or higher`, `${traitName(k)} ${r.min[k]} и выше`)));
+  if (r.max) Object.keys(r.max).forEach(k => out.push(LL(`${traitName(k)} ${r.max[k]} or lower`, `${traitName(k)} не выше ${r.max[k]}`)));
+  if (r.maxStart) out.push(LL('At creation: ', 'При создании: ') + list(Object.keys(r.maxStart).map(k => LL(`${traitName(k)} ${r.maxStart[k]} or lower`, `${traitName(k)} не выше ${r.maxStart[k]}`))));
+  if (r.humanity) out.push(LL('Humanity only, not a <a href="#paths">Path of Enlightenment</a>', 'Только Человечность, не <a href="#paths">Путь Просвещения</a>'));
+  if (r.askPath) out.push(LL('On a <a href="#paths">Path of Enlightenment</a>: with the Storyteller’s approval', 'На <a href="#paths">Пути Просвещения</a>: с одобрения Рассказчика'));
+  if (r.notVirtue) out.push(LL('Not for Paths that use <a href="#paths/conviction">Conviction</a>', 'Недоступно Путям с <a href="#paths/conviction">Убеждённостью</a>'));
+  if (r.noDiscs) out.push(LL('Not for characters with ', 'Недоступно персонажам с Дисциплинами: ') + list(r.noDiscs.map(discLink)));
+  if (r.discMax) out.push(LL(`Disciplines ${r.discMax} or lower`, `Дисциплины не выше ${r.discMax}`));
+  if (r.noBgs) out.push(LL('No Backgrounds: ', 'Без Предысторий: ') + list(r.noBgs.map(b => `<a href="#backgrounds/${b}">${t(SYS.backgrounds[b].name)}</a>`)));
+  if (r.excludes) out.push(LL('Cannot be taken with ', 'Несовместимо с: ') + list(r.excludes.map(meritLink)));
+  return out;
+}
+function meritCard(id) {
+  const m = SYS.merits[id];
+  let meta = '';
+  const rules = m.req ? meritRules(m.req) : [];
+  if (rules.length) meta += `<div><span class="meta-label">${t(UI.restrictions)}</span>${rules.join('; ')}</div>`;
+  if (m.multi) meta += `<div><span class="meta-label">${t(UI.multi)}</span></div>`;
+  if (m.suggest) meta += `<div><span class="meta-label">${t(UI.oftenWith)}</span>${m.suggest.map(meritLink).join(', ')}</div>`;
+  return `<div class="trait-card merit-card" data-slug="${id}">
+    <h4>${t(m.name)}<span class="badge ${m.kind}">${t(UI[m.kind])} · ${costText(m.cost)}</span></h4>
+    <div class="short">${t(m.short)}</div>${paras(m.text)}
+    ${m.list ? `<ul class="sys-list">${m.list.map(x => `<li>${t(x)}</li>`).join('')}</ul>` : ''}
+    ${meta ? `<div class="trait-meta">${meta}</div>` : ''}
+  </div>`;
+}
+function renderMerits() {
+  const S = SYS.sections.merits;
+  let h = cta() + `<div class="sys-block">${paras(S.intro)}<p class="sys-note">${t(S.creatorNote)}</p></div>`;
+  h += `<div class="sys-block merit-index" data-slug="index"><h3>${t(S.indexTitle)}</h3>` + MERIT_CATS.map(c =>
+    `<div class="merit-index-cat"><h4><a href="#merits/${c}">${t(SYS.meritCats[c].name)}</a></h4>` +
+    ['merit', 'flaw'].map(k => `<div class="meta-label">${t(UI[k + 's'])}</div><ul>${meritsOf(c, k).map(id =>
+      `<li>${meritLink(id)} · ${costText(SYS.merits[id].cost)}</li>`).join('')}</ul>`).join('') + `</div>`).join('') + `</div>`;
+  MERIT_CATS.forEach(c => {
+    const C = SYS.meritCats[c];
+    h += `<div class="sys-block trait-group" data-slug="${c}"><h3>${t(C.name)}</h3><p class="trait-group-intro">${t(C.text)}</p>`;
+    ['merit', 'flaw'].forEach(k => { h += `<h4>${t(UI[k + 's'])}</h4>` + meritsOf(c, k).map(meritCard).join(''); });
+    h += `</div>`;
+  });
+  return h;
+}
+
+// ── Appendix: Ghouls ──
+const parasAny = x => x == null ? '' : (Array.isArray(x) ? paras(x) : `<p>${t(x)}</p>`);
+const boldList = list => `<ul class="sys-list">${list.map(x => x.b ? `<li><strong>${t(x.b)}</strong> ${t(x.t)}</li>` : `<li>${t(x)}</li>`).join('')}</ul>`;
+function renderGhouls() {
+  const G = SYS.ghouls, S = SYS.sections.ghouls;
+  const card = (id, title, body) => `<div class="trait-card" data-slug="${id}"><h4>${t(title)}</h4>${body}</div>`;
+  const quote = q => q ? `<div class="sys-quote">${t(q)}</div>` : '';
+  let h = `<div class="sys-block">${parasAny(G.intro)}<p class="sys-note">${t(S.creatorNote)}</p></div>`;
+  h += `<div class="sys-block" data-slug="types"><h3>${t(G.typesTitle)}</h3>` +
+    Object.keys(G.types).map(id => card(id, G.types[id].name, quote(G.types[id].quote) + parasAny(G.types[id].text))).join('') + `</div>`;
+  h += `<div class="sys-block" data-slug="creating-a-ghoul"><h3>${t(G.creatingTitle)}</h3>
+    <div class="sys-box"><h4>${t(G.processTitle)}</h4>${boldList(G.process)}</div>
+    <h4 data-slug="step-1">${t(G.step1Title)}</h4>${parasAny(G.step1)}${boldList(G.questions)}
+    <h4 data-slug="step-2">${t(G.step2Title)}</h4>${parasAny(G.step2)}
+    <h4 data-slug="step-3">${t(G.step3Title)}</h4>${parasAny(G.step3)}
+    <h4 data-slug="step-4">${t(G.step4Title)}</h4>${parasAny(G.step4)}${table(G.genCols, G.genRows)}
+    <h4 data-slug="step-5">${t(G.step5Title)}</h4>${parasAny(G.step5)}</div>`;
+  h += `<div class="sys-block" data-slug="freebie-points"><h3>${t(G.freebieTitle)}</h3>${table(G.costCols, G.freebieRows)}</div>`;
+  h += `<div class="sys-block" data-slug="experience-costs"><h3>${t(G.xpTitle)}</h3>${table(G.costCols, G.xpRows)}${parasAny(G.xpNotes)}</div>`;
+  h += `<div class="sys-block" data-slug="i-was-embraced-yesterday"><h3>${t(G.embracedTitle)}</h3>${parasAny(G.embraced)}</div>`;
+  h += `<div class="sys-block" data-slug="rules"><h3>${t(G.rulesTitle)}</h3>` + Object.keys(G.rules).map(id => {
+    const r = G.rules[id];
+    return card(id, r.title, parasAny(r.text) + (r.list ? boldList(r.list) : '') + parasAny(r.after));
+  }).join('') + `</div>`;
+  h += `<div class="sys-block" data-slug="war-ghouls"><h3>${t(G.warTitle)}</h3>${parasAny(G.war)}` + Object.keys(G.warGhouls).map(id => {
+    const w = G.warGhouls[id];
+    return card(id, w.name, quote(w.quote) + parasAny(w.text) +
+      `<div class="trait-meta ghoul-stats">${w.stats.map(x => `<div><span class="meta-label">${t(x.b)}</span>${t(x.t)}</div>`).join('')}</div>`);
+  }).join('') + `</div>`;
+  h += `<div class="sys-block" data-slug="revenant-families"><h3>${t(G.familiesTitle)}</h3>${parasAny(G.familiesIntro)}` + Object.keys(G.families).map(id => {
+    const f = G.families[id];
+    const weak = Array.isArray(f.weakness) ? f.weakness : [f.weakness];
+    return card(id, f.name, parasAny(f.text) + `<div class="trait-meta">
+      <div><span class="meta-label">${t(G.disciplinesLabel)}</span><div class="disc-chips">${f.discIds.map(discLink).join('')}</div></div>
+      <div><span class="meta-label">${t(G.weaknessLabel)}</span>${weak.map(t).join('</div><div>')}</div></div>`);
+  }).join('') + `</div>`;
+  h += `<div class="sys-block" data-slug="other-families"><h3>${t(G.othersTitle)}</h3>${parasAny(G.othersIntro)}${boldList(G.others)}</div>`;
+  return h;
+}
+
+// ── Appendix: Sabbat Ritae ──
+function renderRitae() {
+  const S = SYS.sections.ritae, R = SYS.ritae;
+  let h = `<div class="sys-block">${parasAny(S.intro)}
+    <div class="sys-box" data-slug="system"><h4>${t(S.systemLabel)}</h4>${parasAny(S.system)}</div>
+    <p class="sys-note">${t(S.sectNote)}</p></div>`;
+  ['auctoritas', 'ignoblis'].forEach(g => {
+    const ids = Object.keys(R).filter(id => R[id].group === g);
+    h += `<div class="sys-block trait-group" data-slug="${g}"><h3>${t(S[g + 'Title'])}</h3><div class="trait-group-intro">${parasAny(S[g + 'Intro'])}</div>
+      <div class="path-index">${ids.map(id => `<a href="#ritae/${id}"><b>${t(R[id].name)}</b></a>`).join('')}</div>` +
+      ids.map(id => {
+        const r = R[id];
+        return `<div class="trait-card ritus-card" data-slug="${id}"><h4>${t(r.name)}</h4>${parasAny(r.text)}
+          ${r.list ? boldList(r.list) : ''}
+          ${r.system ? `<div class="sys-box"><h4>${t(S.systemLabel)}</h4>${parasAny(r.system)}</div>` : ''}</div>`;
+      }).join('') + `</div>`;
+  });
+  return h;
+}
+
+// ── Combat sections ──
+function renderWeapons() {
+  const lang = currentLang;
+  const catOrder = ['melee_edged','melee_blunt','ranged_small','ranged_rifle','thrown'];
+  const headers = lang === 'en'
+    ? ['Weapon','Damage','Concealability','Type','Notes']
+    : ['Оружие','Урон','Скрытность','Тип','Заметки'];
+  const typeLabels = lang === 'en'
+    ? { lethal:'Lethal', bashing:'Bashing', aggravated:'Aggravated' }
+    : { lethal:'Летальный', bashing:'Ударный', aggravated:'Аггравированный' };
+  let html = '<div class="table-wrap"><table class="vtm-table"><thead><tr>';
+  headers.forEach(h => { html += `<th>${h}</th>`; });
+  html += '</tr></thead><tbody>';
+  catOrder.forEach(cat => {
+    html += `<tr><td colspan="5" class="table-category">${WEAPON_CATEGORIES[cat][lang]}</td></tr>`;
+    WEAPONS.filter(w => w.category === cat).forEach(w => {
+      const concealFull = CONCEAL_LABELS[lang][w.conceal] || w.conceal;
+      html += `<tr>
+        <td>${w.name[lang]}</td>
+        <td>${t(w.damage)}</td>
+        <td>${w.conceal} (${concealFull})</td>
+        <td>${typeLabels[w.type] || w.type}</td>
+        <td>${t(w.note) || '—'}</td>
+      </tr>`;
+    });
+  });
+  return html + '</tbody></table></div>';
+}
+
+function renderArmour() {
+  const lang = currentLang;
+  const headers = lang === 'en'
+    ? ['Armour Type','Rating','Dexterity Penalty','Notes']
+    : ['Тип брони','Рейтинг','Штраф к Ловкости','Заметки'];
+  let html = '<div class="table-wrap"><table class="vtm-table"><thead><tr>';
+  headers.forEach(h => { html += `<th>${h}</th>`; });
+  html += '</tr></thead><tbody>';
+  ARMOUR.forEach(a => {
+    html += `<tr><td>${a.name[lang]}</td><td>${a.rating}</td><td>${a.penalty}</td><td>${t(a.note) || '—'}</td></tr>`;
+  });
+  return html + '</tbody></table></div>';
+}
+
+function renderManeuvers() {
+  const lang = currentLang;
+  return MANEUVERS.map((m, i) => `<div class="maneuver-card" id="man-${i}" data-slug="${vtmSlug(m.name.en)}">
+      <button type="button" class="maneuver-head" aria-expanded="false" aria-controls="man-body-${i}" onclick="toggleManeuver(${i})">
+        <span class="maneuver-name">${m.name[lang]}</span>
+        <span class="maneuver-traits">${m.traits[lang]}</span>
+        <span class="maneuver-chevron" aria-hidden="true">▼</span>
+      </button>
+      <div class="maneuver-body" id="man-body-${i}">
+        ${m.description[lang]}
+        <div class="maneuver-stat-row">
+          <div class="maneuver-stat">
+            <span class="maneuver-stat-label">${lang === 'en' ? 'Traits' : 'Характеристики'}</span>
+            <span class="maneuver-stat-value">${m.traits[lang]}</span>
+          </div>
+          <div class="maneuver-stat">
+            <span class="maneuver-stat-label">${lang === 'en' ? 'Accuracy' : 'Точность'}</span>
+            <span class="maneuver-stat-value">${m.accuracy[lang]}</span>
+          </div>
+          <div class="maneuver-stat">
+            <span class="maneuver-stat-label">${lang === 'en' ? 'Damage' : 'Урон'}</span>
+            <span class="maneuver-stat-value">${m.damage[lang]}</span>
+          </div>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+function toggleManeuver(i, open) {
+  const card = document.getElementById('man-' + i);
+  const isOpen = card.classList.toggle('open', open);
+  card.querySelector('.maneuver-head').setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+}
+
+// Opens the section named in the address: system.html#attributes/strength, #vitals/generation, #maneuvers/bite,
+// #paths/caine (opens the Path's card), #derangements/paranoia, #merits/huge-size, #ghouls/aging, #ritae/blood-feast
+function openFromHash() {
+  const [id, part] = vtmHash();
+  if (!PAGES.some(s => s.id === id)) return false;
+  currentSection = id;
+  renderSidebar();
+  render();
+  const el = part ? document.querySelector(`#mainContent [data-slug="${part}"]`) : null;
+  if (el && el.classList.contains('path-card')) togglePath(el.id.slice(5), true);
+  else if (el && el.classList.contains('maneuver-card')) toggleManeuver(el.id.slice(4), true);
+  vtmReveal(el);
+  return true;
+}
+
+setLang(getLang());
+openFromHash();
+vtmOnHash(openFromHash);
+</script>
+<div class="footer">
+  Vampire: The Masquerade © White Wolf Entertainment
+</div>
+</body>
+</html>

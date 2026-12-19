@@ -1,0 +1,6 @@
+# Working files that stay on this computer and are not published with the site
+*.pdf
+*.zip
+/Reference Markdown Documents/
+/README.md
+/TODO.md

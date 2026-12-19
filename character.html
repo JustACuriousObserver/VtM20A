@@ -1,0 +1,1658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Character Creator — VtM Reference</title>
+<link rel="stylesheet" href="vtm.css">
+<script src="vtm.js"></script>
+<script src="vtm-links.js"></script>
+<script src="data/system/character.js"></script>
+<style>
+  .page-header{position:relative}  /* only the spending bar stays on screen while scrolling */
+  .wrap{max-width:1100px;margin:0 auto;padding:0 24px}
+  .main{padding:24px 0 60px}
+  .main a{color:#d9b779}
+
+  /* ── Toolbar: saved characters ── */
+  .toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:14px 0;border-bottom:1px solid #2a1212}
+  .toolbar label{font-family:'Cinzel',serif;font-size:0.7em;color:#6a5a40;letter-spacing:1.5px;text-transform:uppercase}
+  .toolbar select{min-width:220px;flex:0 1 320px}
+  .btn{font-family:'Cinzel',serif;font-size:0.68em;letter-spacing:1px;text-transform:uppercase;color:#b0a080;background:rgba(20,12,10,0.6);border:1px solid #3a2020;padding:7px 12px;border-radius:3px;cursor:pointer;transition:all .2s;white-space:nowrap}
+  .btn:hover{color:#e0c08a;border-color:#7a3030}
+  .btn.primary{color:#e0c08a;border-color:#7a3a2a;background:#3a1212}
+  .btn.danger{color:#e08a7a;border-color:#7a2a20}
+  .btn:focus-visible,.dot:focus-visible,.mode-btn:focus-visible,.step-btn:focus-visible{outline:2px solid #e1be80;outline-offset:2px}
+  .save-state{margin-left:auto;font-size:0.85em;color:#6a7a50;font-style:italic}
+  .save-state.warn{color:#c07050}
+  .confirm-bar{display:none;align-items:center;gap:10px;padding:10px 14px;margin-top:10px;border:1px solid #7a2a20;background:rgba(80,20,20,0.25);border-radius:3px;font-size:0.95em}
+  .confirm-bar.show{display:flex}
+  .notice{margin-top:10px;padding:10px 14px;border:1px solid #6a4020;background:rgba(80,50,20,0.15);border-radius:3px;font-size:0.95em;color:#c0a070}
+
+  input[type=text],input[type=number],select,textarea{
+    background:#141010;border:1px solid #2e2020;color:#d4c4a0;font-family:'Crimson Text',serif;font-size:1em;
+    padding:6px 10px;border-radius:3px;width:100%;
+  }
+  input:focus,select:focus,textarea:focus{outline:none;border-color:#7a3a2a}
+  textarea{min-height:90px;resize:vertical;line-height:1.5}
+  input[type=number]{width:90px}
+  input[type=checkbox]{accent-color:#8a3030;width:16px;height:16px;vertical-align:middle}
+
+  /* ── Steps ── */
+  .steps{display:flex;flex-wrap:wrap;gap:2px;border-bottom:1px solid #2a1212;margin-top:6px}
+  .step-btn{padding:12px 16px;background:transparent;border:none;border-bottom:2px solid transparent;font-family:'Cinzel',serif;font-size:0.72em;font-weight:700;color:#6a5a40;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:6px}
+  .step-btn.active{color:#c4a46c;border-bottom-color:#8a3030}
+  .step-btn:hover:not(.active){color:#b0a080}
+  .step-num{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;border:1px solid currentColor;font-size:0.85em}
+  .step-warn{display:inline-block;min-width:16px;padding:0 4px;border-radius:8px;background:#5a1a14;color:#f0b0a0;font-size:0.85em;font-family:'Crimson Text',serif;font-weight:400;letter-spacing:0}
+
+  /* ── Spending bar ── */
+  .bar{position:sticky;top:0;z-index:50;margin:0 -24px;padding:10px 24px;background:rgba(12,9,8,0.95);border-bottom:1px solid #2a1212;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+  .bar-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px}
+  .modes{display:flex;border:1px solid #3a2020;border-radius:3px;overflow:hidden}
+  .mode-btn{padding:6px 12px;background:transparent;border:none;color:#7a6a50;font-family:'Cinzel',serif;font-size:0.66em;letter-spacing:1px;text-transform:uppercase;cursor:pointer;display:flex;align-items:center;gap:6px}
+  .mode-btn.active{background:#3a1515;color:#e0c08a}
+  .mode-btn .swatch{width:10px;height:10px;border-radius:50%}
+  .budgets{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:0.92em;color:#9a8a6a}
+  .budget b{font-weight:600;color:#c4a46c}
+  .budget.over b{color:#f07a6a}
+  .budget.done b{color:#8ab070}
+  .bar-hint{font-size:0.85em;color:#6a5a40;font-style:italic;margin-top:4px}
+
+  /* ── Dots ── */
+  .dots{display:inline-flex;gap:4px;align-items:center;flex-wrap:wrap}
+  .dots.ten{max-width:200px}
+  .dot{width:15px;height:15px;border-radius:50%;border:1px solid #5a4430;background:transparent;padding:0;cursor:pointer;transition:transform .1s}
+  .dot:hover{transform:scale(1.2);border-color:#c4a46c}
+  .dot.b{background:#7a6040;border-color:#7a6040}
+  .dot.c{background:#c4a46c;border-color:#c4a46c}
+  .dot.f{background:#c0503a;border-color:#c0503a}
+  .dot.x{background:#9a7ad8;border-color:#9a7ad8}
+  .dot:disabled{cursor:default;opacity:.35;transform:none}
+  .swatch.b{background:#7a6040}.swatch.c{background:#c4a46c}.swatch.f{background:#c0503a}.swatch.x{background:#9a7ad8}
+
+  /* ── Panels ── */
+  .panel{margin-top:22px}
+  .panel h2{font-family:'Cinzel',serif;font-size:1.05em;font-weight:700;color:#c4a46c;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #2a1212;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px}
+  .panel h2 small{font-family:'Crimson Text',serif;font-size:0.72em;font-weight:400;letter-spacing:0;text-transform:none;color:#8a7a5a}
+  .panel h3{font-family:'Cinzel',serif;font-size:0.82em;font-weight:700;color:#c4a46c;letter-spacing:1px;margin:14px 0 8px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .intro{color:#a89870;font-size:1em;line-height:1.65;margin-bottom:12px}
+  .intro a,.rules-link{color:#d9b779}
+  .rules-link{font-size:0.9em}
+  .form-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px 18px}
+  .field label,.field .label{display:block;font-family:'Cinzel',serif;font-size:0.66em;color:#7a6a50;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:4px}
+  .field.wide{grid-column:1/-1}
+  .info-box{margin-top:10px;padding:10px 14px;border-left:3px solid #4a1a1a;background:rgba(30,15,15,0.3);border-radius:0 4px 4px 0;color:#a89870;font-size:0.97em;line-height:1.6}
+  .info-box b{color:#c4a46c}
+  .cols{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  .col{min-width:0}
+  .pri{font-family:'Crimson Text',serif;font-weight:400;font-size:1em;letter-spacing:0}
+  .pri select{width:auto;padding:3px 6px;font-size:0.95em}
+  .rows{display:flex;flex-direction:column}
+  .row{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 10px;padding:6px 0;border-bottom:1px solid #1a1414}
+  .row .name{color:#c8b890;font-size:1.02em;min-width:0}
+  .row .name a{color:#c8b890;text-decoration:none}
+  .row .name a:hover{color:#f0d49a;text-decoration:underline}
+  .row .tag{font-size:0.78em;color:#8a6a4a;margin-left:4px;font-style:italic}
+  .row .sub{grid-column:1/-1;display:flex;gap:8px;align-items:center}
+  .row .sub input{padding:3px 8px;font-size:0.92em}
+  .x-btn{background:none;border:none;color:#7a4a3a;cursor:pointer;font-size:1.1em;padding:0 4px}
+  .x-btn:hover{color:#e08a7a}
+  .row.warn .name{color:#e0907a}
+  .add-row{display:flex;gap:8px;align-items:center;margin-top:8px}
+  .row .dmark{color:#c0603a;margin-left:6px;font-size:0.85em;cursor:help}
+  .row.useful{background:linear-gradient(90deg,rgba(120,40,30,0.16),transparent 70%)}
+  .hint-box{margin:0 0 14px;padding:10px 14px;border:1px solid #3a2020;border-radius:4px;background:rgba(40,15,15,0.25);color:#a89870;font-size:0.95em;line-height:1.55}
+  .hint-box ul{margin:6px 0 0 18px}
+  .hint-box b{color:#c4a46c}
+  .der-list{display:flex;flex-direction:column;gap:4px;margin-bottom:6px}
+  .der-item{display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px solid #1a1414}
+  .der-item a{flex:1;color:#c8b890;text-decoration:none}
+  .der-item a:hover{color:#f0d49a;text-decoration:underline}
+  .path-info{margin-top:8px;font-size:0.95em;color:#a89870;line-height:1.55}
+  .path-info b{color:#c4a46c}
+  details.sins{margin-top:8px;font-size:0.93em}
+  details.sins summary{cursor:pointer;color:#d9b779}
+  details.sins table{width:100%;border-collapse:collapse;margin-top:6px}
+  details.sins td{padding:4px 6px;border-bottom:1px solid #1a1414;vertical-align:top;color:#b8a880}
+  details.sins td:first-child{color:#c4a46c;text-align:center;width:28px}
+  details.sins td:last-child{font-style:italic;color:#8a7a5a}
+  .add-row select{flex:1}
+  .list-entries{display:flex;flex-direction:column;gap:6px}
+  .entry{display:grid;grid-template-columns:1fr 80px auto;gap:8px;align-items:center}
+  .mf-panel .cols{grid-template-columns:repeat(2,1fr)}
+  .mf-total{font-family:'Crimson Text',serif;font-weight:400;font-size:1.2em;letter-spacing:0;color:#a89870}
+  .mf-item{padding:8px 0;border-bottom:1px solid #1a1414}
+  .mf-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .mf-name{flex:1;min-width:150px;color:#c8b890;font-size:1.02em}
+  .mf-name a{color:#c8b890;text-decoration:none}
+  .mf-name a:hover{color:#f0d49a;text-decoration:underline}
+  .mf-cat{font-size:0.8em;color:#7a6a50;font-style:italic;margin-left:8px}
+  .mf-top input[type=text]{flex:1;min-width:150px;width:auto}
+  .mf-top input[type=number]{width:70px}
+  .mf-top select,.mf-sub select{width:auto;padding:3px 6px;font-size:0.92em}
+  .mf-pts{font-family:'Cinzel',serif;font-size:0.75em;letter-spacing:.5px;color:#c08060;white-space:nowrap}
+  .mf-sub{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px}
+  .mf-sub input{flex:1;min-width:160px;width:auto;padding:3px 8px;font-size:0.92em}
+  .mf-short,.mf-suggest{font-size:0.9em;font-style:italic;color:#8a7a5a;margin-top:3px;line-height:1.45}
+  .mf-warn{font-size:0.92em;color:#e0907a;margin-top:3px;line-height:1.45}
+  .mf-item.warn .mf-name a{color:#e0907a}
+  .link-btn{background:none;border:none;color:#d9b779;cursor:pointer;font:inherit;font-style:normal;padding:0;text-decoration:underline}
+  .link-btn:hover{color:#f0d49a}
+  .checks{margin-top:24px;padding:12px 16px;border:1px solid #3a2020;border-radius:4px;background:rgba(30,12,10,0.35)}
+  .checks h3{margin-top:0}
+  .checks ul{margin-left:20px;color:#d0a080;font-size:0.97em;line-height:1.6}
+  .checks.ok{border-color:#2e3a22;background:rgba(20,30,15,0.3);color:#9ab080}
+  .cost-table{border-collapse:collapse;font-size:0.95em;margin-top:6px}
+  .cost-table td,.cost-table th{padding:5px 12px;border-bottom:1px solid #1a1212;text-align:left;color:#b8a880}
+  .cost-table th{font-family:'Cinzel',serif;font-size:0.7em;letter-spacing:1px;color:#8a7a5a;text-transform:uppercase}
+  .inline{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+  .big-num{font-family:'Cinzel',serif;font-size:1.4em;color:#e0c08a}
+
+  /* ── Character sheet ── */
+  .sheet{margin-top:20px;padding:26px 30px;border:1px solid #3a2a20;background:#120e0c;color:#d4c4a0}
+  .sh-title{text-align:center;font-family:'Cinzel',serif;font-size:1.5em;font-weight:900;letter-spacing:4px;color:#c4a46c;text-transform:uppercase}
+  .sh-sub{text-align:center;font-style:italic;color:#7a6a50;font-size:0.9em;margin-bottom:16px}
+  .sh-head{display:grid;grid-template-columns:repeat(3,1fr);gap:4px 24px;margin-bottom:6px}
+  .sh-field{display:flex;gap:8px;border-bottom:1px solid #3a2a20;padding:3px 0;font-size:0.98em;min-width:0}
+  .sh-field span:first-child{font-family:'Cinzel',serif;font-size:0.7em;letter-spacing:1px;text-transform:uppercase;color:#8a7a5a;padding-top:4px;white-space:nowrap}
+  .sh-field span:last-child{overflow:hidden;text-overflow:ellipsis}
+  .sh-sec{margin-top:18px}
+  .sh-sec>h4{text-align:center;font-family:'Cinzel',serif;font-size:0.95em;letter-spacing:3px;text-transform:uppercase;color:#c4a46c;border-top:1px solid #4a3020;border-bottom:1px solid #4a3020;padding:4px 0;margin-bottom:8px}
+  .sh-cols{display:grid;grid-template-columns:repeat(3,1fr);gap:0 28px}
+  .sh-col h5{text-align:center;font-family:'Cinzel',serif;font-size:0.72em;letter-spacing:2px;text-transform:uppercase;color:#a08a60;margin:4px 0 6px}
+  .sh-line{display:flex;align-items:baseline;gap:6px;padding:2px 0;font-size:0.98em}
+  .sh-line .nm{flex:1;min-width:0;border-bottom:1px dotted #3a2a20;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .sh-line .nm i{color:#9a8a6a;font-size:0.9em}
+  .sh-dots{letter-spacing:1px;color:#c4a46c;font-size:0.9em;white-space:nowrap}
+  .sh-dots .e{color:#4a3a2a}
+  .sh-big{display:flex;flex-direction:column;align-items:center;gap:4px;margin:6px 0 10px}
+  .sh-big .sh-dots{font-size:1.15em;letter-spacing:3px}
+  .sh-boxes{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;max-width:280px}
+  .sh-box{width:18px;height:18px;border:1px solid #6a5030;background:transparent;cursor:pointer;padding:0;font-size:13px;line-height:16px;color:#e0c08a;font-family:Georgia,serif}
+  .sh-box.on{background:#7a2a20;border-color:#a04030}
+  .sh-health{display:flex;flex-direction:column;gap:2px}
+  .sh-health .hl{display:grid;grid-template-columns:1fr 34px 22px;align-items:center;gap:6px;font-size:0.95em}
+  .sh-health .pen{color:#9a8a6a;text-align:right}
+  .sh-note{font-size:0.85em;color:#7a6a50;font-style:italic;text-align:center}
+  .sh-text{white-space:pre-wrap;font-size:0.97em;line-height:1.5;color:#c8b890;min-height:1.5em}
+  .sh-grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 28px}
+
+  @media(max-width:900px){
+    .cols,.sh-cols,.mf-panel .cols{grid-template-columns:1fr}
+    .sh-head{grid-template-columns:1fr 1fr}
+  }
+  @media(max-width:600px){
+    .wrap{padding:0 12px}
+    .bar{margin:0 -12px;padding:8px 12px}
+    .step-btn{padding:10px 8px;font-size:0.64em;letter-spacing:.5px}
+    .sh-head,.sh-grid2{grid-template-columns:1fr}
+    .sheet{padding:16px 12px}
+    .page-header h1{font-size:1.3em}
+  }
+
+  /* ── Printing: only the sheet, in black on white ── */
+  @media print{
+    @page{margin:12mm}
+    body{background:#fff !important;color:#000}
+    .page-header,.toolbar,.steps,.bar,.footer,.no-print,.confirm-bar,.notice{display:none !important}
+    .main{padding:0}
+    .sheet{border:none;background:#fff;color:#000;padding:0;margin:0}
+    .sheet *{color:#000 !important;border-color:#888 !important}
+    .sh-dots .e{color:#bbb !important}
+    .sh-box.on{background:#555 !important}
+    .sh-sec{break-inside:avoid}
+  }
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <h1 data-en="Character Creator" data-ru="Конструктор персонажа">Character Creator</h1>
+  <div class="subtitle">Vampire: The Masquerade — 20th Anniversary Edition</div>
+  <div class="header-controls">
+    <a href="index.html" class="back-link">← Index</a>
+    <a href="system.html#process" class="back-link" data-en="System rules" data-ru="Правила системы">System rules</a>
+    <div class="lang-toggle">
+      <button class="active" onclick="setLang('en')">EN</button>
+      <button onclick="setLang('ru')">RU</button>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="toolbar">
+    <label for="charSelect" data-en="Character" data-ru="Персонаж">Character</label>
+    <select id="charSelect" onchange="openCharacter(this.value)"></select>
+    <button class="btn primary" onclick="newCharacter()" data-en="New" data-ru="Новый">New</button>
+    <button class="btn" onclick="duplicateCharacter()" data-en="Duplicate" data-ru="Копия">Duplicate</button>
+    <button class="btn danger" onclick="askDelete()" data-en="Delete" data-ru="Удалить">Delete</button>
+    <button class="btn" onclick="exportCharacters(false)" data-en="Export" data-ru="Выгрузить">Export</button>
+    <button class="btn" onclick="exportCharacters(true)" data-en="Export all" data-ru="Выгрузить всех">Export all</button>
+    <button class="btn" onclick="document.getElementById('importFile').click()" data-en="Import" data-ru="Загрузить">Import</button>
+    <input type="file" id="importFile" accept=".json,application/json" hidden onchange="importCharacters(this)">
+    <button class="btn" onclick="printSheet()" data-en="Print sheet" data-ru="Печать листа">Print sheet</button>
+    <span class="save-state" id="saveState"></span>
+  </div>
+  <div class="confirm-bar" id="confirmBar"></div>
+  <div id="notices"></div>
+
+  <div class="steps" id="steps" role="tablist"></div>
+  <div class="bar" id="bar"></div>
+  <main class="main" id="mainContent"></main>
+</div>
+
+<script>
+// ════════════════════════════════════════
+// CHARACTER CREATOR
+// Builds V20 characters by the steps on system.html#process and keeps them in this browser
+// (localStorage 'vtm_characters'). Export writes a .json file that Import reads back, so characters
+// can be moved between computers or shared with the Storyteller. Rules text and Trait lists come from
+// data/system/character.js; clans and bloodlines from its SYS_LINEAGES (ids as on clans.html).
+//
+// Every rated Trait keeps its dots in three layers, so the creator always knows what was paid with what:
+//   c = starting dots (7/5/3, 13/9/5, 3/5/7), f = freebie points, x = experience points.
+// The spending bar chooses which layer a click on a dot changes.
+// ════════════════════════════════════════
+
+const STORE_KEY = 'vtm_characters';
+const FORMAT = 'vtm-character';
+
+const L = {
+  untitled: { en: 'Unnamed character', ru: 'Безымянный персонаж' },
+  steps: [
+    { id: 'concept', en: 'Concept', ru: 'Концепция' },
+    { id: 'attributes', en: 'Attributes', ru: 'Атрибуты' },
+    { id: 'abilities', en: 'Abilities', ru: 'Способности' },
+    { id: 'advantages', en: 'Advantages', ru: 'Преимущества' },
+    { id: 'finishing', en: 'Finishing Touches', ru: 'Последние штрихи' },
+    { id: 'spark', en: 'Spark of Life', ru: 'Искра жизни' },
+    { id: 'sheet', en: 'Sheet', ru: 'Лист' }
+  ],
+  modes: { c: { en: 'Starting dots', ru: 'Начальные точки' }, f: { en: 'Freebie points', ru: 'Свободные очки' }, x: { en: 'Experience', ru: 'Опыт' } },
+  modeHint: {
+    c: { en: 'Clicks spend starting dots. Switch to Freebie points or Experience to buy more.', ru: 'Клик тратит начальные точки. Чтобы купить больше, переключитесь на свободные очки или опыт.' },
+    f: { en: 'Clicks spend freebie points. Starting dots stay as they are.', ru: 'Клик тратит свободные очки. Начальные точки не меняются.' },
+    x: { en: 'Clicks spend experience. Costs follow the experience chart.', ru: 'Клик тратит опыт. Стоимость — по таблице опыта.' }
+  },
+  baseDots: { en: 'free dots', ru: 'бесплатные точки' },
+  saved: { en: 'Saved in this browser', ru: 'Сохранено в этом браузере' },
+  notSaved: { en: 'This browser does not keep data for this page. Use Export to save the character as a file.', ru: 'Этот браузер не сохраняет данные для этой страницы. Чтобы сохранить персонажа, выгрузите его в файл.' },
+  noStartDots: { en: 'Starting dots cannot buy this Trait. Switch to Freebie points or Experience.', ru: 'Эту Характеристику нельзя купить начальными точками. Переключитесь на свободные очки или опыт.' },
+  lowerLayer: { en: 'Those dots were paid with another kind of points. Switch the spending mode to remove them.', ru: 'Эти точки куплены другим видом очков. Чтобы убрать их, переключите режим трат.' },
+  confirmDelete: { en: 'Delete “{n}” from this browser? This cannot be undone unless you exported it.', ru: 'Удалить «{n}» из этого браузера? Отменить это нельзя, если персонаж не был выгружен.' },
+  yesDelete: { en: 'Delete', ru: 'Удалить' },
+  cancel: { en: 'Cancel', ru: 'Отмена' },
+  imported: { en: 'Imported {n} character(s).', ru: 'Загружено персонажей: {n}.' },
+  importFailed: { en: 'This file is not a character export.', ru: 'Этот файл не является выгрузкой персонажа.' },
+  copy: { en: 'copy', ru: 'копия' },
+  // Step 1
+  identity: { en: 'Identity', ru: 'Личность' },
+  name: { en: 'Name', ru: 'Имя' },
+  player: { en: 'Player', ru: 'Игрок' },
+  chronicle: { en: 'Chronicle', ru: 'Хроника' },
+  concept: { en: 'Concept', ru: 'Концепция' },
+  conceptHint: { en: 'Type your own or pick a sample', ru: 'Впишите свою или выберите пример' },
+  clan: { en: 'Clan', ru: 'Клан' },
+  chooseClan: { en: '— choose —', ru: '— выберите —' },
+  clans: { en: 'Clans', ru: 'Кланы' },
+  bloodlines: { en: 'Bloodlines', ru: 'Линии крови' },
+  variations: { en: 'Variations of the Blood', ru: 'Вариации Крови' },
+  clanless: { en: 'Clanless', ru: 'Без клана' },
+  clanChoice: { en: 'Third Clan Discipline', ru: 'Третья клановая Дисциплина' },
+  osirisClan: { en: 'Original Clan', ru: 'Исходный Клан' },
+  sire: { en: 'Sire', ru: 'Сир' },
+  sect: { en: 'Sect', ru: 'Секта' },
+  nature: { en: 'Nature', ru: 'Натура' },
+  demeanor: { en: 'Demeanor', ru: 'Маска' },
+  generation: { en: 'Generation', ru: 'Поколение' },
+  clanDisc: { en: 'Clan Disciplines', ru: 'Клановые Дисциплины' },
+  anyDisc: { en: 'No Clan Disciplines: any Discipline may be taken with starting dots.', ru: 'Клановых Дисциплин нет: начальные точки можно вложить в любую Дисциплину.' },
+  aboutClan: { en: 'About the clan', ru: 'О клане' },
+  weakness: { en: 'Weakness', ru: 'Слабость' },
+  weaknessNote: { en: 'Weakness, in short, for the sheet', ru: 'Слабость кратко, для листа' },
+  regainWp: { en: 'Regains Willpower', ru: 'Восстановление Силы Воли' },
+  natureNote: { en: 'Only Nature has a game effect: it tells how the character regains Willpower.', ru: 'Игровой эффект есть только у Натуры: она определяет, как персонаж восстанавливает Силу Воли.' },
+  stOptions: { en: 'Storyteller options', ru: 'Настройки Рассказчика' },
+  stIntro: { en: 'Change these only as the Storyteller allows for the chronicle.', ru: 'Меняйте их только с разрешения Рассказчика хроники.' },
+  freebies: { en: 'Freebie points', ru: 'Свободные очки' },
+  maxFlaws: { en: 'Flaw points that give freebies', ru: 'Очки Недостатков, дающие свободные очки' },
+  inhuman: { en: 'More inhuman vampire: 4 Discipline dots instead of any starting Backgrounds', ru: 'Более бесчеловечный вампир: 4 точки Дисциплин вместо начальных Предысторий' },
+  startXp: { en: 'Experience points', ru: 'Очки опыта' },
+  ageHint: { en: 'Neonate 0–35 · Ancilla 75–220 · Elder 250–600 · Methuselah 1000+', ru: 'Неонат 0–35 · Анцилла 75–220 · Старейшина 250–600 · Мафусаил 1000+' },
+  genOverride: { en: 'Generation', ru: 'Поколение' },
+  fromBackground: { en: 'From the Generation Background', ru: 'По Предыстории «Поколение»' },
+  // Steps 2–3
+  primary: { en: 'Primary', ru: 'Основная' },
+  secondary: { en: 'Secondary', ru: 'Второстепенная' },
+  tertiary: { en: 'Tertiary', ru: 'Третичная' },
+  attrIntro: { en: 'Choose which group is primary (7 dots), secondary (5) and tertiary (3). Every Attribute starts with one free dot.', ru: 'Выберите основную группу (7 точек), второстепенную (5) и третичную (3). У каждого Атрибута уже есть одна бесплатная точка.' },
+  abilIntro: { en: 'Choose primary (13 dots), secondary (9) and tertiary (5) groups. No Ability may go above 3 with starting dots.', ru: 'Выберите основную (13 точек), второстепенную (9) и третичную (5) группы. Начальными точками ни одну Способность нельзя поднять выше 3.' },
+  specialty: { en: 'Specialty', ru: 'Специализация' },
+  appearance0: { en: 'Appearance 0 (Clan weakness)', ru: 'Внешность 0 (слабость Клана)' },
+  addCustom: { en: 'Add', ru: 'Добавить' },
+  customName: { en: 'Name', ru: 'Название' },
+  groups: {
+    physical: { en: 'Physical', ru: 'Физические' }, social: { en: 'Social', ru: 'Социальные' }, mental: { en: 'Mental', ru: 'Ментальные' },
+    talents: { en: 'Talents', ru: 'Таланты' }, skills: { en: 'Skills', ru: 'Навыки' }, knowledges: { en: 'Knowledges', ru: 'Познания' }
+  },
+  // Step 4
+  disciplines: { en: 'Disciplines', ru: 'Дисциплины' },
+  addDiscipline: { en: 'Add a Discipline…', ru: 'Добавить Дисциплину…' },
+  inClan: { en: 'in-Clan', ru: 'клановая' },
+  outClan: { en: 'out-of-Clan', ru: 'внеклановая' },
+  paths: { en: 'Paths', ru: 'Пути' },
+  addPath: { en: 'Add a secondary path', ru: 'Добавить вторичный путь' },
+  pathName: { en: 'Path name', ru: 'Название пути' },
+  primaryPath: { en: 'Primary path', ru: 'Основной путь' },
+  pathNote: { en: 'The primary path has the Discipline’s rating. Secondary paths are bought with freebie points or experience and cannot be higher than the primary path.', ru: 'Основной путь равен оценке Дисциплины. Вторичные пути покупаются за свободные очки или опыт и не могут быть выше основного.' },
+  rituals: { en: 'Rituals', ru: 'Ритуалы' },
+  backgrounds: { en: 'Backgrounds', ru: 'Предыстории' },
+  details: { en: 'Details', ru: 'Подробности' },
+  virtues: { en: 'Virtues', ru: 'Добродетели' },
+  moralityField: { en: 'Humanity or Path of Enlightenment', ru: 'Человечность или Путь Просвещения' },
+  otherPath: { en: 'Another Path (write it in)…', ru: 'Другой Путь (вписать)…' },
+  pathVirtues: { en: 'Virtues', ru: 'Добродетели' },
+  bearing: { en: 'Bearing', ru: 'Осанка' },
+  bearingNow: { en: 'At rating {r}: {m}', ru: 'При оценке {r}: {m}' },
+  sinsShow: { en: 'Hierarchy of Sins', ru: 'Иерархия Грехов' },
+  pathRules: { en: 'Path followers start with Willpower 5 or more and a Path rating of 5 or less.', ru: 'Последователи Путей начинают с Силой Воли не ниже 5 и оценкой Пути не выше 5.' },
+  pathRulesAlt: { en: '{v} start at 0 and must be bought to at least 1.', ru: '{v}: начинаются с 0, их нужно купить хотя бы до 1.' },
+  and: { en: 'and', ru: 'и' },
+  aboutPath: { en: 'About this Path', ru: 'Об этом Пути' },
+  useConviction: { en: 'Conviction instead of Conscience', ru: 'Убеждённость вместо Совести' },
+  useInstinct: { en: 'Instinct instead of Self-Control', ru: 'Инстинкт вместо Самоконтроля' },
+  virtueNote: { en: 'Conviction and Instinct start at 0 and need the Storyteller’s permission: they mark the character as a monster on a Path of Enlightenment.', ru: 'Убеждённость и Инстинкт начинаются с 0 и требуют разрешения Рассказчика: они делают персонажа чудовищем на Пути Просвещения.' },
+  sabbatOnly: { en: 'Sabbat only', ru: 'Только Шабаш' },
+  // Step 5
+  humanity: { en: 'Humanity', ru: 'Человечность' },
+  path: { en: 'Path', ru: 'Путь' },
+  morality: { en: 'Humanity or Path', ru: 'Человечность или Путь' },
+  pathNameField: { en: 'Name of the Path', ru: 'Название Пути' },
+  pathBase: { en: 'Starts at {a} + {b}, at most 5 for a beginning Path follower: {n}.', ru: 'Начальное значение: {a} + {b}, но не больше 5 для начинающего последователя Пути: {n}.' },
+  humanityBase: { en: 'Starts at {a} + {b} = {n}.', ru: 'Начальное значение: {a} + {b} = {n}.' },
+  willpower: { en: 'Willpower', ru: 'Сила Воли' },
+  willpowerBase: { en: 'Starts at Courage = {n}.', ru: 'Начальное значение: Смелость = {n}.' },
+  bloodPool: { en: 'Blood Pool', ru: 'Запас крови' },
+  bloodMax: { en: 'Maximum {m}, {t} per turn ({g} Generation).', ru: 'Максимум {m}, {t} за ход ({g} Поколение).' },
+  roll: { en: 'Roll a d10', ru: 'Бросить d10' },
+  rolled: { en: 'Rolled', ru: 'Выпало' },
+  plusDomain: { en: 'plus Domain {d}', ru: 'плюс Домен {d}' },
+  startBlood: { en: 'Starting blood points', ru: 'Начальный запас крови' },
+  merits: { en: 'Merits', ru: 'Достоинства' },
+  flaws: { en: 'Flaws', ru: 'Недостатки' },
+  points: { en: 'points', ru: 'очков' },
+  addMerit: { en: 'Add a Merit…', ru: 'Добавить Достоинство…' },
+  addFlaw: { en: 'Add a Flaw…', ru: 'Добавить Недостаток…' },
+  mfTitle: { en: 'Merits and Flaws', ru: 'Достоинства и Недостатки' },
+  mfIntro: { en: 'With the Storyteller’s approval, Merits cost freebie points and Flaws give up to {m} more. Pick them from the lists (hover a name for a one-line description), or write in one of your own with its point value.', ru: 'С одобрения Рассказчика Достоинства стоят свободных очков, а Недостатки дают до {m} дополнительных. Выберите их из списков (наведите на название, чтобы увидеть краткое описание) или впишите своё с его стоимостью.' },
+  writeIn: { en: 'Write in another…', ru: 'Вписать своё…' },
+  mfNote: { en: 'Details (which language, who, what…)', ru: 'Подробности (какой язык, кто, что…)' },
+  mfDisc: { en: 'Choose the Discipline…', ru: 'Выберите Дисциплину…' },
+  oftenWith: { en: 'Often taken with', ru: 'Часто берут вместе с' },
+  mfCost: { en: 'cost {n}', ru: 'стоят {n}' },
+  mfGive: { en: 'give {n}', ru: 'дают {n}' },
+  appearance0Flaw: { en: 'Appearance 0 ({t})', ru: 'Внешность 0 ({t})' },
+  derangements: { en: 'Derangements', ru: 'Психозы' },
+  addDerangement: { en: 'Add a derangement…', ru: 'Добавить психоз…' },
+  derangementNotes: { en: 'Notes or other derangements', ru: 'Заметки или другие психозы' },
+  discHintAttr: { en: '✦ marks the Attributes your Disciplines roll most often: dots here make those powers more reliable.', ru: '✦ отмечает Атрибуты, которые чаще всего бросают ваши Дисциплины: точки в них делают эти силы надёжнее.' },
+  discHintAbil: { en: '✦ marks the Abilities your Disciplines roll most often: dots here make those powers more reliable.', ru: '✦ отмечает Способности, которые чаще всего бросают ваши Дисциплины: точки в них делают эти силы надёжнее.' },
+  discHintNoClan: { en: 'Choose a Clan on the Concept step to see which Attributes and Abilities its Disciplines use.', ru: 'Выберите Клан на шаге «Концепция», чтобы увидеть, какие Атрибуты и Способности используют его Дисциплины.' },
+  discHintAny: { en: 'Caitiff have no Clan Disciplines: Traits are marked here once you add Disciplines on the Advantages step.', ru: 'У Каитиффов нет клановых Дисциплин: Характеристики будут отмечены, когда вы добавите Дисциплины на шаге «Преимущества».' },
+  usedBy: { en: 'Used by: {d}', ru: 'Используют: {d}' },
+  malkNote: { en: 'Malkavians begin with at least one permanent derangement (Clan weakness).', ru: 'Малкавианы начинают как минимум с одним постоянным психозом (слабость Клана).' },
+  freebieCosts: { en: 'Freebie point costs', ru: 'Стоимость в свободных очках' },
+  pathFreebieNote: { en: 'Secondary path dots are charged like Discipline dots here.', ru: 'Точки вторичных путей здесь стоят как точки Дисциплин.' },
+  xpTitle: { en: 'Experience', ru: 'Опыт' },
+  xpIntro: { en: 'Enter the experience points the Storyteller has awarded, then switch the spending bar to Experience and click dots.', ru: 'Впишите очки опыта, выданные Рассказчиком, затем переключите режим трат на «Опыт» и щёлкайте по точкам.' },
+  xpTotal: { en: 'Total earned', ru: 'Всего получено' },
+  xpSpent: { en: 'Spent', ru: 'Потрачено' },
+  // Step 6
+  sparkIntro: { en: 'Give the character a life beyond the numbers: how she looks, where she came from and what she wants.', ru: 'Дайте персонажу жизнь за пределами цифр: как он выглядит, откуда пришёл и чего хочет.' },
+  age: { en: 'Age', ru: 'Возраст' },
+  apparentAge: { en: 'Apparent age', ru: 'Видимый возраст' },
+  embraced: { en: 'Date of Embrace', ru: 'Дата Становления' },
+  appearance: { en: 'Appearance', ru: 'Внешность' },
+  haven: { en: 'Haven', ru: 'Убежище' },
+  history: { en: 'History and Prelude', ru: 'История и Прелюдия' },
+  goals: { en: 'Goals', ru: 'Цели' },
+  equipment: { en: 'Equipment', ru: 'Снаряжение' },
+  notes: { en: 'Notes', ru: 'Заметки' },
+  // Sheet and checks
+  checks: { en: 'Still to do', ru: 'Осталось сделать' },
+  allGood: { en: 'Every creation rule checked here is met.', ru: 'Все проверяемые здесь правила создания соблюдены.' },
+  sheetNote: { en: 'Click the squares to mark spent Willpower and blood, and the health boxes to mark damage (bashing /, lethal X, aggravated *). Changes are saved.', ru: 'Щёлкайте по квадратам, чтобы отмечать потраченную Силу Воли и кровь, а по клеткам здоровья — урон (ударный /, летальный X, аггравированный *). Изменения сохраняются.' },
+  attributes: { en: 'Attributes', ru: 'Атрибуты' },
+  abilities: { en: 'Abilities', ru: 'Способности' },
+  advantages: { en: 'Advantages', ru: 'Преимущества' },
+  other: { en: 'Other Traits', ru: 'Прочие Характеристики' },
+  health: { en: 'Health', ru: 'Здоровье' },
+  experience: { en: 'Experience', ru: 'Опыт' },
+  bloodPerTurn: { en: 'Blood per turn', ru: 'Крови за ход' },
+  remaining: { en: 'left', ru: 'осталось' }
+};
+
+const MSG = {
+  noName: { en: 'Name the character.', ru: 'Дайте персонажу имя.' },
+  noClan: { en: 'Choose a Clan (or Caitiff).', ru: 'Выберите Клан (или Каитифф).' },
+  noChoice: { en: 'Choose the third Clan Discipline.', ru: 'Выберите третью клановую Дисциплину.' },
+  noOsiris: { en: 'Choose the original Clan of the Child of Osiris.', ru: 'Выберите исходный Клан Дитя Осириса.' },
+  noNature: { en: 'Choose a Nature and a Demeanor.', ru: 'Выберите Натуру и Маску.' },
+  groupLeft: { en: '{g}: {n} starting dots left.', ru: '{g}: осталось начальных точек — {n}.' },
+  groupOver: { en: '{g}: {n} starting dots too many.', ru: '{g}: лишних начальных точек — {n}.' },
+  specReq: { en: '{t} needs a specialty.', ru: 'Для «{t}» нужна специализация.' },
+  customName: { en: 'Name the {t} you added.', ru: 'Назовите добавленный пункт «{t}».' },
+  outClan: { en: '{t} is not a Clan Discipline: starting dots go to Clan Disciplines only. Use freebie points instead.', ru: '{t} — не клановая Дисциплина: начальные точки идут только в клановые. Используйте свободные очки.' },
+  caitiffStatus: { en: 'Caitiff cannot buy Status at character creation.', ru: 'Каитиффы не могут покупать Статус при создании персонажа.' },
+  sabbatBg: { en: '{t} is for Sabbat characters only.', ru: '«{t}» — только для персонажей Шабаша.' },
+  freebiesLeft: { en: '{n} freebie points left.', ru: 'Осталось свободных очков: {n}.' },
+  freebiesOver: { en: '{n} freebie points overspent.', ru: 'Свободных очков потрачено больше на {n}.' },
+  flawsOver: { en: 'Only {m} points of Flaws give freebie points.', ru: 'Свободные очки дают только {m} очков Недостатков.' },
+  noPath: { en: 'Name the Path of Enlightenment.', ru: 'Назовите Путь Просвещения.' },
+  pathWp: { en: 'A Path follower begins with Willpower 5 or more: raise Courage or buy Willpower with freebie points.', ru: 'Последователь Пути начинает с Силой Воли не ниже 5: поднимите Смелость или купите Силу Воли свободными очками.' },
+  pathOver5: { en: 'A beginning character’s Path rating cannot be above 5.', ru: 'Оценка Пути начинающего персонажа не может быть выше 5.' },
+  inhumanVirtue: { en: '{t} must be bought to at least 1.', ru: '{t} нужно купить хотя бы до 1.' },
+  malkDerangement: { en: 'Malkavians begin with at least one derangement.', ru: 'Малкавианы начинают как минимум с одним психозом.' },
+  noBlood: { en: 'Roll the starting blood pool.', ru: 'Бросьте начальный запас крови.' },
+  xpOver: { en: '{n} experience points overspent.', ru: 'Опыта потрачено больше на {n}.' },
+  pathHigh: { en: 'The path “{t}” is higher than the primary path.', ru: 'Путь «{t}» выше основного пути.' },
+  aboveMax: { en: '{t} is above the maximum for this Generation ({m}).', ru: '{t} выше максимума для этого Поколения ({m}).' },
+  // Merits and Flaws (restrictions from the V20 Appendix, see system.html#merits)
+  mfNotClan: { en: '{t}: not available to the {c}.', ru: '«{t}»: недоступно для клана {c}.' },
+  mfClanHas: { en: '{t}: the {c} already have this Flaw, so it gives no points.', ru: '«{t}»: у клана {c} этот Недостаток уже есть, поэтому очков он не даёт.' },
+  mfSectOnly: { en: '{t}: only for the {s}.', ru: '«{t}»: только для Секты «{s}».' },
+  mfNotSect: { en: '{t}: not for the {s}.', ru: '«{t}»: недоступно Секте «{s}».' },
+  mfMin: { en: '{t}: needs {k} {n} or higher.', ru: '«{t}»: требуется {k} не ниже {n}.' },
+  mfMax: { en: '{t}: {k} cannot be above {n}.', ru: '«{t}»: {k} — не выше {n}.' },
+  mfMaxStart: { en: '{t}: {k} cannot start above {n}.', ru: '«{t}»: {k} при создании — не выше {n}.' },
+  mfHumanity: { en: '{t}: only for characters on Humanity, not on a Path.', ru: '«{t}»: только для персонажей с Человечностью, не на Пути.' },
+  mfAskPath: { en: '{t}: on a Path of Enlightenment, only with the Storyteller’s approval.', ru: '«{t}»: на Пути Просвещения — только с одобрения Рассказчика.' },
+  mfExcludes: { en: '{t} and {o} cannot be taken together.', ru: '«{t}» и «{o}» нельзя взять вместе.' },
+  mfConviction: { en: '{t}: not for Paths that use Conviction.', ru: '«{t}»: недоступно Путям с Убеждённостью.' },
+  mfNoDisc: { en: '{t}: not for characters with {d}.', ru: '«{t}»: недоступно персонажам с Дисциплиной «{d}».' },
+  mfDiscMax: { en: '{t}: no Discipline can be above {n}.', ru: '«{t}»: Дисциплины — не выше {n}.' },
+  mfNoBg: { en: '{t}: the character cannot have the {b} Background.', ru: '«{t}»: персонаж не может иметь Предысторию «{b}».' },
+  mfAppearance0: { en: '{t}: the {c} already have Appearance 0.', ru: '«{t}»: у клана {c} Внешность и так 0.' },
+  mfCaitiff: { en: '{t}: not available to Caitiff.', ru: '«{t}»: недоступно Каитиффам.' },
+  mfPickDisc: { en: '{t}: choose the Discipline.', ru: '«{t}»: выберите Дисциплину.' },
+  mfDiscInClan: { en: '{t}: {d} is already a Clan Discipline.', ru: '«{t}»: «{d}» уже клановая Дисциплина.' },
+  mfTwice: { en: '{t} is taken more than once.', ru: '«{t}» взято больше одного раза.' },
+  mfNoName: { en: 'Name the Merit or Flaw you wrote in.', ru: 'Назовите вписанное Достоинство или Недостаток.' }
+};
+
+const SECTS = [
+  { id: 'camarilla', en: 'Camarilla', ru: 'Камарилья' },
+  { id: 'sabbat', en: 'Sabbat', ru: 'Шабаш' },
+  { id: 'anarch', en: 'Anarch Movement', ru: 'Движение Анархов' },
+  { id: 'independent', en: 'Independent', ru: 'Независимые' },
+  { id: 'none', en: 'None (Autarkis)', ru: 'Нет (Автаркис)' }
+];
+
+// ── Trait lists from the data file ──
+const ATTR_GROUPS = ['physical', 'social', 'mental'];
+const ABIL_GROUPS = ['talents', 'skills', 'knowledges'];
+const ATTRS = g => Object.keys(SYS.attributes).filter(id => SYS.attributes[id].group === g);
+const ABILS = g => Object.keys(SYS.abilities).filter(id => SYS.abilities[id].group === g && !SYS.abilities[id].catchall);
+const CATCHALL = g => Object.keys(SYS.abilities).find(id => SYS.abilities[id].group === g && SYS.abilities[id].catchall);
+const BGS = Object.keys(SYS.backgrounds);
+const MERIT_CATS = ['physical', 'mental', 'social', 'supernatural'];
+const DISCS = Object.keys(VTM_DISCIPLINE_NAMES);
+const PATH_DISCS = ['thaumaturgy', 'necromancy', 'assamite_sorcery', 'koldunic_sorcery'];
+const RITUAL_DISCS = ['thaumaturgy', 'necromancy', 'assamite_sorcery'];
+const FREEBIE = { attr: 5, abil: 2, disc: 7, path: 7, bg: 1, virt: 2, hum: 2, wp: 1 };
+const PRI_ATTR = [7, 5, 3], PRI_ABIL = [13, 9, 5];
+
+let currentLang = 'en';
+let store = { chars: {}, current: null };
+let ch = null;              // the character being edited
+let step = 'concept';
+let canStore = true;
+
+const t = x => x == null ? '' : (typeof x === 'object' ? (x[currentLang] != null ? x[currentLang] : x.en) : String(x));
+const fmt = (s, o) => t(s).replace(/\{(\w+)\}/g, (_, k) => o[k] != null ? o[k] : '');
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const discName = id => VTM_DISCIPLINE_NAMES[id] ? VTM_DISCIPLINE_NAMES[id][currentLang === 'ru' ? 1 : 0] : id;
+const lineage = (id = ch.clan) => SYS_LINEAGES.find(l => l.id === id);
+const lineageName = id => { const l = lineage(id); return l ? t(l.name) : ''; };
+const rulesLink = (href, text) => `<a href="${href}" target="_blank" rel="noopener">${text}</a>`;
+
+// ════════════════════════════════════════
+// CHARACTER DATA
+// ════════════════════════════════════════
+
+function blankCharacter() {
+  const now = new Date().toISOString();
+  return {
+    format: FORMAT, version: 1,
+    id: 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+    created: now, updated: now,
+    name: '', player: '', chronicle: '', concept: '', clan: '', clanChoice: '', osirisClan: '',
+    sire: '', sect: '', nature: '', demeanor: '', weakness: '',
+    attrPri: { physical: 0, social: 1, mental: 2 },      // index into 7/5/3
+    abilPri: { talents: 0, skills: 1, knowledges: 2 },   // index into 13/9/5
+    dots: {},          // 'attr:strength' → {c, f, x}
+    specs: {},         // 'attr:strength' → 'Iron Grip'
+    custom: [],        // [{id, group, name}] Hobby Talents, Professional Skills, Expert Knowledges
+    discs: [],         // Disciplines added beyond the Clan Disciplines
+    paths: [],         // [{id, disc, name}] secondary paths
+    primaryPaths: {},  // disc → primary path name
+    rituals: '',
+    bgNotes: {},
+    path: '',          // '' Humanity, a Path id from SYS.paths, or 'other' (pathName + the two Virtue boxes)
+    useConviction: false, useInstinct: false, pathName: '',
+    bloodRoll: null,
+    merits: [], flaws: [],
+    derangementList: [], // ids from SYS.derangements
+    derangements: '',    // free-text notes
+    spark: { age: '', apparentAge: '', embraced: '', appearance: '', haven: '', history: '', goals: '', equipment: '', notes: '' },
+    opts: { freebies: 15, maxFlaws: 7, inhuman: false, xp: 0, gen: '' },
+    track: { wp: 0, blood: null, health: [] },
+    mode: 'c'
+  };
+}
+
+// Fills in anything an older or hand-edited file lacks.
+function normalize(c) {
+  const b = blankCharacter();
+  const out = Object.assign(b, c);
+  out.opts = Object.assign(blankCharacter().opts, c.opts || {});
+  out.spark = Object.assign(blankCharacter().spark, c.spark || {});
+  out.track = Object.assign(blankCharacter().track, c.track || {});
+  ['dots', 'specs', 'bgNotes', 'primaryPaths', 'attrPri', 'abilPri'].forEach(k => { if (!out[k] || typeof out[k] !== 'object') out[k] = b[k]; });
+  ['custom', 'discs', 'paths', 'merits', 'flaws', 'derangementList'].forEach(k => { if (!Array.isArray(out[k])) out[k] = []; });
+  out.derangementList = out.derangementList.filter(id => SYS.derangements[id]);
+  out.merits = out.merits.map(m => normalizeMF(m, 'merit')).filter(Boolean);
+  out.flaws = out.flaws.map(m => normalizeMF(m, 'flaw')).filter(Boolean);
+  // Characters saved before the Path list existed: a written-in Path or alternate Virtues mean "another Path".
+  if (typeof out.path !== 'string' || (out.path && out.path !== 'other' && !SYS.paths[out.path])) out.path = '';
+  if (!out.path && ((out.pathName || '').trim() || out.useConviction || out.useInstinct)) out.path = 'other';
+  if (SYS.paths[out.path]) { out.useConviction = SYS.paths[out.path].virt.includes('conviction'); out.useInstinct = SYS.paths[out.path].virt.includes('instinct'); }
+  if (!['c', 'f', 'x'].includes(out.mode)) out.mode = 'c';
+  return out;
+}
+
+// A Merit or Flaw entry: {id, points, note, disc} from SYS.merits, or {name, points, note} written in.
+// Entries written in before the list existed become list entries when the name and points match one.
+function normalizeMF(m, kind) {
+  if (!m || typeof m !== 'object') return null;
+  const e = { points: +m.points || 0, note: typeof m.note === 'string' ? m.note : '' };
+  let id = m.id && SYS.merits[m.id] ? m.id : '';
+  if (!id && typeof m.name === 'string' && m.name.trim()) {
+    const n = m.name.trim().toLowerCase();
+    id = Object.keys(SYS.merits).find(k => { const d = SYS.merits[k];
+      return d.kind === kind && (d.name.en.toLowerCase() === n || d.name.ru.toLowerCase() === n) && d.cost.includes(e.points); }) || '';
+  }
+  if (id) {
+    e.id = id;
+    if (!SYS.merits[id].cost.includes(e.points)) e.points = SYS.merits[id].cost[0];
+    if (typeof m.disc === 'string' && m.disc) e.disc = m.disc;
+  } else e.name = typeof m.name === 'string' ? m.name : '';
+  return e;
+}
+
+// ── Storage ──
+function loadStore() {
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    localStorage.setItem(STORE_KEY + '_test', '1');
+    localStorage.removeItem(STORE_KEY + '_test');
+    if (raw) {
+      const s = JSON.parse(raw);
+      if (s && s.chars) store = s;
+    }
+  } catch (e) { canStore = false; }
+  Object.keys(store.chars).forEach(id => { store.chars[id] = normalize(store.chars[id]); });
+}
+
+// Saves all characters. touch = false only re-saves (opening, switching): a new character
+// is not stored until something in it changes.
+function persist(touch = true) {
+  if (ch && touch) { ch.updated = new Date().toISOString(); store.chars[ch.id] = ch; }
+  if (ch && store.chars[ch.id]) store.current = ch.id;
+  const el = document.getElementById('saveState');
+  if (!canStore || !ch || !store.chars[ch.id]) { el.textContent = ''; return; }
+  try {
+    localStorage.setItem(STORE_KEY, JSON.stringify(store));
+    el.className = 'save-state';
+    el.textContent = '✓ ' + t(L.saved);
+  } catch (e) {
+    canStore = false;
+    renderNotices();
+  }
+}
+
+function sortedChars() {
+  return Object.values(store.chars).sort((a, b) => (b.updated || '').localeCompare(a.updated || ''));
+}
+
+// ════════════════════════════════════════
+// RULES
+// ════════════════════════════════════════
+
+function layers(key) { return ch.dots[key] || { c: 0, f: 0, x: 0 }; }
+function setLayer(key, mode, v) {
+  const d = Object.assign({ c: 0, f: 0, x: 0 }, ch.dots[key]);
+  d[mode] = v;
+  if (!d.c && !d.f && !d.x) delete ch.dots[key]; else ch.dots[key] = d;
+}
+
+// The Clan's own Disciplines, or null when any Discipline counts (Caitiff, Panders).
+function baseClanDiscs() {
+  const l = lineage();
+  if (!l) return [];
+  if (l.special === 'any') return null;
+  if (l.special === 'osiris') {
+    const o = lineage(ch.osirisClan);
+    return [...(o && o.disc ? o.disc : []), ...(l.extra || [])];
+  }
+  return [...l.disc, ...(l.choice && l.choice.includes(ch.clanChoice) ? [ch.clanChoice] : [])];
+}
+// Clan Disciplines plus the one taken with the Additional Discipline Merit.
+function clanDiscs() {
+  const list = baseClanDiscs();
+  if (!list || !lineage()) return list;
+  ch.merits.forEach(m => { if (m.id === 'additional-discipline' && m.disc && !list.includes(m.disc)) list.push(m.disc); });
+  return list;
+}
+function isInClan(id) { const c = clanDiscs(); return c === null || c.includes(id); }
+function noClanDiscs() { const l = lineage(); return !!(l && l.special === 'any'); }
+
+function moralVirtues() { return [ch.useConviction ? 'conviction' : 'conscience', ch.useInstinct ? 'instinct' : 'self-control']; }
+// Morality: Humanity (''), a Path from SYS.paths, or another Path written in ('other').
+function onPath() { return !!ch.path; }
+function pathData() { return SYS.paths[ch.path] || null; }
+function setPath(v) {
+  ch.path = v;
+  const p = pathData();
+  if (p) { ch.useConviction = p.virt.includes('conviction'); ch.useInstinct = p.virt.includes('instinct'); }
+  if (!v) { ch.useConviction = false; ch.useInstinct = false; }
+  changed();
+}
+// Bearing modifier row for a Humanity or Path rating (see system.html#paths/bearing).
+function bearingRow(r) { return SYS.sections.paths.bearingRows[r >= 10 ? 0 : r >= 8 ? 1 : r >= 4 ? 2 : r >= 2 ? 3 : 4]; }
+// Disciplines whose Traits are marked on the Attributes and Abilities steps: the Clan's, then others with dots.
+function hintDiscs() {
+  const list = [...(clanDiscs() || [])];
+  discKeys().forEach(k => { const id = k.slice(5); if (!list.includes(id) && total(k) > 0) list.push(id); });
+  return list.filter(id => SYS_DISCIPLINE_TRAITS[id]);
+}
+function discsUsing(kind, id) { return hintDiscs().filter(d => SYS_DISCIPLINE_TRAITS[d][kind].includes(id)); }
+
+// Free dots a Trait has before any spending.
+function baseOf(key) {
+  const [kind, id] = key.split(':');
+  if (kind === 'attr') return (id === 'appearance' && appearanceZero()) ? 0 : 1;
+  if (kind === 'virt') {
+    if (id === 'conscience') return ch.useConviction ? 0 : 1;
+    if (id === 'self-control') return ch.useInstinct ? 0 : 1;
+    return 1;
+  }
+  if (key === 'hum') { const [a, b] = moralVirtues(); const n = creationVirtue(a) + creationVirtue(b); return onPath() ? Math.min(5, n) : n; } // a beginning Path rating is at most 5
+  if (key === 'wp') return creationVirtue('courage');
+  return 0;
+}
+// A Virtue as it stands after starting dots and freebies (experience does not raise Humanity or Willpower).
+function creationVirtue(v) {
+  const key = 'virt:' + (v === 'conviction' ? 'conscience' : v === 'instinct' ? 'self-control' : v);
+  const d = layers(key);
+  return baseOf(key) + d.c + d.f;
+}
+function total(key) { const d = layers(key); return baseOf(key) + d.c + d.f + d.x; }
+// Appearance 0: the Clan's weakness (Nosferatu, Samedi...) or the Monstrous Flaw.
+function appearanceZero() { const l = lineage(); return !!(l && l.appearance0) || hasMF('monstrous'); }
+
+function generation() {
+  if (ch.opts.gen) return +ch.opts.gen;
+  if (hasMF('fifteenth-generation')) return 15;
+  if (hasMF('fourteenth-generation')) return 14;
+  return 13 - Math.min(5, total('bg:generation'));
+}
+// Health levels on the sheet: Huge Size adds one more Bruised level.
+function healthLevels() {
+  const h = SYS.health.slice(0, 7);
+  return hasMF('huge-size') ? [h[0], ...h] : h;
+}
+function genRow(g = generation()) { return SYS_GENERATIONS.find(r => r.gen === Math.min(13, g)) || SYS_GENERATIONS[SYS_GENERATIONS.length - 1]; }
+function maxRating(key) {
+  if (key === 'hum' || key === 'wp') return 10;
+  if (key === 'attr:appearance' && appearanceZero()) return 0;
+  return Math.max(5, genRow().max);
+}
+// Highest value the starting-dot layer may reach.
+function startCap(key) {
+  const kind = key.split(':')[0];
+  if (kind === 'abil') return 3;
+  if (kind === 'path' || key === 'hum' || key === 'wp') return 0;
+  return 5 - baseOf(key);
+}
+function kindOf(key) { return key.split(':')[0]; }
+
+// Starting-dot budgets
+function attrBudget(g) { return PRI_ATTR[ch.attrPri[g]]; }
+function abilBudget(g) { return PRI_ABIL[ch.abilPri[g]]; }
+function spentC(keys) { return keys.reduce((s, k) => s + layers(k).c, 0); }
+function abilKeys(g) { return [...ABILS(g).map(id => 'abil:' + id), ...ch.custom.filter(c => c.group === g).map(c => 'abil:' + c.id)]; }
+function discKeys() {
+  const list = [...(clanDiscs() || [])];
+  ch.discs.forEach(d => { if (!list.includes(d)) list.push(d); });
+  Object.keys(ch.dots).forEach(k => { if (k.startsWith('disc:') && !list.includes(k.slice(5))) list.push(k.slice(5)); });
+  return list.map(d => 'disc:' + d);
+}
+function discBudget() { return ch.opts.inhuman ? 4 : 3; }
+function bgBudget() { return ch.opts.inhuman ? 0 : 5; }
+
+// ── Merits and Flaws ──
+function mfData(m) { return m && m.id ? SYS.merits[m.id] : null; }
+function mfName(m) { const d = mfData(m); return d ? t(d.name) : (m.name || ''); }
+function hasMF(id) { return ch.merits.some(m => m.id === id) || ch.flaws.some(m => m.id === id); }
+// Points an entry costs or gives: a Flaw the Clan already has (Lasombra and Cast No Reflection) gives none.
+function mfPoints(m) {
+  const d = mfData(m);
+  if (d && d.req && d.req.clanHas && d.req.clanHas.includes(ch.clan)) return 0;
+  return +m.points || 0;
+}
+// "2 pts", "1–5 pts", "1 or 3 pts" / «2 очка», «1–5 очков».
+function ptsText(c) {
+  c = [].concat(c);
+  const last = c[c.length - 1];
+  const d = last % 10, h = last % 100;
+  const word = currentLang === 'ru' ? (d === 1 && h !== 11 ? 'очко' : (d >= 2 && d <= 4 && (h < 12 || h > 14) ? 'очка' : 'очков')) : (last === 1 ? 'pt' : 'pts');
+  const n = c.length === 1 ? String(c[0]) : c.every((v, i) => !i || v === c[i - 1] + 1) ? c[0] + '–' + last
+    : c.slice(0, -1).join(', ') + (currentLang === 'ru' ? ' или ' : ' or ') + last;
+  return n + ' ' + word;
+}
+// What breaks the restrictions of the Merits and Flaws taken: [{list, i, text}].
+function mfIssues() {
+  const out = [], seen = {}, pairs = {};
+  const l = lineage();
+  const crv = key => { const d = layers(key); return baseOf(key) + d.c + d.f; };
+  const sectName = id => { const s = SECTS.find(x => x.id === id); return s ? t(s) : id; };
+  const tName = k => k === 'hum' ? t(L.humanity) : k === 'wp' ? t(L.willpower) : keyName(k);
+  ['merits', 'flaws'].forEach(list => ch[list].forEach((m, i) => {
+    const add = text => out.push({ list, i, text });
+    const d = mfData(m);
+    if (!d) { if (!(m.name || '').trim()) add(t(MSG.mfNoName)); return; }
+    const nm = t(d.name), r = d.req || {};
+    if (!d.multi) { if (seen[m.id]) add(fmt(MSG.mfTwice, { t: nm })); seen[m.id] = true; }
+    if (l && r.notClans && r.notClans.includes(l.id)) add(fmt(MSG.mfNotClan, { t: nm, c: t(l.name) }));
+    if (l && r.clanHas && r.clanHas.includes(l.id)) add(fmt(MSG.mfClanHas, { t: nm, c: t(l.name) }));
+    if (l && r.notAppearance0 && l.appearance0) add(fmt(MSG.mfAppearance0, { t: nm, c: t(l.name) }));
+    if (r.noAnyClan && noClanDiscs()) add(fmt(MSG.mfCaitiff, { t: nm }));
+    if (r.sects && ch.sect && !r.sects.includes(ch.sect)) add(fmt(MSG.mfSectOnly, { t: nm, s: r.sects.map(sectName).join(', ') }));
+    if (r.notSects && r.notSects.includes(ch.sect)) add(fmt(MSG.mfNotSect, { t: nm, s: sectName(ch.sect) }));
+    if (r.humanity && onPath()) add(fmt(MSG.mfHumanity, { t: nm }));
+    if (r.min) Object.keys(r.min).forEach(k => {
+      if (k === 'hum' && onPath()) { if (r.askPath) add(fmt(MSG.mfAskPath, { t: nm })); return; }
+      if (crv(k) < r.min[k]) add(fmt(MSG.mfMin, { t: nm, k: tName(k), n: r.min[k] }));
+    });
+    if (r.max) Object.keys(r.max).forEach(k => { if (total(k) > r.max[k]) add(fmt(MSG.mfMax, { t: nm, k: tName(k), n: r.max[k] })); });
+    if (r.maxStart) Object.keys(r.maxStart).forEach(k => { if (crv(k) > r.maxStart[k]) add(fmt(MSG.mfMaxStart, { t: nm, k: tName(k), n: r.maxStart[k] })); });
+    if (r.notVirtue && [].concat(r.notVirtue).some(v => v === 'conviction' ? ch.useConviction : v === 'instinct' ? ch.useInstinct : false)) add(fmt(MSG.mfConviction, { t: nm }));
+    if (r.noDiscs) r.noDiscs.filter(x => total('disc:' + x) > 0).forEach(x => add(fmt(MSG.mfNoDisc, { t: nm, d: discName(x) })));
+    if (r.discMax && discKeys().some(k => total(k) > r.discMax)) add(fmt(MSG.mfDiscMax, { t: nm, n: r.discMax }));
+    if (r.noBgs) r.noBgs.filter(b => total('bg:' + b) > 0).forEach(b => add(fmt(MSG.mfNoBg, { t: nm, b: t(SYS.backgrounds[b].name) })));
+    if (r.excludes) r.excludes.filter(hasMF).forEach(o => {
+      const key = [m.id, o].sort().join('|');
+      if (!pairs[key]) { pairs[key] = 1; add(fmt(MSG.mfExcludes, { t: nm, o: t(SYS.merits[o].name) })); }
+    });
+    if (r.pickDisc) {
+      if (!m.disc) add(fmt(MSG.mfPickDisc, { t: nm }));
+      else if ((baseClanDiscs() || []).includes(m.disc)) add(fmt(MSG.mfDiscInClan, { t: nm, d: discName(m.disc) }));
+    }
+  }));
+  return out;
+}
+
+// Freebie points
+function sumPoints(list) { return list.reduce((s, m) => s + mfPoints(m), 0); }
+function freebiesAvailable() {
+  return (+ch.opts.freebies || 0) + Math.min(sumPoints(ch.flaws), +ch.opts.maxFlaws || 0) - sumPoints(ch.merits);
+}
+function freebiesSpent() {
+  let s = 0;
+  Object.keys(ch.dots).forEach(k => { s += (ch.dots[k].f || 0) * (FREEBIE[kindOf(k)] || 0); });
+  return s;
+}
+
+// Experience: the cost of each dot in the experience layer, from the rating it is raised from.
+function xpCostOfDot(key, from) {
+  const kind = kindOf(key), id = key.split(':')[1];
+  if (kind === 'attr') return from * 4;
+  if (kind === 'abil') return from === 0 ? 3 : from * 2;
+  if (kind === 'disc') {
+    if (from === 0) return 10;
+    if (noClanDiscs()) return from * 6;
+    return from * (isInClan(id) ? 5 : 7);
+  }
+  if (kind === 'path') return from === 0 ? 7 : from * 4;
+  if (kind === 'virt') return Math.max(1, from) * 2;
+  if (key === 'hum') return from * 2;
+  if (key === 'wp') return from;
+  return 0; // Backgrounds come from play, not experience
+}
+function xpSpent() {
+  let s = 0;
+  Object.keys(ch.dots).forEach(k => {
+    const d = ch.dots[k];
+    if (!d.x) return;
+    const start = baseOf(k) + d.c + d.f;
+    for (let i = 0; i < d.x; i++) s += xpCostOfDot(k, start + i);
+  });
+  return s;
+}
+
+function bloodStart() {
+  if (ch.bloodRoll == null) return null;
+  return Math.min(ch.bloodRoll + total('bg:domain'), genRow().pool === '???' ? 99 : genRow().pool);
+}
+
+// ── Checks: what still breaks a creation rule, by step ──
+function checks() {
+  const out = [];
+  const add = (stepId, text) => out.push({ step: stepId, text });
+  if (!ch.name.trim()) add('concept', t(MSG.noName));
+  const l = lineage();
+  if (!l) add('concept', t(MSG.noClan));
+  else {
+    if (l.choice && !l.choice.includes(ch.clanChoice)) add('concept', t(MSG.noChoice));
+    if (l.special === 'osiris' && !lineage(ch.osirisClan)) add('concept', t(MSG.noOsiris));
+  }
+  if (!ch.nature || !ch.demeanor) add('concept', t(MSG.noNature));
+  ATTR_GROUPS.forEach(g => {
+    const left = attrBudget(g) - spentC(ATTRS(g).map(id => 'attr:' + id));
+    if (left > 0) add('attributes', fmt(MSG.groupLeft, { g: t(L.groups[g]), n: left }));
+    if (left < 0) add('attributes', fmt(MSG.groupOver, { g: t(L.groups[g]), n: -left }));
+  });
+  ABIL_GROUPS.forEach(g => {
+    const left = abilBudget(g) - spentC(abilKeys(g));
+    if (left > 0) add('abilities', fmt(MSG.groupLeft, { g: t(L.groups[g]), n: left }));
+    if (left < 0) add('abilities', fmt(MSG.groupOver, { g: t(L.groups[g]), n: -left }));
+  });
+  Object.keys(SYS.abilities).forEach(id => {
+    const a = SYS.abilities[id];
+    if (a.specRequired && total('abil:' + id) > 0 && !(ch.specs['abil:' + id] || '').trim()) add('abilities', fmt(MSG.specReq, { t: t(a.name) }));
+  });
+  ch.custom.forEach(c => { if (!c.name.trim() && total('abil:' + c.id) > 0) add('abilities', fmt(MSG.customName, { t: t(SYS.abilities[c.type].name) })); });
+  const dk = discKeys();
+  const dLeft = discBudget() - spentC(dk);
+  if (dLeft > 0) add('advantages', fmt(MSG.groupLeft, { g: t(L.disciplines), n: dLeft }));
+  if (dLeft < 0) add('advantages', fmt(MSG.groupOver, { g: t(L.disciplines), n: -dLeft }));
+  dk.forEach(k => { const id = k.slice(5); if (layers(k).c > 0 && !isInClan(id)) add('advantages', fmt(MSG.outClan, { t: discName(id) })); });
+  const bLeft = bgBudget() - spentC(BGS.map(id => 'bg:' + id));
+  if (bLeft > 0) add('advantages', fmt(MSG.groupLeft, { g: t(L.backgrounds), n: bLeft }));
+  if (bLeft < 0) add('advantages', fmt(MSG.groupOver, { g: t(L.backgrounds), n: -bLeft }));
+  if (l && l.id === 'caitiff' && (layers('bg:status').c + layers('bg:status').f) > 0) add('advantages', t(MSG.caitiffStatus));
+  BGS.filter(id => SYS.backgrounds[id].sabbat).forEach(id => {
+    if (total('bg:' + id) > 0 && ch.sect !== 'sabbat') add('advantages', fmt(MSG.sabbatBg, { t: t(SYS.backgrounds[id].name) }));
+  });
+  const vLeft = 7 - spentC(['virt:conscience', 'virt:self-control', 'virt:courage']);
+  if (vLeft > 0) add('advantages', fmt(MSG.groupLeft, { g: t(L.virtues), n: vLeft }));
+  if (vLeft < 0) add('advantages', fmt(MSG.groupOver, { g: t(L.virtues), n: -vLeft }));
+  ch.paths.forEach(p => {
+    if (total('path:' + p.id) > total('disc:' + p.disc)) add('advantages', fmt(MSG.pathHigh, { t: p.name || discName(p.disc) }));
+  });
+  Object.keys(ch.dots).forEach(k => {
+    if (total(k) > maxRating(k)) add(stepOfKey(k), fmt(MSG.aboveMax, { t: keyName(k), m: maxRating(k) }));
+  });
+  const fLeft = freebiesAvailable() - freebiesSpent();
+  if (fLeft > 0) add('finishing', fmt(MSG.freebiesLeft, { n: fLeft }));
+  if (fLeft < 0) add('finishing', fmt(MSG.freebiesOver, { n: -fLeft }));
+  if (sumPoints(ch.flaws) > (+ch.opts.maxFlaws || 0)) add('finishing', fmt(MSG.flawsOver, { m: +ch.opts.maxFlaws || 0 }));
+  mfIssues().forEach(x => add('finishing', x.text));
+  if (ch.path === 'other' && !ch.pathName.trim()) add('finishing', t(MSG.noPath));
+  if (onPath()) {
+    const cr = key => { const d = layers(key); return baseOf(key) + d.c + d.f; };
+    if (cr('wp') < 5) add('finishing', t(MSG.pathWp));
+    if (cr('hum') > 5) add('finishing', t(MSG.pathOver5));
+    if (ch.useConviction && creationVirtue('conviction') < 1) add('advantages', fmt(MSG.inhumanVirtue, { t: t(SYS.virtues.conscience.alt) }));
+    if (ch.useInstinct && creationVirtue('instinct') < 1) add('advantages', fmt(MSG.inhumanVirtue, { t: t(SYS.virtues['self-control'].alt) }));
+  }
+  if (['malkavian', 'malkavian-antitribu', 'dominate-malkavians'].includes(ch.clan) && !ch.derangementList.length && !ch.derangements.trim()) add('finishing', t(MSG.malkDerangement));
+  if (ch.bloodRoll == null) add('finishing', t(MSG.noBlood));
+  const xLeft = (+ch.opts.xp || 0) - xpSpent();
+  if (xLeft < 0) add('finishing', fmt(MSG.xpOver, { n: -xLeft }));
+  return out;
+}
+function stepOfKey(k) {
+  const kind = kindOf(k);
+  return kind === 'attr' ? 'attributes' : kind === 'abil' ? 'abilities' : (k === 'hum' || k === 'wp') ? 'finishing' : 'advantages';
+}
+function keyName(k) {
+  const [kind, id] = k.split(':');
+  if (kind === 'attr') return t(SYS.attributes[id].name);
+  if (kind === 'abil') { const c = ch.custom.find(x => x.id === id); return c ? (c.name || t(SYS.abilities[c.type].name)) : t(SYS.abilities[id].name); }
+  if (kind === 'disc') return discName(id);
+  if (kind === 'bg') return t(SYS.backgrounds[id].name);
+  if (kind === 'virt') return virtueName(id);
+  if (kind === 'path') { const p = ch.paths.find(x => x.id === id); return p ? p.name : ''; }
+  if (k === 'hum') return moralityName();
+  if (k === 'wp') return t(L.willpower);
+  return k;
+}
+function virtueName(id) {
+  if (id === 'conscience' && ch.useConviction) return t(SYS.virtues.conscience.alt);
+  if (id === 'self-control' && ch.useInstinct) return t(SYS.virtues['self-control'].alt);
+  return t(SYS.virtues[id].name);
+}
+function moralityName() { const p = pathData(); return p ? t(p.name) : ch.path === 'other' && ch.pathName.trim() ? ch.pathName.trim() : ch.path === 'other' ? t(L.path) : t(L.humanity); }
+
+// ════════════════════════════════════════
+// EDITING
+// ════════════════════════════════════════
+
+function clickDot(key, i) {
+  const mode = ch.mode;
+  const d = layers(key);
+  const tot = total(key);
+  const desired = (i === tot) ? i - 1 : i;
+  const others = tot - d[mode];
+  let v = desired - others;
+  if (v < 0) { v = 0; flash(t(L.lowerLayer)); }
+  if (mode === 'c' && startCap(key) <= 0) { flash(t(L.noStartDots)); return; }
+  if (mode === 'c') v = Math.min(v, startCap(key));
+  v = Math.min(v, Math.max(0, maxRating(key) - others));
+  setLayer(key, mode, v);
+  changed();
+}
+
+function setField(path, value) {
+  const parts = path.split('.');
+  let o = ch;
+  for (let i = 0; i < parts.length - 1; i++) o = o[parts[i]];
+  o[parts[parts.length - 1]] = value;
+  persist();
+  updateBar();
+}
+// Text typed into a field is saved without redrawing, so the cursor stays put.
+function onText(el) { setField(el.dataset.f, el.value); if (el.dataset.redraw) renderSelectList(); }
+function onNumber(el) { setField(el.dataset.f, el.value === '' ? '' : +el.value); changed(); }
+function onSelect(el) { setField(el.dataset.f, el.value); changed(); }
+function onCheck(el) { setField(el.dataset.f, el.checked); changed(); }
+
+function setPriority(kind, group, idx) {
+  const pri = kind === 'attr' ? ch.attrPri : ch.abilPri;
+  const other = Object.keys(pri).find(g => pri[g] === +idx);
+  if (other) pri[other] = pri[group];
+  pri[group] = +idx;
+  changed();
+}
+
+function setClan(id) {
+  ch.clan = id;
+  ch.clanChoice = '';
+  const l = lineage();
+  if (l && l.sect && !ch.sect) ch.sect = l.sect;
+  if (l && l.appearance0) { const d = layers('attr:appearance'); if (d.c || d.f || d.x) delete ch.dots['attr:appearance']; }
+  changed();
+}
+
+function addCustom(group) {
+  const id = 'k' + Date.now().toString(36);
+  ch.custom.push({ id, group, type: CATCHALL(group), name: '' });
+  changed();
+}
+function removeCustom(id) {
+  ch.custom = ch.custom.filter(c => c.id !== id);
+  delete ch.dots['abil:' + id];
+  delete ch.specs['abil:' + id];
+  changed();
+}
+function addDiscipline(id) {
+  if (id && !ch.discs.includes(id)) ch.discs.push(id);
+  changed();
+}
+function removeDiscipline(id) {
+  ch.discs = ch.discs.filter(d => d !== id);
+  delete ch.dots['disc:' + id];
+  ch.paths.filter(p => p.disc === id).forEach(p => delete ch.dots['path:' + p.id]);
+  ch.paths = ch.paths.filter(p => p.disc !== id);
+  changed();
+}
+function addPath(disc) { ch.paths.push({ id: 'p' + Date.now().toString(36), disc, name: '' }); changed(); }
+function removePath(id) { ch.paths = ch.paths.filter(p => p.id !== id); delete ch.dots['path:' + id]; changed(); }
+function addEntry(list) { ch[list].push({ name: '', points: 1, note: '' }); changed(); }
+function removeEntry(list, i) { ch[list].splice(i, 1); changed(); }
+// Adds a Merit or Flaw from the list ('__custom' adds one to write in).
+function addMF(list, id) {
+  if (!id) return;
+  if (id === '__custom') { addEntry(list); return; }
+  const d = SYS.merits[id];
+  if (!d || d.kind + 's' !== list || (!d.multi && hasMF(id))) { renderStep(); return; }
+  ch[list].push({ id, points: d.cost[0], note: '' });
+  if (id === 'monstrous') delete ch.dots['attr:appearance'];
+  changed();
+}
+function setEntry(el) { const [list, i, k] = el.dataset.e.split('.'); ch[list][+i][k] = k === 'points' ? (+el.value || 0) : el.value; persist(); updateBar(); }
+
+function rollBlood() { ch.bloodRoll = 1 + Math.floor(Math.random() * 10); ch.track.blood = null; changed(); }
+function setMode(m) { ch.mode = m; persist(); updateBar(); renderStep(); }
+
+function changed() { persist(); renderSteps(); updateBar(); renderStep(); }
+
+let flashTimer = null;
+function flash(text) {
+  const el = document.getElementById('saveState');
+  el.className = 'save-state warn';
+  el.textContent = text;
+  clearTimeout(flashTimer);
+  flashTimer = setTimeout(() => persist(false), 3500);
+}
+
+// ── Characters ──
+function newCharacter() { ch = blankCharacter(); step = 'concept'; vtmSetHash([step]); renderAll(); }
+function openCharacter(id) { if (store.chars[id]) { ch = store.chars[id]; renderAll(); } }
+function duplicateCharacter() {
+  const c = JSON.parse(JSON.stringify(ch));
+  const n = blankCharacter();
+  c.id = n.id; c.created = n.created;
+  c.name = (c.name || t(L.untitled)) + ' (' + t(L.copy) + ')';
+  ch = normalize(c); persist(); renderAll();
+}
+function askDelete() {
+  const bar = document.getElementById('confirmBar');
+  bar.innerHTML = `<span>${esc(fmt(L.confirmDelete, { n: ch.name || t(L.untitled) }))}</span>
+    <button class="btn danger" onclick="deleteCharacter()">${t(L.yesDelete)}</button>
+    <button class="btn" onclick="closeConfirm()">${t(L.cancel)}</button>`;
+  bar.classList.add('show');
+}
+function closeConfirm() { document.getElementById('confirmBar').classList.remove('show'); }
+function deleteCharacter() {
+  delete store.chars[ch.id];
+  closeConfirm();
+  const rest = sortedChars();
+  ch = rest.length ? rest[0] : blankCharacter();
+  renderAll();
+}
+function fileName(c) { return ((c.name || 'character').replace(/[\\/:*?"<>|]+/g, '').trim() || 'character') + '.vtm.json'; }
+function exportCharacters(all) {
+  const data = all ? { format: FORMAT + 's', version: 1, characters: sortedChars() } : ch;
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = all ? 'vtm-characters.json' : fileName(ch);
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+function importCharacters(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    let list = [];
+    try {
+      const data = JSON.parse(reader.result);
+      list = data.format === FORMAT + 's' ? data.characters : (data.format === FORMAT ? [data] : []);
+    } catch (e) { list = []; }
+    list = list.filter(c => c && c.format === FORMAT);
+    if (!list.length) { flash(t(L.importFailed)); input.value = ''; return; }
+    list.forEach(c => {
+      const n = normalize(c);
+      if (store.chars[n.id] && store.chars[n.id].updated !== n.updated) n.id = blankCharacter().id;
+      store.chars[n.id] = n;
+      ch = n;
+    });
+    renderAll();
+    flash(fmt(L.imported, { n: list.length }));
+    input.value = '';
+  };
+  reader.readAsText(file);
+}
+function printSheet() { selectStep('sheet'); setTimeout(() => window.print(), 50); }
+
+// ════════════════════════════════════════
+// RENDERING
+// ════════════════════════════════════════
+
+function setLang(lang) {
+  currentLang = lang;
+  saveLang(lang);
+  document.documentElement.lang = lang;
+  document.querySelectorAll('.lang-toggle button').forEach(b => {
+    b.classList.toggle('active', b.textContent.trim() === lang.toUpperCase());
+  });
+  document.querySelectorAll('[data-en]').forEach(el => { el.textContent = el.getAttribute('data-' + lang); });
+  document.title = (lang === 'ru' ? 'Конструктор персонажа' : 'Character Creator') + ' — VtM Reference';
+  if (ch) renderAll();
+}
+
+function renderAll() {
+  closeConfirm();
+  renderSelectList();
+  renderNotices();
+  renderSteps();
+  updateBar();
+  renderStep();
+  persist(false);
+}
+
+function renderSelectList() {
+  const sel = document.getElementById('charSelect');
+  const list = sortedChars();
+  if (!list.some(c => c.id === ch.id)) list.unshift(ch);
+  sel.innerHTML = list.map(c => {
+    const clan = lineageName(c.clan);
+    return `<option value="${c.id}"${c.id === ch.id ? ' selected' : ''}>${esc(c.name || t(L.untitled))}${clan ? ' — ' + esc(clan) : ''}</option>`;
+  }).join('');
+}
+
+function renderNotices() {
+  document.getElementById('notices').innerHTML = canStore ? '' : `<div class="notice">${t(L.notSaved)}</div>`;
+}
+
+function renderSteps() {
+  const counts = {};
+  checks().forEach(c => { counts[c.step] = (counts[c.step] || 0) + 1; });
+  document.getElementById('steps').innerHTML = L.steps.map((s, i) => {
+    const n = counts[s.id];
+    const num = i < 6 ? `<span class="step-num">${i + 1}</span>` : '';
+    return `<button class="step-btn${s.id === step ? ' active' : ''}" role="tab" aria-selected="${s.id === step}" onclick="selectStep('${s.id}')">${num}${t(s)}${n ? ` <span class="step-warn" title="${esc(t(L.checks))}">${n}</span>` : ''}</button>`;
+  }).join('');
+}
+
+function selectStep(id) {
+  step = id;
+  vtmSetHash([id]);
+  renderSteps();
+  updateBar();
+  renderStep();
+}
+
+function budget(label, used, of) {
+  const cls = used > of ? ' over' : used === of ? ' done' : '';
+  return `<span class="budget${cls}">${label} <b>${used}/${of}</b></span>`;
+}
+
+function updateBar() {
+  const m = ch.mode;
+  let b = '';
+  if (m === 'c') {
+    const sum = f => [0, 1, 2].reduce((s, i) => s + f(i), 0);
+    if (step === 'attributes')
+      b += ATTR_GROUPS.map(g => budget(t(L.groups[g]), spentC(ATTRS(g).map(id => 'attr:' + id)), attrBudget(g))).join('');
+    else if (step === 'abilities')
+      b += ABIL_GROUPS.map(g => budget(t(L.groups[g]), spentC(abilKeys(g)), abilBudget(g))).join('');
+    else {
+      if (step !== 'advantages') {
+        b += budget(t(L.attributes), sum(i => spentC(ATTRS(ATTR_GROUPS[i]).map(id => 'attr:' + id))), 15);
+        b += budget(t(L.abilities), sum(i => spentC(abilKeys(ABIL_GROUPS[i]))), 27);
+      }
+      b += budget(t(L.disciplines), spentC(discKeys()), discBudget());
+      b += budget(t(L.backgrounds), spentC(BGS.map(id => 'bg:' + id)), bgBudget());
+      b += budget(t(L.virtues), spentC(['virt:conscience', 'virt:self-control', 'virt:courage']), 7);
+    }
+  } else if (m === 'f') {
+    b += budget(t(L.freebies), freebiesSpent(), freebiesAvailable());
+  } else {
+    b += budget(t(L.xpTitle), xpSpent(), +ch.opts.xp || 0);
+  }
+  const modes = ['c', 'f', 'x'].map(k => `<button class="mode-btn${k === m ? ' active' : ''}" aria-pressed="${k === m}" onclick="setMode('${k}')"><span class="swatch ${k}"></span>${t(L.modes[k])}</button>`).join('');
+  document.getElementById('bar').innerHTML = `<div class="bar-row"><div class="modes" role="group">${modes}</div><div class="budgets">${b}</div></div>
+    <div class="bar-hint"><span class="swatch b" style="display:inline-block;width:9px;height:9px;border-radius:50%"></span> ${t(L.baseDots)} · ${t(L.modeHint[m])}</div>`;
+  document.getElementById('bar').style.display = step === 'sheet' || step === 'spark' ? 'none' : '';
+}
+
+function renderStep() {
+  const f = { concept: renderConcept, attributes: renderAttributes, abilities: renderAbilities, advantages: renderAdvantages, finishing: renderFinishing, spark: renderSpark, sheet: renderSheet }[step];
+  document.getElementById('mainContent').innerHTML = f();
+}
+
+// ── Dot widgets ──
+function dotsHtml(key, opts = {}) {
+  const d = layers(key), base = baseOf(key);
+  const max = opts.max || (key === 'hum' || key === 'wp' ? 10 : Math.max(5, genRow().max));
+  const cap = maxRating(key);
+  const desc = opts.desc;
+  let h = `<span class="dots${max > 5 ? ' ten' : ''}" role="group" aria-label="${esc(keyName(key))}">`;
+  for (let i = 1; i <= max; i++) {
+    let cls = '';
+    if (i <= base) cls = 'b';
+    else if (i <= base + d.c) cls = 'c';
+    else if (i <= base + d.c + d.f) cls = 'f';
+    else if (i <= base + d.c + d.f + d.x) cls = 'x';
+    const title = desc && desc[i - 1] ? t(desc[i - 1]) : String(i);
+    h += `<button type="button" class="dot ${cls}" ${i > cap ? 'disabled' : ''} title="${esc(title)}" aria-label="${i}" onclick="clickDot('${key}',${i})"></button>`;
+  }
+  return h + '</span>';
+}
+
+function priSelect(kind, g) {
+  const pri = kind === 'attr' ? ch.attrPri : ch.abilPri;
+  const nums = kind === 'attr' ? PRI_ATTR : PRI_ABIL;
+  return `<span class="pri"><select aria-label="${esc(t(L.groups[g]))}" onchange="setPriority('${kind}','${g}',this.value)">${[L.primary, L.secondary, L.tertiary].map((p, i) =>
+    `<option value="${i}"${pri[g] === i ? ' selected' : ''}>${t(p)} (${nums[i]})</option>`).join('')}</select></span>`;
+}
+
+function checksHtml(stepId) {
+  const list = checks().filter(c => !stepId || c.step === stepId);
+  if (!list.length) return stepId ? '' : `<div class="checks ok no-print">${t(L.allGood)}</div>`;
+  return `<div class="checks no-print"><h3>${t(L.checks)}</h3><ul>${list.map(c => `<li>${esc(c.text)}</li>`).join('')}</ul></div>`;
+}
+
+// ── Step 1: Concept ──
+function renderConcept() {
+  const l = lineage();
+  const opt = (id, name) => `<option value="${id}"${ch.clan === id ? ' selected' : ''}>${esc(name)}</option>`;
+  const group = (g, label) => `<optgroup label="${esc(t(label))}">${SYS_LINEAGES.filter(x => x.group === g).map(x => opt(x.id, t(x.name))).join('')}</optgroup>`;
+  const clanSel = `<select id="clanSel" onchange="setClan(this.value)"><option value="">${t(L.chooseClan)}</option>
+    ${group('clan', L.clans)}${group('bloodline', L.bloodlines)}${group('variant', L.variations)}${group('caitiff', L.clanless)}</select>`;
+  let clanInfo = '';
+  if (l) {
+    const cd = clanDiscs();
+    const href = l.href || vtmLineageHref(l.id);
+    const short = SYS.clanShort[l.id] ? `<p>${t(SYS.clanShort[l.id])}</p>` : '';
+    const discs = cd === null ? t(L.anyDisc) : cd.map(d => rulesLink(vtmDisciplineHref(d), discName(d))).join(', ');
+    let extra = '';
+    if (l.choice) extra += `<div class="field" style="margin-top:8px"><label for="clanChoice">${t(L.clanChoice)}</label>
+      <select id="clanChoice" data-f="clanChoice" onchange="onSelect(this)"><option value="">${t(L.chooseClan)}</option>${l.choice.map(d => `<option value="${d}"${ch.clanChoice === d ? ' selected' : ''}>${discName(d)}</option>`).join('')}</select></div>`;
+    if (l.special === 'osiris') extra += `<div class="field" style="margin-top:8px"><label for="osirisClan">${t(L.osirisClan)}</label>
+      <select id="osirisClan" data-f="osirisClan" onchange="onSelect(this)"><option value="">${t(L.chooseClan)}</option>${SYS_LINEAGES.filter(x => x.group === 'clan').map(x => `<option value="${x.id}"${ch.osirisClan === x.id ? ' selected' : ''}>${esc(t(x.name))}</option>`).join('')}</select></div>`;
+    const weak = l.id === 'caitiff' ? '' : ` · ${rulesLink(href + '/weakness', t(L.weakness))}`;
+    clanInfo = `<div class="info-box">${short}<b>${t(L.clanDisc)}:</b> ${discs}${extra}
+      <div style="margin-top:6px">${rulesLink(href, t(L.aboutClan) + ' →')}${weak}</div></div>`;
+  }
+  const arch = (field) => {
+    const v = ch[field];
+    const sel = `<select id="${field}Sel" data-f="${field}" onchange="onSelect(this)"><option value="">${t(L.chooseClan)}</option>${Object.keys(SYS.archetypes)
+      .sort((a, b) => t(SYS.archetypes[a].name).localeCompare(t(SYS.archetypes[b].name), currentLang))
+      .map(id => `<option value="${id}"${v === id ? ' selected' : ''}>${esc(t(SYS.archetypes[id].name))}</option>`).join('')}</select>`;
+    const a = SYS.archetypes[v];
+    const info = a ? `<div class="info-box"><b>${esc(t(a.name))}</b> — ${esc(t(a.short))} ${rulesLink('system.html#archetypes/' + v, '→')}
+      ${field === 'nature' ? `<div style="margin-top:4px"><b>${t(L.regainWp)}:</b> ${esc(t(a.wp))}</div>` : ''}</div>` : '';
+    return sel + info;
+  };
+  const g = generation();
+  const gr = genRow();
+  const sects = SECTS.map(s => `<option value="${s.id}"${ch.sect === s.id ? ' selected' : ''}>${t(s)}</option>`).join('');
+  return `
+  <div class="panel"><h2>${t(L.identity)} <small>${rulesLink('system.html#process/step-1', t(L.steps[0]) + ' →')}</small></h2>
+    <div class="form-grid">
+      <div class="field"><label for="fName">${t(L.name)}</label><input type="text" id="fName" data-f="name" data-redraw="1" value="${esc(ch.name)}" oninput="onText(this)"></div>
+      <div class="field"><label for="fPlayer">${t(L.player)}</label><input type="text" id="fPlayer" data-f="player" value="${esc(ch.player)}" oninput="onText(this)"></div>
+      <div class="field"><label for="fChronicle">${t(L.chronicle)}</label><input type="text" id="fChronicle" data-f="chronicle" value="${esc(ch.chronicle)}" oninput="onText(this)"></div>
+      <div class="field"><label for="fConcept">${t(L.concept)}</label><input type="text" id="fConcept" data-f="concept" list="conceptList" placeholder="${esc(t(L.conceptHint))}" value="${esc(ch.concept)}" oninput="onText(this)">
+        <datalist id="conceptList">${SYS.concepts.map(c => `<option value="${esc(t(c.name))}">${esc(t(c.examples))}</option>`).join('')}</datalist></div>
+      <div class="field"><label for="fSire">${t(L.sire)}</label><input type="text" id="fSire" data-f="sire" value="${esc(ch.sire)}" oninput="onText(this)"></div>
+      <div class="field"><label for="fSect">${t(L.sect)}</label><select id="fSect" data-f="sect" onchange="onSelect(this)"><option value=""></option>${sects}</select></div>
+    </div>
+  </div>
+  <div class="panel"><h2>${t(L.clan)}</h2>
+    <div class="field">${clanSel}</div>${clanInfo}
+    <div class="field" style="margin-top:10px"><label for="fWeak">${t(L.weaknessNote)}</label><textarea id="fWeak" style="min-height:60px" data-f="weakness" oninput="onText(this)">${esc(ch.weakness)}</textarea></div>
+    <p class="intro" style="margin-top:10px">${t(L.generation)}: <b>${esc(t(SYS.generationNames[g]))}</b> · ${fmt(L.bloodMax, { m: gr.pool, t: gr.turn, g: t(SYS.generationNames[g]) })}</p>
+  </div>
+  <div class="panel"><h2>${t(L.nature)} / ${t(L.demeanor)} <small>${rulesLink('system.html#archetypes', t(SYS.sections.archetypes.title) + ' →')}</small></h2>
+    <p class="intro">${t(L.natureNote)}</p>
+    <div class="form-grid"><div class="field"><label for="natureSel">${t(L.nature)}</label>${arch('nature')}</div>
+      <div class="field"><label for="demeanorSel">${t(L.demeanor)}</label>${arch('demeanor')}</div></div>
+  </div>
+  <div class="panel"><h2>${t(L.stOptions)} <small>${rulesLink('system.html#overview/advancing-new-characters', t(SYS.sections.overview.title) + ' →')}</small></h2>
+    <p class="intro">${t(L.stIntro)}</p>
+    <div class="form-grid">
+      <div class="field"><label for="oFree">${t(L.freebies)}</label><input type="number" id="oFree" min="0" data-f="opts.freebies" value="${esc(ch.opts.freebies)}" onchange="onNumber(this)"></div>
+      <div class="field"><label for="oFlaws">${t(L.maxFlaws)}</label><input type="number" id="oFlaws" min="0" data-f="opts.maxFlaws" value="${esc(ch.opts.maxFlaws)}" onchange="onNumber(this)"></div>
+      <div class="field"><label for="oXp">${t(L.startXp)}</label><input type="number" id="oXp" min="0" data-f="opts.xp" value="${esc(ch.opts.xp)}" onchange="onNumber(this)"><div class="rules-link">${t(L.ageHint)}</div></div>
+      <div class="field"><label for="oGen">${t(L.genOverride)}</label><select id="oGen" data-f="opts.gen" onchange="onSelect(this)"><option value="">${t(L.fromBackground)}</option>
+        ${Object.keys(SYS.generationNames).filter(n => +n >= 4).map(n => `<option value="${n}"${String(ch.opts.gen) === n ? ' selected' : ''}>${esc(t(SYS.generationNames[n]))}</option>`).join('')}</select></div>
+      <div class="field wide"><label><input type="checkbox" data-f="opts.inhuman" ${ch.opts.inhuman ? 'checked' : ''} onchange="onCheck(this)"> ${t(L.inhuman)}</label>
+        <div class="rules-link">${rulesLink('system.html#process/more-inhuman-vampires', '→')}</div></div>
+    </div>
+  </div>
+  ${checksHtml('concept')}`;
+}
+
+// ── Step 2: Attributes ──
+function renderAttributes() {
+  const cols = ATTR_GROUPS.map(g => {
+    const rows = ATTRS(g).map(id => {
+      const key = 'attr:' + id, a = SYS.attributes[id];
+      const zero = id === 'appearance' && appearanceZero();
+      const spec = total(key) >= 4 ? `<div class="sub"><input type="text" placeholder="${esc(t(L.specialty))}" title="${esc(t(a.spec))}" data-f="specs.${key}" value="${esc(ch.specs[key] || '')}" oninput="onText(this)"></div>` : '';
+      const used = discsUsing('attrs', id);
+      return `<div class="row${used.length ? ' useful' : ''}"><span class="name" title="${esc(t(a.short))}">${rulesLink('system.html#attributes/' + id, esc(t(a.name)))}${discMark(used)}${zero ? `<span class="tag">${(lineage() || {}).appearance0 ? t(L.appearance0) : fmt(L.appearance0Flaw, { t: t(SYS.merits.monstrous.name) })}</span>` : ''}</span>${dotsHtml(key, { desc: a.dots })}${spec}</div>`;
+    }).join('');
+    return `<div class="col"><h3>${t(L.groups[g])} ${priSelect('attr', g)}</h3><div class="rows">${rows}</div></div>`;
+  }).join('');
+  return `<div class="panel"><h2>${t(L.attributes)} <small>${rulesLink('system.html#process/step-2', t(L.steps[1]) + ' →')}</small></h2>
+    <p class="intro">${t(L.attrIntro)}</p>${discHintBox('attrs')}<div class="cols">${cols}</div></div>${checksHtml('attributes')}`;
+}
+
+// ✦ after a Trait's name: the Disciplines (of the Clan or with dots) that roll it most.
+function discMark(used) {
+  return used.length ? `<span class="dmark" title="${esc(fmt(L.usedBy, { d: used.map(discName).join(', ') }))}">✦</span>` : '';
+}
+// The box above the Attributes or Abilities: each Discipline with the Traits it uses.
+function discHintBox(kind) {
+  const l = lineage();
+  const list = hintDiscs();
+  if (!l) return `<div class="hint-box">${t(L.discHintNoClan)}</div>`;
+  if (!list.length) return clanDiscs() === null ? `<div class="hint-box">${t(L.discHintAny)}</div>` : '';
+  const names = id => t((kind === 'attrs' ? SYS.attributes : SYS.abilities)[id].name);
+  return `<div class="hint-box">${t(kind === 'attrs' ? L.discHintAttr : L.discHintAbil)}<ul>${list.map(d =>
+    `<li><b>${rulesLink(vtmDisciplineHref(d), discName(d))}</b>: ${SYS_DISCIPLINE_TRAITS[d][kind].map(names).join(', ')}</li>`).join('')}</ul></div>`;
+}
+
+// ── Step 3: Abilities ──
+function renderAbilities() {
+  const cols = ABIL_GROUPS.map(g => {
+    const row = (key, nameHtml, a, removeId) => {
+      const tot = total(key);
+      const needSpec = a.specAlways ? tot > 0 : tot >= 4;
+      const missing = a.specRequired && tot > 0 && !(ch.specs[key] || '').trim();
+      const spec = needSpec ? `<div class="sub"><input type="text" placeholder="${esc(t(L.specialty))}" title="${esc(t(a.spec || a.suggested))}" data-f="specs.${key}" value="${esc(ch.specs[key] || '')}" oninput="onText(this)"></div>` : '';
+      const rm = removeId ? `<button class="x-btn" title="✕" aria-label="✕" onclick="removeCustom('${removeId}')">✕</button>` : '';
+      const used = removeId ? [] : discsUsing('abils', key.slice(5));
+      return `<div class="row${missing ? ' warn' : ''}${used.length ? ' useful' : ''}"><span class="name" title="${esc(t(a.short))}">${nameHtml}${discMark(used)}${rm}</span>${dotsHtml(key, { desc: a.dots })}${spec}</div>`;
+    };
+    let rows = ABILS(g).map(id => row('abil:' + id, rulesLink('system.html#abilities/' + id, esc(t(SYS.abilities[id].name))), SYS.abilities[id])).join('');
+    const ca = CATCHALL(g);
+    rows += ch.custom.filter(c => c.group === g).map(c => row('abil:' + c.id,
+      `<input type="text" style="width:auto;max-width:70%;padding:2px 6px" placeholder="${esc(t(SYS.abilities[ca].name))}" title="${esc(t(SYS.abilities[ca].suggested))}" data-e-custom="${c.id}" value="${esc(c.name)}" oninput="setCustomName(this)">`,
+      SYS.abilities[ca], c.id)).join('');
+    const add = `<div class="add-row"><button class="btn" onclick="addCustom('${g}')">+ ${esc(t(SYS.abilities[ca].name))}</button> ${rulesLink('system.html#abilities/' + ca, '?')}</div>`;
+    return `<div class="col"><h3>${t(L.groups[g])} ${priSelect('abil', g)}</h3><div class="rows">${rows}</div>${add}</div>`;
+  }).join('');
+  return `<div class="panel"><h2>${t(L.abilities)} <small>${rulesLink('system.html#process/step-3', t(L.steps[2]) + ' →')}</small></h2>
+    <p class="intro">${t(L.abilIntro)}</p>${discHintBox('abils')}<div class="cols">${cols}</div></div>${checksHtml('abilities')}`;
+}
+function setCustomName(el) { const c = ch.custom.find(x => x.id === el.dataset.eCustom); if (c) { c.name = el.value; persist(); } }
+
+// ── Step 4: Advantages ──
+function renderAdvantages() {
+  const cd = clanDiscs();
+  // Disciplines
+  let drows = discKeys().map(key => {
+    const id = key.slice(5);
+    const inClan = isInClan(id);
+    const removable = !(cd || []).includes(id);
+    const tag = cd === null ? '' : `<span class="tag">${t(inClan ? L.inClan : L.outClan)}</span>`;
+    let paths = '';
+    if (PATH_DISCS.includes(id) && total(key) > 0) {
+      paths = `<div class="sub" style="flex-direction:column;align-items:stretch">
+        <input type="text" placeholder="${esc(t(L.primaryPath))}" data-f="primaryPaths.${id}" value="${esc(ch.primaryPaths[id] || '')}" oninput="onText(this)">
+        ${ch.paths.filter(p => p.disc === id).map(p => `<div class="inline"><input type="text" style="flex:1;width:auto" placeholder="${esc(t(L.pathName))}" data-path="${p.id}" value="${esc(p.name)}" oninput="setPathName(this)">${dotsHtml('path:' + p.id)}<button class="x-btn" aria-label="✕" onclick="removePath('${p.id}')">✕</button></div>`).join('')}
+        <div class="inline"><button class="btn" onclick="addPath('${id}')">+ ${t(L.addPath)}</button><span class="rules-link">${t(L.pathNote)}</span></div></div>`;
+    }
+    const rm = removable ? `<button class="x-btn" aria-label="✕" onclick="removeDiscipline('${id}')">✕</button>` : '';
+    return `<div class="row"><span class="name">${rulesLink(vtmDisciplineHref(id), discName(id))}${tag}${rm}</span>${dotsHtml(key)}${paths}</div>`;
+  }).join('');
+  const shown = discKeys().map(k => k.slice(5));
+  const addSel = `<div class="add-row"><select onchange="addDiscipline(this.value)"><option value="">${t(L.addDiscipline)}</option>
+    ${DISCS.filter(d => !shown.includes(d)).sort((a, b) => discName(a).localeCompare(discName(b), currentLang)).map(d => `<option value="${d}">${discName(d)}</option>`).join('')}</select></div>`;
+  const hasRituals = discKeys().some(k => RITUAL_DISCS.includes(k.slice(5)) && total(k) > 0);
+  const rituals = hasRituals ? `<div class="field" style="margin-top:10px"><label for="fRituals">${t(L.rituals)}</label><textarea id="fRituals" data-f="rituals" oninput="onText(this)">${esc(ch.rituals)}</textarea></div>` : '';
+  // Backgrounds
+  const brows = BGS.map(id => {
+    const key = 'bg:' + id, b = SYS.backgrounds[id];
+    const warn = (b.sabbat && ch.sect !== 'sabbat' && total(key) > 0) || (id === 'status' && ch.clan === 'caitiff' && total(key) > 0);
+    const tag = b.sabbat ? `<span class="tag">${t(L.sabbatOnly)}</span>` : '';
+    const note = total(key) > 0 && id !== 'generation' ? `<div class="sub"><input type="text" placeholder="${esc(t(L.details))}" data-f="bgNotes.${id}" value="${esc(ch.bgNotes[id] || '')}" oninput="onText(this)"></div>` : '';
+    return `<div class="row${warn ? ' warn' : ''}"><span class="name" title="${esc(t(b.short))}">${rulesLink('system.html#backgrounds/' + id, esc(t(b.name)))}${tag}</span>${dotsHtml(key, { desc: b.dots })}${note}</div>`;
+  }).join('');
+  // Virtues
+  const vrows = ['conscience', 'self-control', 'courage'].map(id => {
+    const key = 'virt:' + id;
+    const alt = (id === 'conscience' && ch.useConviction) ? 'conviction' : (id === 'self-control' && ch.useInstinct) ? 'instinct' : '';
+    const href = alt ? 'system.html#paths/' + alt : 'system.html#virtues/' + id;
+    return `<div class="row"><span class="name">${rulesLink(href, esc(virtueName(id)))}</span>${dotsHtml(key, { desc: alt ? SYS.sections.paths[alt + 'Dots'] : SYS.virtues[id].dots })}</div>`;
+  }).join('');
+  return `<div class="panel"><h2>${t(L.advantages)} <small>${rulesLink('system.html#process/step-4', t(L.steps[3]) + ' →')}</small></h2>
+    <div class="cols">
+      <div class="col"><h3>${t(L.disciplines)} <span class="rules-link">(${discBudget()})</span></h3>${cd === null ? `<p class="intro">${t(L.anyDisc)}</p>` : ''}<div class="rows">${drows}</div>${addSel}${rituals}</div>
+      <div class="col"><h3>${t(L.backgrounds)} <span class="rules-link">(${bgBudget()})</span></h3><div class="rows">${brows}</div></div>
+      <div class="col"><h3>${t(L.virtues)} <span class="rules-link">(7)</span></h3><div class="rows">${vrows}</div>
+        <div style="margin-top:12px;display:flex;flex-direction:column;gap:6px">${pathChooser('fPathA')}
+          ${ch.path === 'other' ? `<label><input type="checkbox" data-f="useConviction" ${ch.useConviction ? 'checked' : ''} onchange="onCheck(this)"> ${t(L.useConviction)}</label>
+          <label><input type="checkbox" data-f="useInstinct" ${ch.useInstinct ? 'checked' : ''} onchange="onCheck(this)"> ${t(L.useInstinct)}</label>` : ''}
+          <p class="rules-link">${onPath() ? pathRulesText() : t(L.virtueNote)}</p></div></div>
+    </div></div>${checksHtml('advantages')}`;
+}
+// Humanity / Path select; for "another Path" a name field. Shown on Advantages (Virtues) and Finishing Touches.
+function pathChooser(fid, hideLabel) {
+  const opts = Object.keys(SYS.paths).map(id => [id, t(SYS.paths[id].name)]).sort((a, b) => a[1].localeCompare(b[1], currentLang));
+  const p = pathData();
+  return `<div class="field">${hideLabel ? '' : `<label for="${fid}">${t(L.moralityField)}</label>`}
+    <select id="${fid}" aria-label="${esc(t(L.moralityField))}" onchange="setPath(this.value)"><option value="">${t(L.humanity)}</option>
+      ${opts.map(([id, n]) => `<option value="${id}"${ch.path === id ? ' selected' : ''}>${esc(n)}</option>`).join('')}
+      <option value="other"${ch.path === 'other' ? ' selected' : ''}>${t(L.otherPath)}</option></select>
+    ${ch.path === 'other' ? `<input type="text" style="margin-top:6px" placeholder="${esc(t(L.pathNameField))}" aria-label="${esc(t(L.pathNameField))}" data-f="pathName" value="${esc(ch.pathName)}" onchange="onText(this);changed()">` : ''}
+    ${p ? `<div class="path-info"><b>${t(L.pathVirtues)}:</b> ${esc(t(p.virtues))} · <b>${t(L.bearing)}:</b> ${esc(t(p.bearingName))} · ${rulesLink('system.html#paths/' + ch.path, t(L.aboutPath) + ' →')}</div>` : ''}</div>`;
+}
+function pathRulesText() {
+  const alt = [ch.useConviction && t(SYS.virtues.conscience.alt), ch.useInstinct && t(SYS.virtues['self-control'].alt)].filter(Boolean);
+  return t(L.pathRules) + (alt.length ? ' ' + fmt(L.pathRulesAlt, { v: alt.join(' ' + t(L.and) + ' ') }) : '');
+}
+function setPathName(el) { const p = ch.paths.find(x => x.id === el.dataset.path); if (p) { p.name = el.value; persist(); } }
+
+// ── Step 5: Finishing Touches ──
+function renderFinishing() {
+  const [a, b] = moralVirtues();
+  const gr = genRow(), g = generation();
+  const start = bloodStart();
+  const malk = ['malkavian', 'malkavian-antitribu', 'dominate-malkavians'].includes(ch.clan);
+  return `<div class="panel"><h2>${t(L.steps[4])} <small>${rulesLink('system.html#process/step-5', t(L.steps[4]) + ' →')}</small></h2>
+    <div class="cols">
+      <div class="col">
+        <h3>${t(L.morality)}</h3>
+        ${pathChooser('fPath', true)}
+        <div class="row"><span class="name">${rulesLink(pathData() ? 'system.html#paths/' + ch.path : 'system.html#virtues/humanity', esc(moralityName()))}</span>${dotsHtml('hum')}</div>
+        <p class="rules-link">${fmt(onPath() ? L.pathBase : L.humanityBase, { a: creationVirtue(a), b: creationVirtue(b), n: baseOf('hum') })}</p>
+        ${bearingInfo()}${sinsDetails()}
+        <h3>${t(L.willpower)}</h3>
+        <div class="row"><span class="name">${rulesLink('system.html#vitals/willpower', t(L.willpower))}</span>${dotsHtml('wp', { desc: SYS.willpowerLevels })}</div>
+        <p class="rules-link">${fmt(L.willpowerBase, { n: baseOf('wp') })}</p>
+        <h3>${t(L.bloodPool)}</h3>
+        <p class="rules-link">${fmt(L.bloodMax, { m: gr.pool, t: gr.turn, g: t(SYS.generationNames[g]) })}</p>
+        <div class="inline" style="margin-top:6px"><button class="btn primary" onclick="rollBlood()">🎲 ${t(L.roll)}</button>
+          ${ch.bloodRoll != null ? `<span>${t(L.rolled)}: <b>${ch.bloodRoll}</b>${total('bg:domain') ? ' ' + fmt(L.plusDomain, { d: total('bg:domain') }) : ''} → ${t(L.startBlood)}: <span class="big-num">${start}</span></span>` : ''}</div>
+      </div>
+      <div class="col">
+        <h3 style="margin-top:0">${t(L.derangements)}</h3>
+        ${malk ? `<p class="rules-link">${t(L.malkNote)} ${rulesLink('clans.html#' + (ch.clan === 'malkavian-antitribu' ? 'malkavian-antitribu' : 'malkavian') + '/weakness', '→')}</p>` : ''}
+        <div class="der-list">${ch.derangementList.map(id => { const d = SYS.derangements[id]; return `<div class="der-item" title="${esc(t(d.short))}">
+          <span style="flex:1">${rulesLink('system.html#derangements/' + id, esc(t(d.name)))}<br><span class="rules-link" style="font-style:italic">${esc(t(d.short))}</span></span>
+          <button class="x-btn" aria-label="✕" onclick="removeDerangement('${id}')">✕</button></div>`; }).join('')}</div>
+        <div class="add-row"><select onchange="addDerangement(this.value)" aria-label="${esc(t(L.addDerangement))}"><option value="">${t(L.addDerangement)}</option>
+          ${Object.keys(SYS.derangements).filter(id => !ch.derangementList.includes(id)).map(id => `<option value="${id}" title="${esc(t(SYS.derangements[id].short))}">${esc(t(SYS.derangements[id].name))}</option>`).join('')}</select>
+          ${rulesLink('system.html#derangements', '?')}</div>
+        <div class="field" style="margin-top:8px"><label for="fDer">${t(L.derangementNotes)}</label><textarea id="fDer" data-f="derangements" oninput="onText(this)">${esc(ch.derangements)}</textarea></div>
+      </div>
+      <div class="col">
+        <h3>${t(L.freebieCosts)}</h3>
+        <table class="cost-table"><tbody>${SYS.freebieCosts.map(r => `<tr><td>${esc(t(r[0]))}</td><td>${esc(t(r[1]))}</td></tr>`).join('')}</tbody></table>
+        <p class="rules-link" style="margin-top:6px">${t(L.pathFreebieNote)}</p>
+        <h3>${t(L.xpTitle)}</h3>
+        <p class="rules-link">${t(L.xpIntro)}</p>
+        <div class="inline"><div class="field"><label for="fXp">${t(L.xpTotal)}</label><input type="number" id="fXp" min="0" data-f="opts.xp" value="${esc(ch.opts.xp)}" onchange="onNumber(this)"></div>
+          <div class="field"><span class="label">${t(L.xpSpent)}</span><span class="big-num">${xpSpent()}</span></div></div>
+        <p class="rules-link" style="margin-top:6px">${rulesLink('system.html#experience/experience-costs', t(SYS.sections.experience.costsTitle) + ' →')}</p>
+      </div>
+    </div></div>${mfPanel()}${checksHtml('finishing')}`;
+}
+
+// Merits and Flaws: picked from SYS.merits (system.html#merits) or written in.
+function mfPanel() {
+  const issues = mfIssues();
+  const block = list => {
+    const kind = list === 'merits' ? 'merit' : 'flaw';
+    const items = ch[list].map((m, i) => {
+      const d = mfData(m);
+      const warn = issues.filter(x => x.list === list && x.i === i);
+      let top, sub = '';
+      if (d) {
+        const pts = d.cost.length > 1
+          ? `<select aria-label="${esc(t(L.points))}" data-e="${list}.${i}.points" onchange="setEntry(this);changed()">${d.cost.map(c => `<option value="${c}"${+m.points === c ? ' selected' : ''}>${ptsText(c)}</option>`).join('')}</select>`
+          : `<span class="mf-pts">${ptsText(d.cost)}</span>`;
+        top = `<span class="mf-name" title="${esc(t(d.short))}">${rulesLink('system.html#merits/' + m.id, esc(t(d.name)))}<span class="mf-cat">${esc(t(SYS.meritCats[d.cat].name))}</span></span>${pts}`;
+        if (d.req && d.req.pickDisc) {
+          const own = baseClanDiscs() || [];
+          sub += `<select aria-label="${esc(t(L.mfDisc))}" data-e="${list}.${i}.disc" onchange="setEntry(this);changed()"><option value="">${t(L.mfDisc)}</option>
+            ${DISCS.filter(x => !own.includes(x) || x === m.disc).map(x => `<option value="${x}"${m.disc === x ? ' selected' : ''}>${esc(discName(x))}</option>`).join('')}</select>`;
+        }
+      } else {
+        top = `<input type="text" placeholder="${esc(t(L.customName))}" aria-label="${esc(t(L.customName))}" data-e="${list}.${i}.name" value="${esc(m.name)}" oninput="setEntry(this)">
+          <input type="number" min="1" max="7" aria-label="${esc(t(L.points))}" data-e="${list}.${i}.points" value="${esc(m.points)}" oninput="setEntry(this)" onchange="changed()">`;
+      }
+      sub += `<input type="text" placeholder="${esc(t(L.mfNote))}" aria-label="${esc(t(L.mfNote))}" data-e="${list}.${i}.note" value="${esc(m.note || '')}" oninput="setEntry(this)">`;
+      const sug = d && d.suggest ? d.suggest.filter(x => !hasMF(x)) : [];
+      return `<div class="mf-item${warn.length ? ' warn' : ''}">
+        <div class="mf-top">${top}<button class="x-btn" aria-label="✕" onclick="removeEntry('${list}',${i})">✕</button></div>
+        ${d ? `<div class="mf-short">${esc(t(d.short))}</div>` : ''}
+        <div class="mf-sub">${sub}</div>
+        ${sug.length ? `<div class="mf-suggest">${t(L.oftenWith)}: ${sug.map(x => `<button class="link-btn" onclick="addMF('${SYS.merits[x].kind}s','${x}')">+ ${esc(t(SYS.merits[x].name))}</button>`).join(', ')}</div>` : ''}
+        ${warn.map(x => `<div class="mf-warn">⚠ ${esc(x.text)}</div>`).join('')}
+      </div>`;
+    }).join('');
+    const opts = MERIT_CATS.map(c => `<optgroup label="${esc(t(SYS.meritCats[c].name))}">${Object.keys(SYS.merits).filter(id => {
+      const d = SYS.merits[id]; return d.cat === c && d.kind === kind && (d.multi || !hasMF(id));
+    }).map(id => `<option value="${id}" title="${esc(t(SYS.merits[id].short))}">${esc(t(SYS.merits[id].name))} (${ptsText(SYS.merits[id].cost)})</option>`).join('')}</optgroup>`).join('');
+    const sum = sumPoints(ch[list]);
+    const totalText = kind === 'merit' ? fmt(L.mfCost, { n: sum }) : fmt(L.mfGive, { n: Math.min(sum, +ch.opts.maxFlaws || 0) });
+    const label = kind === 'merit' ? L.addMerit : L.addFlaw;
+    return `<div class="col"><h3>${t(L[list])} <span class="mf-total">${totalText}</span></h3>
+      <div class="mf-list">${items}</div>
+      <div class="add-row"><select onchange="addMF('${list}', this.value)" aria-label="${esc(t(label))}"><option value="">${t(label)}</option>${opts}
+        <option value="__custom">${t(L.writeIn)}</option></select>${rulesLink('system.html#merits', '?')}</div></div>`;
+  };
+  return `<div class="panel mf-panel" id="merits-flaws"><h2>${t(L.mfTitle)} <small>${rulesLink('system.html#merits', t(L.mfTitle) + ' →')}</small></h2>
+    <p class="intro">${fmt(L.mfIntro, { m: +ch.opts.maxFlaws || 0 })}</p>
+    <div class="cols">${block('merits')}${block('flaws')}</div></div>`;
+}
+
+function addDerangement(id) { if (id && SYS.derangements[id] && !ch.derangementList.includes(id)) { ch.derangementList.push(id); changed(); } }
+function removeDerangement(id) { ch.derangementList = ch.derangementList.filter(x => x !== id); changed(); }
+// Bearing of the character's Humanity or Path, with the modifier at the current rating.
+function bearingInfo() {
+  const p = pathData(), H = SYS.humanity;
+  if (ch.path === 'other') return '';
+  const r = total('hum');
+  return `<div class="path-info"><b>${t(L.bearing)}: ${esc(t(p ? p.bearingName : H.bearingName))}.</b> ${esc(t(p ? p.bearing : H.bearing))}
+    <br>${fmt(L.bearingNow, { r, m: esc(t(bearingRow(r)[1])) })} ${rulesLink('system.html#paths/bearing', '→')}</div>`;
+}
+function sinsDetails() {
+  const p = pathData();
+  if (ch.path === 'other') return '';
+  const rows = p ? p.sins.map((x, i) => `<tr><td>${10 - i}</td><td>${esc(t(x.g))}</td><td>${esc(t(x.r))}</td></tr>`)
+    : SYS.humanity.sins.map((g, i) => `<tr><td>${10 - i}</td><td>${esc(t(g))}</td></tr>`);
+  return `<details class="sins"><summary>${t(L.sinsShow)}</summary><table><tbody>${rows.join('')}</tbody></table></details>`;
+}
+
+// ── Step 6: Spark of Life ──
+function renderSpark() {
+  const f = (k, label, area) => `<div class="field${area ? ' wide' : ''}"><label for="s_${k}">${t(label)}</label>${area
+    ? `<textarea id="s_${k}" data-f="spark.${k}" oninput="onText(this)">${esc(ch.spark[k])}</textarea>`
+    : `<input type="text" id="s_${k}" data-f="spark.${k}" value="${esc(ch.spark[k])}" oninput="onText(this)">`}</div>`;
+  return `<div class="panel"><h2>${t(L.steps[5])} <small>${rulesLink('system.html#process/spark-of-life', t(L.steps[5]) + ' →')}</small></h2>
+    <p class="intro">${t(L.sparkIntro)}</p>
+    <div class="form-grid">${f('age', L.age)}${f('apparentAge', L.apparentAge)}${f('embraced', L.embraced)}
+      ${f('appearance', L.appearance, 1)}${f('haven', L.haven, 1)}${f('history', L.history, 1)}${f('goals', L.goals, 1)}${f('equipment', L.equipment, 1)}${f('notes', L.notes, 1)}</div></div>`;
+}
+
+// ── Sheet ──
+function shDots(n, max) {
+  return `<span class="sh-dots">${'●'.repeat(Math.min(n, max))}<span class="e">${'○'.repeat(Math.max(0, max - n))}</span></span>`;
+}
+function shLine(name, n, max = 5) { return `<div class="sh-line"><span class="nm">${name}</span>${shDots(n, max)}</div>`; }
+function withSpec(key, name) { const s = (ch.specs[key] || '').trim(); return esc(name) + (s ? ` <i>(${esc(s)})</i>` : ''); }
+
+function renderSheet() {
+  const l = lineage();
+  const g = generation(), gr = genRow();
+  const nat = SYS.archetypes[ch.nature], dem = SYS.archetypes[ch.demeanor];
+  const sect = SECTS.find(s => s.id === ch.sect);
+  const clanName = l ? t(l.name) + (l.choice && ch.clanChoice ? ` (${discName(ch.clanChoice)})` : '') + (l.special === 'osiris' && lineage(ch.osirisClan) ? ` (${t(lineage(ch.osirisClan).name)})` : '') : '';
+  const fld = (label, v) => `<div class="sh-field"><span>${t(label)}</span><span>${esc(v)}</span></div>`;
+  const head = `<div class="sh-head">
+    ${fld(L.name, ch.name)}${fld(L.nature, nat ? t(nat.name) : '')}${fld(L.clan, clanName)}
+    ${fld(L.player, ch.player)}${fld(L.demeanor, dem ? t(dem.name) : '')}${fld(L.generation, t(SYS.generationNames[g]))}
+    ${fld(L.chronicle, ch.chronicle)}${fld(L.concept, ch.concept)}${fld(L.sire, ch.sire)}
+    ${fld(L.sect, sect ? t(sect) : '')}</div>`;
+  const max = Math.max(5, gr.max);
+  const attrs = ATTR_GROUPS.map(gp => `<div class="sh-col"><h5>${t(L.groups[gp])}</h5>${ATTRS(gp).map(id => shLine(withSpec('attr:' + id, t(SYS.attributes[id].name)), total('attr:' + id), max)).join('')}</div>`).join('');
+  const abils = ABIL_GROUPS.map(gp => `<div class="sh-col"><h5>${t(L.groups[gp])}</h5>${abilKeys(gp).map(k => {
+    const id = k.slice(5); const c = ch.custom.find(x => x.id === id);
+    if (c && !c.name && !total(k)) return '';
+    return shLine(withSpec(k, c ? (c.name || t(SYS.abilities[c.type].name)) : t(SYS.abilities[id].name)), total(k), max);
+  }).join('')}</div>`).join('');
+  const discLines = discKeys().filter(k => total(k) > 0 || isInClan(k.slice(5))).map(k => {
+    const id = k.slice(5);
+    let h = shLine(esc(discName(id)) + (ch.primaryPaths[id] ? ` <i>(${esc(ch.primaryPaths[id])})</i>` : ''), total(k), max);
+    ch.paths.filter(p => p.disc === id).forEach(p => { h += shLine('&nbsp;&nbsp;' + esc(p.name || '—'), total('path:' + p.id), max); });
+    return h;
+  }).join('');
+  const bgLines = BGS.filter(id => total('bg:' + id) > 0).map(id => shLine(esc(t(SYS.backgrounds[id].name)) + (ch.bgNotes[id] ? ` <i>(${esc(ch.bgNotes[id])})</i>` : ''), total('bg:' + id))).join('');
+  const virtLines = ['conscience', 'self-control', 'courage'].map(id => shLine(esc(virtueName(id)), total('virt:' + id))).join('');
+  const mf = (list) => ch[list].filter(m => mfName(m)).map(m => {
+    const more = [m.disc ? discName(m.disc) : '', (m.note || '').trim()].filter(Boolean).join(', ');
+    return `<div class="sh-line"><span class="nm">${esc(mfName(m))}${more ? ` <i>(${esc(more)})</i>` : ''}</span><span>${esc(m.points)}</span></div>`;
+  }).join('');
+  // Willpower: squares mark spent points; blood: squares up to the maximum, filled = blood in the system
+  const wp = total('wp');
+  const wpBoxes = Array.from({ length: 10 }, (_, i) => `<button class="sh-box${i < wp - (ch.track.wp || 0) ? ' on' : ''}" ${i >= wp ? 'disabled style="opacity:.25"' : ''} aria-label="${i + 1}" onclick="trackWp(${i})"></button>`).join('');
+  const poolMax = typeof gr.pool === 'number' ? gr.pool : 50;
+  const curBlood = ch.track.blood != null ? ch.track.blood : (bloodStart() || 0);
+  const bloodBoxes = Array.from({ length: poolMax }, (_, i) => `<button class="sh-box${i < curBlood ? ' on' : ''}" aria-label="${i + 1}" onclick="trackBlood(${i})"></button>`).join('');
+  const marks = { b: '/', l: 'X', a: '*' };
+  const health = healthLevels().map((h, i) => {
+    const m = ch.track.health[i] || '';
+    return `<div class="hl"><span>${esc(t(h.name))}</span><span class="pen">${esc(t(h.penalty)) || ''}</span><button class="sh-box" aria-label="${esc(t(h.name))}" onclick="trackHealth(${i})">${marks[m] || ''}</button></div>`;
+  }).join('');
+  const weak = (ch.weakness.trim() ? `<div class="sh-text">${esc(ch.weakness)}</div>` : '')
+    + (l && l.id !== 'caitiff' ? `<div class="sh-note no-print">${rulesLink(vtmLineageHref(l.id) + '/weakness', t(L.aboutClan) + ' →')}</div>` : '');
+  return `<p class="intro no-print">${t(L.sheetNote)}</p>
+  <div class="sheet">
+    <div class="sh-title">Vampire</div><div class="sh-sub">The Masquerade — 20th Anniversary Edition</div>
+    ${head}
+    <div class="sh-sec"><h4>${t(L.attributes)}</h4><div class="sh-cols">${attrs}</div></div>
+    <div class="sh-sec"><h4>${t(L.abilities)}</h4><div class="sh-cols">${abils}</div></div>
+    <div class="sh-sec"><h4>${t(L.advantages)}</h4><div class="sh-cols">
+      <div class="sh-col"><h5>${t(L.disciplines)}</h5>${discLines}</div>
+      <div class="sh-col"><h5>${t(L.backgrounds)}</h5>${bgLines}</div>
+      <div class="sh-col"><h5>${t(L.virtues)}</h5>${virtLines}</div></div></div>
+    <div class="sh-sec"><h4>${t(L.other)}</h4><div class="sh-cols">
+      <div class="sh-col"><h5>${t(L.merits)}</h5>${mf('merits')}<h5 style="margin-top:10px">${t(L.flaws)}</h5>${mf('flaws')}
+        ${ch.derangementList.length || ch.derangements.trim() ? `<h5 style="margin-top:10px">${t(L.derangements)}</h5>${ch.derangementList.map(id => `<div class="sh-line"><span class="nm">${esc(t(SYS.derangements[id].name))}</span></div>`).join('')}${ch.derangements.trim() ? `<div class="sh-text">${esc(ch.derangements)}</div>` : ''}` : ''}
+        ${ch.rituals.trim() ? `<h5 style="margin-top:10px">${t(L.rituals)}</h5><div class="sh-text">${esc(ch.rituals)}</div>` : ''}</div>
+      <div class="sh-col">
+        <h5>${esc(moralityName())}</h5><div class="sh-big">${shDots(total('hum'), 10)}${ch.path !== 'other' ? `<div class="sh-note">${t(L.bearing)}: ${esc(t(pathData() ? pathData().bearingName : SYS.humanity.bearingName))} (${esc(t(bearingRow(total('hum'))[1]))})</div>` : ''}</div>
+        <h5>${t(L.willpower)}</h5><div class="sh-big">${shDots(wp, 10)}<div class="sh-boxes">${wpBoxes}</div></div>
+        <h5>${t(L.bloodPool)}</h5><div class="sh-big"><div class="sh-boxes">${bloodBoxes}</div><div class="sh-note">${t(L.bloodPerTurn)}: ${gr.turn}</div></div>
+      </div>
+      <div class="sh-col"><h5>${t(L.health)}</h5><div class="sh-health">${health}</div>
+        ${weak ? `<h5 style="margin-top:12px">${t(L.weakness)}</h5>${weak}` : ''}
+        <h5 style="margin-top:12px">${t(L.experience)}</h5>
+        <div class="sh-line"><span class="nm">${t(L.xpTotal)}</span><span>${+ch.opts.xp || 0}</span></div>
+        <div class="sh-line"><span class="nm">${t(L.xpSpent)}</span><span>${xpSpent()}</span></div></div>
+    </div></div>
+    ${sparkSheet()}
+  </div>
+  ${checksHtml(null)}`;
+}
+function sparkSheet() {
+  const s = ch.spark;
+  const keys = [['age', L.age], ['apparentAge', L.apparentAge], ['embraced', L.embraced]];
+  const top = keys.filter(([k]) => s[k]).map(([k, l]) => `<div class="sh-field"><span>${t(l)}</span><span>${esc(s[k])}</span></div>`).join('');
+  const blocks = [['appearance', L.appearance], ['haven', L.haven], ['history', L.history], ['goals', L.goals], ['equipment', L.equipment], ['notes', L.notes]]
+    .filter(([k]) => (s[k] || '').trim()).map(([k, l]) => `<div><h5>${t(l)}</h5><div class="sh-text">${esc(s[k])}</div></div>`).join('');
+  if (!top && !blocks) return '';
+  return `<div class="sh-sec"><h4>${t(L.steps[5])}</h4>${top ? `<div class="sh-head">${top}</div>` : ''}<div class="sh-grid2">${blocks}</div></div>`;
+}
+function trackWp(i) { const wp = total('wp'); const avail = wp - (ch.track.wp || 0); ch.track.wp = Math.max(0, Math.min(wp, i < avail ? wp - i : wp - i - 1)); persist(); renderStep(); }
+function trackBlood(i) { const cur = ch.track.blood != null ? ch.track.blood : (bloodStart() || 0); ch.track.blood = (i + 1 === cur) ? i : i + 1; persist(); renderStep(); }
+function trackHealth(i) { const order = ['', 'b', 'l', 'a']; const m = ch.track.health[i] || ''; ch.track.health[i] = order[(order.indexOf(m) + 1) % 4]; persist(); renderStep(); }
+
+// ════════════════════════════════════════
+// START
+// ════════════════════════════════════════
+loadStore();
+ch = store.chars[store.current] || sortedChars()[0] || blankCharacter();
+const hashStep = vtmHash()[0];
+if (L.steps.some(s => s.id === hashStep)) step = hashStep;
+setLang(getLang());
+vtmOnHash(() => { const s = vtmHash()[0]; if (L.steps.some(x => x.id === s)) selectStep(s); });
+</script>
+<div class="footer">
+  Vampire: The Masquerade © White Wolf Entertainment
+</div>
+</body>
+</html>

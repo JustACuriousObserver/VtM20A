@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Glossary — VtM Reference</title>
+<link rel="stylesheet" href="vtm.css">
+<script src="vtm.js"></script>
+<script src="vtm-links.js"></script>
+<style>
+  .main{max-width:900px;margin:0 auto;padding:28px 40px 60px}
+  .search-bar{margin-bottom:24px;position:relative}
+  .search-input{width:100%;padding:12px 16px 12px 40px;background:#1a1a1a;border:1px solid #2a1a1a;color:#d4c4a0;font-family:'Crimson Text',serif;font-size:1.1em;border-radius:3px;transition:border-color .3s}
+  .search-input:focus{outline:none;border-color:#6a3030;box-shadow:0 0 8px rgba(100,30,30,0.3)}
+  .search-input::placeholder{color:#5a4a30}
+  .search-icon{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:#5a4a30;font-size:1em;pointer-events:none}
+  .filter-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px}
+  .filter-pill{padding:6px 16px;border:1px solid #2a1a1a;border-radius:20px;background:transparent;color:#6a5a40;font-family:'Cinzel',serif;font-size:0.7em;letter-spacing:1px;text-transform:uppercase;cursor:pointer;transition:all .3s}
+  .filter-pill.active{background:#4a1515;border-color:#5a2020;color:#c4a46c}
+  .filter-pill:hover:not(.active){color:#b0a080;border-color:#3a2020}
+  .term-group{margin-bottom:28px}
+  .term-group-title{font-family:'Cinzel',serif;font-size:0.85em;font-weight:700;color:#8a3030;letter-spacing:2px;text-transform:uppercase;padding-bottom:8px;margin-bottom:12px;border-bottom:1px solid #2a1212}
+  .term-item{display:flex;gap:16px;padding:10px 0;border-bottom:1px solid #141212}
+  .term-item:last-child{border-bottom:none}
+  .term-word{min-width:180px;font-family:'Cinzel',serif;font-size:0.95em;font-weight:700;color:#c4a46c;letter-spacing:0.5px}
+  .term-def{font-size:0.95em;line-height:1.6;color:#b8a880;flex:1}
+  .glossary-intro{margin-bottom:22px;font-size:1em;line-height:1.7;color:#9a8a6a;font-style:italic}
+  .term-group-desc{margin:-4px 0 10px;font-size:0.92em;line-height:1.6;color:#7a6a4a;font-style:italic}
+  .no-results{text-align:center;padding:40px;color:#5a4a30;font-style:italic;font-size:1.1em}
+  @media(max-width:700px){
+    .main{padding:20px 16px 40px}
+    .term-item{flex-direction:column;gap:4px}
+    .term-word{min-width:auto}
+    .page-header h1{font-size:1.4em}
+  }
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <h1>Glossary</h1>
+  <div class="subtitle">Vampire: The Masquerade — 20th Anniversary Edition</div>
+  <div class="header-controls">
+    <a href="index.html" class="back-link">← Index</a>
+    <div class="lang-toggle">
+      <button class="active" onclick="setLang('en')">EN</button>
+      <button onclick="setLang('ru')">RU</button>
+    </div>
+  </div>
+</div>
+
+<div class="main">
+  <p class="glossary-intro" id="glossaryIntro"></p>
+  <div class="search-bar">
+    <span class="search-icon">⌕</span>
+    <input type="text" class="search-input" id="searchInput"
+           placeholder="Search terms..."
+           oninput="render()">
+  </div>
+  <div class="filter-row" id="filterRow"></div>
+  <div id="glossaryContent"></div>
+</div>
+
+<script>
+// ════════════════════════════════════════
+// DATA
+// ════════════════════════════════════════
+// Groups: common, old_form, vulgar (the V20 Lexicon, A World of Darkness.pdf pp. 32–35),
+// plus camarilla, sabbat, anarch, independent for sect terms the Lexicon doesn't list.
+// A group with no terms is hidden from the filters.
+// Each term: { term:{en,ru}, def:{en,ru}, group:'...' }
+// Markdown: "Reference Markdown Documents/Glossary/Glossary.md".
+
+const GROUPS = {
+  common: { en: "Common Parlance", ru: "Общая лексика",
+    desc: { en: "These words are in common use among all echelons of Kindred society.",
+            ru: "Эти слова в ходу на всех ступенях общества Сородичей." } },
+  old_form: { en: "Old Form", ru: "Старая Речь",
+    desc: { en: "The elders typically use these turns of phrase, which have existed since long before the modern nights. One is advised to use these words carefully — in some company, their use may be seen as humorously anachronistic, while in the company of Anarchs, for example, they may be misconstrued as elders’ propaganda.",
+            ru: "Эти обороты речи обычно используют старейшины; они существуют задолго до современных ночей. Пользоваться ими советуют осторожно: в одной компании их сочтут забавно старомодными, а в компании Анархов, например, могут принять за пропаганду старейшин." } },
+  vulgar: { en: "Vulgar Argot", ru: "Уличный жаргон",
+    desc: { en: "These terms are slang, the modern equivalents of older turns of phrase which have fallen out of favor due to their association with the elder ranks. These words are associated with the younger Kindred, who seek to establish their own vampiric cultures.",
+            ru: "Это сленг — современные замены старых оборотов, вышедших из употребления из-за связи со старейшинами. Эти слова связаны с молодыми Сородичами, которые стремятся создать собственную вампирскую культуру." } },
+  camarilla: { en: "Camarilla", ru: "Камарилья" },
+  sabbat: { en: "Sabbat", ru: "Шабаш" },
+  anarch: { en: "Anarch", ru: "Анархи" },
+  independent: { en: "Independent", ru: "Независимые" }
+};
+
+const LEXICON_INTRO = {
+  en: "The Kindred have their own dialect of specialized words and phrases. Vampires have a tremendous capacity for double-talk; what they say often means something other than or in addition to its literal interpretation. Certain words have evolved new connotations among the Damned, while others are unique to vampires and their society. The Kindred, set in their ways as they are, are loath to adopt new manners of speech or slang, and one can often determine a rough estimation of a vampire’s age by listening to the individual words she chooses.",
+  ru: "У Сородичей есть собственный диалект особых слов и выражений. Вампиры — мастера двусмысленности: сказанное ими часто означает нечто иное, чем буквальный смысл, или нечто сверх него. Одни слова обрели среди Проклятых новые оттенки, другие существуют лишь у вампиров и в их обществе. Сородичи, закоснелые в своих привычках, неохотно перенимают новую манеру речи или сленг, и по тому, какие слова выбирает вампир, часто можно примерно определить его возраст."
+};
+
+const TERMS = [
+  // ── Common Parlance ──
+  { group:'common', term:{en:"Anarch",ru:"Анарх"}, def:{en:"1) A member of the Anarch Movement. 2) Any Kindred rebel who opposes the tyranny of elders.",ru:"1) Член Движения Анархов. 2) Любой Сородич-бунтарь, противостоящий тирании старейшин."} },
+  { group:'common', term:{en:"Anarch Movement, The",ru:"Движение Анархов"}, def:{en:"The Sect within the Camarilla comprised of Anarchs who want to reform or overthrow the rule of the elders.",ru:"Секта внутри Камарильи, состоящая из Анархов, которые хотят реформировать или свергнуть власть старейшин."} },
+  { group:'common', term:{en:"Barrens, The",ru:"Пустоши"}, def:{en:"The areas of a city unfit for life, including graveyards, abandoned buildings, industrial wastelands, and areas of irreversible urban blight.",ru:"Непригодные для жизни районы города: кладбища, заброшенные здания, промышленные пустыри и кварталы безнадёжного городского упадка."} },
+  { group:'common', term:{en:"Becoming, The",ru:"Посвящение"}, def:{en:"The moment one passes from being a fledgling into “full” vampire status as a neonate. In the Camarilla, one may not Become until her sire deems her ready and gains the Prince’s approval.",ru:"Момент, когда птенец становится «полноценным» вампиром — неонатом. В Камарилье нельзя пройти Посвящение, пока сир не сочтёт птенца готовым и не получит одобрения Князя."} },
+  { group:'common', term:{en:"Book of Nod, The",ru:"Книга Нод"}, def:{en:"A collection of Kindred legend and history.",ru:"Собрание легенд и истории Сородичей."} },
+  { group:'common', term:{en:"Beast, The",ru:"Зверь"}, def:{en:"The inchoate drives and urges that threaten to turn a vampire into a mindless, ravening monster.",ru:"Смутные побуждения и инстинкты, грозящие превратить вампира в безмозглое, неистовое чудовище."} },
+  { group:'common', term:{en:"Blood",ru:"Кровь"}, def:{en:"A vampire’s heritage; that which makes a vampire a vampire. Usage: <em>I doubt her claims to such esteemed Blood.</em>",ru:"Наследие вампира; то, что делает вампира вампиром. Пример: <em>Сомневаюсь, что в ней течёт столь почтенная Кровь.</em>"} },
+  { group:'common', term:{en:"Blood bond",ru:"Узы Крови"}, def:{en:"A mystical power over another individual engendered by partaking of a particular vampire’s blood thrice; accepting blood from a vampire is an acknowledgment of her mastery.",ru:"Мистическая власть над другим существом, возникающая, когда оно трижды пьёт кровь одного и того же вампира; принять кровь вампира — значит признать его господство."} },
+  { group:'common', term:{en:"Caitiff",ru:"Каитифф"}, def:{en:"A vampire of unknown Clan, or of no Clan at all. Caitiff are typically of high Generation, where Caine’s blood is too diluted to pass on any consistent characteristics.",ru:"Вампир неизвестного клана или вовсе без клана. Каитиффы, как правило, принадлежат к высоким поколениям, где кровь Каина слишком разбавлена, чтобы передавать устойчивые черты."} },
+  { group:'common', term:{en:"Camarilla, The",ru:"Камарилья"}, def:{en:"A Sect of vampires devoted primarily to maintaining the Traditions, particularly that of the Masquerade.",ru:"Секта вампиров, посвятившая себя прежде всего соблюдению Традиций, в особенности Маскарада."} },
+  { group:'common', term:{en:"Childe",ru:"Дитя"}, def:{en:"A vampire created through the Embrace — the childe is the progeny of her sire. This term is often used derogatorily, indicating inexperience. Plural childer.",ru:"Вампир, созданный через Становление, — потомок своего сира. Слово часто употребляют пренебрежительно, намекая на неопытность. Мн. ч. — дети (англ. <em>childer</em>)."} },
+  { group:'common', term:{en:"Clan",ru:"Клан"}, def:{en:"A group of vampires who share common characteristics passed on by the blood. There are 13 known Clans, all of which were reputedly founded by members of the Third Generation.",ru:"Группа вампиров с общими чертами, передающимися через кровь. Известно 13 кланов, и все они, по преданию, основаны членами Третьего поколения."} },
+  { group:'common', term:{en:"Coterie",ru:"Котерия"}, def:{en:"A small group of Kindred, united by the need for support and sometimes common interests. In the Sabbat, coteries are called “packs.”",ru:"Небольшая группа Сородичей, объединённых потребностью в поддержке, а иногда и общими интересами. В Шабаше котерии называют «стаями»."} },
+  { group:'common', term:{en:"Diablerie",ru:"Диаблери"}, def:{en:"The consumption of another Kindred’s blood, to the point of the victim’s Final Death. Vampires may lower their Generation permanently through this abhorrent practice.",ru:"Поглощение крови другого Сородича вплоть до его Окончательной Смерти. Этой отвратительной практикой вампир может навсегда понизить своё поколение."} },
+  { group:'common', term:{en:"Domain",ru:"Домен"}, def:{en:"The area of a particular vampire’s influence. Princes claim entire cities as their domains, sometimes allowing lesser vampires to claim domain within.",ru:"Область влияния конкретного вампира. Князья объявляют своими доменами целые города, иногда позволяя младшим вампирам заявлять права на домены внутри них."} },
+  { group:'common', term:{en:"Elder",ru:"Старейшина"}, def:{en:"A vampire who has experienced at least two or more centuries of unlife. Elders are the most active participants in the Jyhad.",ru:"Вампир, проживший не менее двух веков не-жизни. Старейшины — самые активные участники Джихада."} },
+  { group:'common', term:{en:"Elysium",ru:"Элизиум"}, def:{en:"A place where vampires may gather without fear of harm (although some Sects, such as the Sabbat, respect Elysium less than the Camarilla does). Elysium is commonly established in opera houses, theaters, museums, and other locations of culture.",ru:"Место, где вампиры могут собираться, не опасаясь вреда (хотя некоторые секты, например Шабаш, уважают Элизиум меньше, чем Камарилья). Элизиум обычно устраивают в оперных театрах, театрах, музеях и других местах культуры."} },
+  { group:'common', term:{en:"Embrace, The",ru:"Становление"}, def:{en:"The act of transforming a mortal into a vampire. The Embrace requires the vampire to drain her victim and then replace that victim’s blood with a bit of her own.",ru:"Превращение смертного в вампира. Для Становления вампир должен осушить жертву, а затем заменить её кровь небольшим количеством своей."} },
+  { group:'common', term:{en:"Final Death, The",ru:"Окончательная Смерть"}, def:{en:"When a vampire ceases to exist, crossing the line from undeath into death.",ru:"Момент, когда вампир перестаёт существовать, переходя черту между не-жизнью и смертью."} },
+  { group:'common', term:{en:"Fledgling",ru:"Птенец"}, def:{en:"A newly created vampire, still under her sire’s protection.",ru:"Недавно созданный вампир, который всё ещё находится под защитой своего сира."} },
+  { group:'common', term:{en:"Gehenna",ru:"Геенна"}, def:{en:"The rumored Armageddon when the Antediluvians will rise from their torpor and devour the race of vampires and the world.",ru:"Предполагаемый Армагеддон, когда Допотопные восстанут из торпора и пожрут род вампиров и весь мир."} },
+  { group:'common', term:{en:"Generation",ru:"Поколение"}, def:{en:"The number of “steps” between a vampire and the mythical Caine; how far descended from the First Vampire a given vampire is.",ru:"Число «шагов» между вампиром и легендарным Каином; то, насколько далёк данный вампир от Первого Вампира."} },
+  { group:'common', term:{en:"Ghoul",ru:"Гуль"}, def:{en:"A minion created by giving a bit of vampiric vitae to a mortal without draining her of blood first (which would create a vampire instead).",ru:"Слуга, созданный, когда смертному дают немного вампирской витэ, не осушив его перед этим (иначе получился бы вампир)."} },
+  { group:'common', term:{en:"Haven",ru:"Убежище"}, def:{en:"A vampire’s “home”; where she finds sanctuary from the sun.",ru:"«Дом» вампира; место, где он укрывается от солнца."} },
+  { group:'common', term:{en:"Hunger, The",ru:"Голод"}, def:{en:"The urge to feed. For vampires, the Hunger replaces all other drives with its own powerful call.",ru:"Потребность питаться. У вампиров Голод заглушает все прочие стремления своим властным зовом."} },
+  { group:'common', term:{en:"Inconnu",ru:"Инконну"}, def:{en:"A Sect of vampires who have removed themselves from Kindred concerns and, largely, the Jyhad. Many Methuselahs are rumored to exist among the Inconnu.",ru:"Секта вампиров, отстранившихся от забот Сородичей и в основном от Джихада. По слухам, среди Инконну немало Мафусаилов."} },
+  { group:'common', term:{en:"Jyhad, The",ru:"Джихад"}, def:{en:"The secret, self-destructive war waged between the Generations. Elder vampires manipulate their lessers, using them as pawns in a terrible game whose rules defy comprehension.",ru:"Тайная саморазрушительная война между поколениями. Старшие вампиры манипулируют младшими, используя их как пешки в страшной игре, правила которой непостижимы."} },
+  { group:'common', term:{en:"Kindred",ru:"Сородич"}, def:{en:"The race of vampires as a whole, or a single vampire. According to rumor, this term came about in the 15th or 16th century, after the Great Anarch Revolt. Sabbat vampires scorn the term, preferring the word “Cainite” instead.",ru:"Род вампиров в целом или отдельный вампир. По слухам, этот термин появился в XV или XVI веке, после Великого Восстания Анархов. Вампиры Шабаша презирают это слово и предпочитают ему «Каинит»."} },
+  { group:'common', term:{en:"Kiss, The",ru:"Поцелуй"}, def:{en:"To drink blood, especially from a mortal. The Kiss causes feelings of ecstasy in those who receive it.",ru:"Питьё крови, особенно крови смертного. Поцелуй вызывает экстаз у того, кто его получает."} },
+  { group:'common', term:{en:"Lupine",ru:"Люпин"}, def:{en:"A werewolf, the natural and mortal enemy of the vampire race. Plural Lupines.",ru:"Оборотень, природный и смертельный враг рода вампиров. Мн. ч. — Люпины."} },
+  { group:'common', term:{en:"Lush",ru:"Пьянчуга"}, def:{en:"A vampire who typically feeds from drugged or drunk mortals in order to experience their inebriation.",ru:"Вампир, который обычно питается от одурманенных или пьяных смертных, чтобы испытать их опьянение."} },
+  { group:'common', term:{en:"Life, The",ru:"Жизнь"}, def:{en:"A euphemism for mortal blood. Many Kindred regard this term as affected and effete.",ru:"Эвфемизм для крови смертных. Многие Сородичи считают этот термин манерным и жеманным."} },
+  { group:'common', term:{en:"Man, The",ru:"Человек"}, def:{en:"The mote of humanity that a vampire maintains; the spark of mortality that distinguishes him from the Beast.",ru:"Крупица человечности, которую сохраняет вампир; искра смертной природы, отличающая его от Зверя."} },
+  { group:'common', term:{en:"Masquerade, The",ru:"Маскарад"}, def:{en:"The habit (or Tradition) of hiding the existence of vampires from humanity. Designed to protect vampires from destruction at the hands of mankind, the Masquerade was adopted after the Inquisition claimed many Kindred unlives.",ru:"Обычай (или Традиция) скрывать существование вампиров от человечества. Маскарад, призванный уберечь вампиров от гибели от рук людей, был принят после того, как Инквизиция унесла множество не-жизней Сородичей."} },
+  { group:'common', term:{en:"Prince",ru:"Князь"}, def:{en:"A vampire who has claimed a given expanse of domain as her own, generally a city, and supports that claim against all others. The term can refer to a Kindred of either sex. In the Sabbat, this Cainite is called the “Archbishop,” and in Anarch cities she is called the “Baron.”",ru:"Вампир, объявивший своим доменом определённую территорию, обычно город, и отстаивающий это право против всех прочих. Термин относится к Сородичу любого пола. В Шабаше такого Каинита называют «Архиепископом», а в городах Анархов — «Бароном»."} },
+  { group:'common', term:{en:"Rogue",ru:"Отступник"}, def:{en:"A vampire who feeds upon the vitae of other Cainites, out of necessity or depravity.",ru:"Вампир, питающийся витэ других Каинитов — по необходимости или из порочности."} },
+  { group:'common', term:{en:"Sabbat, The",ru:"Шабаш"}, def:{en:"A Sect of vampires that rejects humanity, embracing their monstrous natures. The Sabbat is bestial and violent, preferring to lord over mortals rather than hide from them.",ru:"Секта вампиров, отвергающих человечность и принимающих свою чудовищную природу. Шабаш звероподобен и жесток и предпочитает властвовать над смертными, а не прятаться от них."} },
+  { group:'common', term:{en:"Sect",ru:"Секта"}, def:{en:"A group of vampires arguably united under a common philosophy. The three most widely known Sects currently populating the night are the Camarilla, the Sabbat, and the Anarch Movement.",ru:"Группа вампиров, объединённых — по крайней мере на словах — общей философией. Три самые известные секты современных ночей — Камарилья, Шабаш и Движение Анархов."} },
+  { group:'common', term:{en:"Sire",ru:"Сир"}, def:{en:"A vampire’s “parent”; the Kindred who created her.",ru:"«Родитель» вампира; Сородич, который его создал."} },
+  { group:'common', term:{en:"Vessel",ru:"Сосуд"}, def:{en:"A source of vitae for sustenance or pleasure, primarily mortal.",ru:"Источник витэ для пропитания или удовольствия, в основном смертный."} },
+  { group:'common', term:{en:"Frenzy",ru:"Безумие"}, def:{en:"A state in which the Beast takes over, causing the vampire to act on pure instinct and savagery.",ru:"Состояние, в котором Зверь берёт верх, заставляя вампира действовать на чистых инстинктах и свирепости."} },
+  { group:'common', term:{en:"Torpor",ru:"Торпор"}, def:{en:"A deathlike sleep into which elder vampires fall, or which results from insufficient blood or great physical trauma.",ru:"Смертоподобный сон, в который впадают старшие вампиры, или который наступает от недостатка крови или тяжёлой физической травмы."} },
+
+  // ── Old Form ──
+  { group:'old_form', term:{en:"Amaranth",ru:"Амарант"}, def:{en:"The act of consuming another Kindred’s blood, q.v. diablerie.",ru:"Поглощение крови другого Сородича; см. Диаблери."} },
+  { group:'old_form', term:{en:"Ancilla",ru:"Анцилла"}, def:{en:"A “proven” vampire, between the elders and the neonates. Plural ancillae.",ru:"«Проверенный» вампир, занимающий место между старейшинами и неонатами. Мн. ч. — анциллы."} },
+  { group:'old_form', term:{en:"Antediluvian",ru:"Допотопный"}, def:{en:"A member of the dreaded Third Generation, one of the eldest Kindred in existence.",ru:"Член грозного Третьего поколения, один из древнейших Сородичей на свете."} },
+  { group:'old_form', term:{en:"Antitribu",ru:"Антитрибу"}, def:{en:"An “anti-Clan,” or one who has turned her back on the Sect that her Clan has founded (usually by joining the Sabbat). Some antitribu have evolved into new bloodlines.",ru:"«Анти-клан» — тот, кто отвернулся от секты, основанной его кланом (обычно вступив в Шабаш). Некоторые антитрибу развились в новые линии крови."} },
+  { group:'old_form', term:{en:"Autarkis",ru:"Автаркис"}, def:{en:"A Kindred who remains outside the larger vampire society of a given city and often refuses to acknowledge the claim of a Prince, Archbishop, or Baron.",ru:"Сородич, который держится вне общества вампиров своего города и часто отказывается признавать притязания Князя, Архиепископа или Барона."} },
+  { group:'old_form', term:{en:"Blood oath",ru:"Кровная клятва"}, def:{en:"See blood bond.",ru:"См. Узы Крови."} },
+  { group:'old_form', term:{en:"Cainite",ru:"Каинит"}, def:{en:"A vampire; a member of the race of Caine.",ru:"Вампир; представитель рода Каина."} },
+  { group:'old_form', term:{en:"Canaille",ru:"Каналья"}, def:{en:"The bovine masses of humanity, especially the uncultured and unsavory. The Canaille are viewed primarily as a source of sustenance.",ru:"Скотоподобная людская масса, особенно её некультурная и неприглядная часть. Каналью воспринимают прежде всего как источник пропитания."} },
+  { group:'old_form', term:{en:"Cauchemar",ru:"Кошмар"}, def:{en:"A vampire who feeds exclusively on sleeping victims.",ru:"Вампир, питающийся исключительно спящими жертвами."} },
+  { group:'old_form', term:{en:"Consanguineous",ru:"Единокровный"}, def:{en:"Literally, “of the same blood,” generally denotes lineage.",ru:"Буквально «одной крови»; обычно указывает на происхождение по одной линии."} },
+  { group:'old_form', term:{en:"Cunctator",ru:"Кунктатор"}, def:{en:"A vampire who avoids killing when delivering the Kiss; one who takes so little blood as to avoid bringing about her prey’s death.",ru:"Вампир, избегающий убийства во время Поцелуя; тот, кто берёт так мало крови, чтобы не погубить жертву."} },
+  { group:'old_form', term:{en:"Domitor",ru:"Домитор"}, def:{en:"A ghoul’s master; one who feeds her blood and issues her commands.",ru:"Хозяин гуля; тот, кто поит его своей кровью и отдаёт ему приказы."} },
+  { group:'old_form', term:{en:"Footpad",ru:"Разбойник"}, def:{en:"One who feeds from derelicts and other chaff of society. Footpads may not maintain permanent havens.",ru:"Тот, кто питается бродягами и прочими отбросами общества. У таких вампиров может не быть постоянного убежища."} },
+  { group:'old_form', term:{en:"Gentry",ru:"Джентри"}, def:{en:"A Kindred who preys at nightclubs, bars, and other establishments of the “red-light district.”",ru:"Сородич, охотящийся в ночных клубах, барах и прочих заведениях «квартала красных фонарей»."} },
+  { group:'old_form', term:{en:"Golconda",ru:"Голконда"}, def:{en:"A fabled state of vampiric transcendence; the true mastery of the Beast and balance of opposing urges and principles. Rumored to be similar to mortal nirvana, Golconda is greatly touted but rarely achieved.",ru:"Легендарное состояние вампирского просветления; истинное обуздание Зверя и равновесие противоборствующих побуждений и начал. По слухам, Голконда сродни нирване смертных; о ней много говорят, но достигают её редко."} },
+  { group:'old_form', term:{en:"Humanitas",ru:"Хуманитас"}, def:{en:"The extent to which a Kindred still maintains her humanity.",ru:"Мера того, насколько Сородич сохранил свою человечность."} },
+  { group:'old_form', term:{en:"Kine",ru:"Скот"}, def:{en:"A term for mortals, largely contemptuous. The phrase “Kindred and kine” refers to the world at large; everything.",ru:"Пренебрежительное обозначение смертных. Выражение «Сородичи и скот» означает весь мир, всё на свете."} },
+  { group:'old_form', term:{en:"Leech",ru:"Пиявка"}, def:{en:"A human who drinks vampire blood, yet acknowledges no master.",ru:"Человек, который пьёт кровь вампиров, но не признаёт над собой хозяина."} },
+  { group:'old_form', term:{en:"Lextalionis",ru:"Лекс Талионис"}, def:{en:"The code of the Kindred and the system for punishing transgression; the blood hunt. It suggests Hammurabian or Biblical justice — an eye for an eye, and punishment in keeping with the grievance.",ru:"Кодекс Сородичей и система наказания за проступки; Охота Крови. Подразумевает правосудие в духе Хаммурапи или Библии — око за око, кара соразмерно обиде."} },
+  { group:'old_form', term:{en:"Lineage",ru:"Родословная"}, def:{en:"A vampire’s bloodline; the Kindred’s sire, sire’s sire, etc.",ru:"Линия крови вампира: его сир, сир его сира и так далее."} },
+  { group:'old_form', term:{en:"Methuselah",ru:"Мафусаил"}, def:{en:"A vampire who has existed for a millennium or more; an elder who no longer participates in Kindred society. Methuselahs are rumored to hail from the Fourth and Fifth Generations.",ru:"Вампир, существующий тысячелетие или дольше; старейшина, который больше не участвует в жизни общества Сородичей. По слухам, Мафусаилы принадлежат к Четвёртому и Пятому поколениям."} },
+  { group:'old_form', term:{en:"Neonate",ru:"Неонат"}, def:{en:"A young Kindred, recently Embraced.",ru:"Молодой Сородич, недавно прошедший Становление."} },
+  { group:'old_form', term:{en:"Papillon",ru:"Папийон"}, def:{en:"The red-light district; the area of town punctuated by drinking establishments, brothels, gambling houses, and other locales of ill repute. The prime hunting grounds of a city, where the disappearance of mortals goes hand in hand with the area’s general seediness.",ru:"Квартал красных фонарей; район города, полный питейных заведений, борделей, игорных домов и прочих сомнительных мест. Лучшие охотничьи угодья города, где исчезновения смертных вполне вписываются в общую неприглядность района."} },
+  { group:'old_form', term:{en:"Progeny",ru:"Потомство"}, def:{en:"All of a given vampire’s childer, collectively.",ru:"Все дети данного вампира вместе."} },
+  { group:'old_form', term:{en:"Praxis",ru:"Праксис"}, def:{en:"The right of Princes to govern; the Prince’s claim to domain. This term also refers to the Prince’s matters of policy and individual edicts and motions.",ru:"Право Князей править; притязание Князя на домен. Термин также обозначает политику Князя и его отдельные указы и распоряжения."} },
+  { group:'old_form', term:{en:"Regnant",ru:"Регнант"}, def:{en:"A Kindred who holds a blood bond over another.",ru:"Сородич, который держит другого под Узами Крови."} },
+  { group:'old_form', term:{en:"Retainer",ru:"Слуга"}, def:{en:"A human who serves a vampiric master. This term is almost archaic, referring to a time when vampires kept vast entourages of mortal servants as part of their estates.",ru:"Человек, служащий вампиру-хозяину. Термин почти устарел и относится ко временам, когда вампиры содержали в своих поместьях целые свиты смертных слуг."} },
+  { group:'old_form', term:{en:"Siren",ru:"Сирена"}, def:{en:"A vampire who seduces mortals in order to drink from them, and then only takes a small quantity of blood, so as to avoid killing them.",ru:"Вампир, соблазняющий смертных, чтобы пить их кровь, и берущий лишь малую её часть, чтобы не убить их."} },
+  { group:'old_form', term:{en:"Suspire",ru:"Суспир"}, def:{en:"The rumored epiphany experienced just prior to the attainment of Golconda.",ru:"Предполагаемое озарение, которое переживают незадолго до достижения Голконды."} },
+  { group:'old_form', term:{en:"Third Mortal, The",ru:"Третий Смертный"}, def:{en:"Caine, who was cast out and became the First Vampire.",ru:"Каин, который был изгнан и стал Первым Вампиром."} },
+  { group:'old_form', term:{en:"Thrall",ru:"Невольник"}, def:{en:"A vampire under the effects of a blood bond, having drunk another Kindred’s blood thrice.",ru:"Вампир под действием Уз Крови, трижды выпивший кровь другого Сородича."} },
+  { group:'old_form', term:{en:"Vitae",ru:"Витэ"}, def:{en:"Blood.",ru:"Кровь."} },
+  { group:'old_form', term:{en:"Whelp",ru:"Щенок"}, def:{en:"A derogatory term for a young Kindred, originally used with exclusive reference to one’s own progeny.",ru:"Пренебрежительное обозначение молодого Сородича; изначально так называли только собственное потомство."} },
+  { group:'old_form', term:{en:"Wight",ru:"Вайт"}, def:{en:"Human; man; a mortal.",ru:"Человек; смертный."} },
+  { group:'old_form', term:{en:"Witch-hunter",ru:"Охотник на ведьм"}, def:{en:"A mortal who searches out and destroys vampires.",ru:"Смертный, который выслеживает и уничтожает вампиров."} },
+  { group:'old_form', term:{en:"Whig",ru:"Виг"}, def:{en:"A contemptuous term for a vampire who possesses an interest in mortal trends and fashions.",ru:"Пренебрежительное обозначение вампира, который интересуется модой и веяниями смертных."} },
+
+  // ── Vulgar Argot ──
+  { group:'vulgar', term:{en:"Alleycat",ru:"Бродячий кот"}, def:{en:"A vampire who keeps no permanent haven, but sleeps in a different location each night. This term also refers to a vampire who feeds exclusively from the homeless, vagrants, and other elements of low society.",ru:"Вампир без постоянного убежища, каждую ночь спящий на новом месте. Так же называют вампира, питающегося исключительно бездомными, бродягами и прочими низами общества."} },
+  { group:'vulgar', term:{en:"Banking",ru:"Банкинг"}, def:{en:"The practice of “withdrawing” blood from blood banks and hospital reserves. This blood has little taste, though it will sustain a vampire, and elder Kindred eschew this base indulgence. A Kindred who engages in this practice is known as a Banker.",ru:"Практика «снятия» крови из банков крови и больничных запасов. Такая кровь почти безвкусна, хотя и поддерживает вампира, и старейшины гнушаются этой низкой слабостью. Сородича, который так поступает, называют Банкиром."} },
+  { group:'vulgar', term:{en:"Black Hand",ru:"Чёрная Рука"}, def:{en:"A mistaken misnomer for the Sabbat as a whole used by Camarilla vampires (the Black Hand is actually a faction within the Sabbat).",ru:"Ошибочное название всего Шабаша, которым пользуются вампиры Камарильи (на самом деле Чёрная Рука — фракция внутри Шабаша)."} },
+  { group:'vulgar', term:{en:"Blister",ru:"Волдырь"}, def:{en:"A vampire “Typhoid Mary” who contracts a mortal disease and spreads it to each vessel upon whom he feeds.",ru:"Вампир — «Тифозная Мэри»: подхватив болезнь смертных, он заражает ею каждый сосуд, из которого пьёт."} },
+  { group:'vulgar', term:{en:"Bloodline",ru:"Линия крови"}, def:{en:"1) A vampire’s heritage (see lineage). 2) A pedigree of vampires similar to a Clan, but that cannot trace their creation back to one of the Third Generation.",ru:"1) Наследие вампира (см. Родословная). 2) Род вампиров, подобный клану, но не способный проследить своё происхождение до кого-либо из Третьего поколения."} },
+  { group:'vulgar', term:{en:"Blood doll",ru:"Кровавая кукла"}, def:{en:"A mortal who freely gives her blood to a vampire. Most blood dolls gain a perverse satisfaction from the Kiss, and actively seek out vampires who will take their vitae.",ru:"Смертный, добровольно отдающий кровь вампиру. Большинство кровавых кукол получают извращённое удовольствие от Поцелуя и сами ищут вампиров, которые возьмут их витэ."} },
+  { group:'vulgar', term:{en:"Butterfly",ru:"Бабочка"}, def:{en:"One who mingles among the mortal high-society element and feeds exclusively from the famous and wealthy.",ru:"Тот, кто вращается в высшем обществе смертных и питается исключительно знаменитостями и богачами."} },
+  { group:'vulgar', term:{en:"Casanova",ru:"Казанова"}, def:{en:"A vampire who seduces mortals to take their blood, but does not kill them. Casanovas typically erase the memory of their presence from their vessels’ minds (see Cauchemar).",ru:"Вампир, соблазняющий смертных, чтобы взять их кровь, но не убивающий их. Казановы обычно стирают из памяти своих сосудов всякое воспоминание о себе (см. Кошмар)."} },
+  { group:'vulgar', term:{en:"Change, The",ru:"Перемена"}, def:{en:"The moment an individual ceases to be a mortal and becomes one of the Kindred.",ru:"Момент, когда человек перестаёт быть смертным и становится одним из Сородичей."} },
+  { group:'vulgar', term:{en:"Damned, The",ru:"Проклятые"}, def:{en:"The race of Cainites; all vampires.",ru:"Род Каинитов; все вампиры."} },
+  { group:'vulgar', term:{en:"Donor",ru:"Донор"}, def:{en:"A sarcastic term for a vessel, typically human.",ru:"Ироничное обозначение сосуда, обычно человека."} },
+  { group:'vulgar', term:{en:"Farmer",ru:"Фермер"}, def:{en:"A term of mockery for vampires who refuse to feed on human blood, instead taking sustenance from animals.",ru:"Насмешливое прозвище вампиров, которые отказываются пить человеческую кровь и питаются животными."} },
+  { group:'vulgar', term:{en:"Fief",ru:"Феод"}, def:{en:"A sarcastic term for a vampire’s domain or claim thereof, most commonly used in reference to a Prince.",ru:"Ироничное обозначение домена вампира или притязаний на него; чаще всего так говорят о Князе."} },
+  { group:'vulgar', term:{en:"Head",ru:"Торчок"}, def:{en:"A Kindred who feeds upon those who have imbibed alcohol or drugs, so as to vicariously experience the same sensations. Those Kindred who prefer individual drugs have their “poison” prefixed to the term head (e.g., methhead, dopehead, smackhead).",ru:"Сородич, питающийся теми, кто употребил алкоголь или наркотики, чтобы испытать те же ощущения. К слову добавляют любимое «зелье» (например, англ. <em>methhead, dopehead, smackhead</em>)."} },
+  { group:'vulgar', term:{en:"Headhunter",ru:"Охотник за головами"}, def:{en:"A vampire who hunts and feeds from other Kindred (see Rogue).",ru:"Вампир, охотящийся на других Сородичей и питающийся ими (см. Отступник)."} },
+  { group:'vulgar', term:{en:"Juicebag",ru:"Пакет с соком"}, def:{en:"A contemptuous term for mortals, indicating that their sole use is for sustenance. Also “juice box.”",ru:"Презрительное обозначение смертных, подразумевающее, что они годятся только в пищу. Также «коробка сока»."} },
+  { group:'vulgar', term:{en:"Lick",ru:"Лизун"}, def:{en:"A vampire; one of the race of Kindred.",ru:"Вампир; один из рода Сородичей."} },
+  { group:'vulgar', term:{en:"Rack, The",ru:"Кормушка"}, def:{en:"The hunting ground of choice, including bars, nightclubs, drug dens, whorehouses and other bacchanalian locales, where mortals go missing all the time (see Papillon).",ru:"Излюбленные охотничьи угодья: бары, ночные клубы, наркопритоны, бордели и прочие вакхические места, где смертные пропадают постоянно (см. Папийон)."} },
+  { group:'vulgar', term:{en:"Rake",ru:"Повеса"}, def:{en:"A habitual visitor to the Rack, especially in the interests of feeding (see Gentry).",ru:"Завсегдатай Кормушки, особенно ради кормления (см. Джентри)."} },
+  { group:'vulgar', term:{en:"Sandman",ru:"Песочный человек"}, def:{en:"A vampire who feeds only upon sleeping victims.",ru:"Вампир, питающийся только спящими жертвами."} },
+  { group:'vulgar', term:{en:"Slumming",ru:"Охота в трущобах"}, def:{en:"The practice of feeding from derelicts, the homeless, and other dregs of society; one who does this regularly is known as a Slummer.",ru:"Питание бродягами, бездомными и прочими отбросами общества; того, кто делает это постоянно, называют Трущобником."} },
+  { group:'vulgar', term:{en:"Stalker",ru:"Сталкер"}, def:{en:"A mortal who hunts down and destroys Kindred (see Witch-hunter).",ru:"Смертный, который выслеживает и уничтожает Сородичей (см. Охотник на ведьм)."} },
+  { group:'vulgar', term:{en:"Tease",ru:"Кокетка"}, def:{en:"A term for a female Casanova.",ru:"Так называют Казанову-женщину."} },
+  { group:'vulgar', term:{en:"Turf",ru:"Район"}, def:{en:"1) A modern affectation used in reference to a domain. 2) The area under a given gang’s influence.",ru:"1) Современное жаргонное обозначение домена. 2) Территория, подконтрольная какой-либо банде."} },
+  { group:'vulgar', term:{en:"Vegetary",ru:"Вегетарианец"}, def:{en:"A term of contempt for one who drinks exclusively from animals (see Farmer).",ru:"Презрительное обозначение того, кто пьёт только кровь животных (см. Фермер)."} },
+
+  // ── Camarilla ──
+  { group:'camarilla', term:{en:"Blood Hunt",ru:"Охота Крови"}, def:{en:"A citywide hunt for a specific Kindred, declared by the Prince. The hunted vampire is considered fair game for destruction.",ru:"Общегородская охота на конкретного Сородича, объявленная Князем. Преследуемый вампир становится законной целью для уничтожения."} },
+
+  // ── Sabbat ──
+  { group:'sabbat', term:{en:"Vaulderie",ru:"Валдери"}, def:{en:"A ritual blood-sharing ceremony that reinforces the bonds of loyalty among pack members.",ru:"Ритуальная церемония разделения крови, укрепляющая узы верности между членами стаи."} },
+  { group:'sabbat', term:{en:"Pack",ru:"Стая"}, def:{en:"A small group of Sabbat vampires bound together by the Vaulderie.",ru:"Небольшая группа вампиров Шабаша, объединённых Валдери."} },
+  { group:'sabbat', term:{en:"Shovelhead",ru:"Лопатник"}, def:{en:"A derogatory term for a mass-Embraced Sabbat vampire, often buried alive and left to claw their way out.",ru:"Уничижительный термин для массово обращённого вампира Шабаша, которого часто хоронят заживо, вынуждая выкапываться самостоятельно."} },
+
+  // ── Anarch ──
+  { group:'anarch', term:{en:"Rant",ru:"Сход"}, def:{en:"An Anarch gathering, often informal, where grievances are aired and plans discussed.",ru:"Собрание анархов, часто неформальное, где высказываются недовольства и обсуждаются планы."} },
+
+];
+
+// ════════════════════════════════════════
+// STATE & RENDERING
+// ════════════════════════════════════════
+
+let currentLang = 'en';
+let activeGroup = 'all';
+
+function setLang(lang) {
+  currentLang = lang;
+  saveLang(lang);
+  document.querySelectorAll('.lang-toggle button').forEach(b => {
+    b.classList.toggle('active', b.textContent.trim() === lang.toUpperCase());
+  });
+  document.getElementById('searchInput').placeholder =
+    lang === 'en' ? 'Search terms...' : 'Поиск терминов...';
+  document.getElementById('glossaryIntro').textContent = LEXICON_INTRO[lang];
+  renderFilters();
+  render();
+}
+
+function setGroup(group) {
+  activeGroup = group;
+  renderFilters();
+  render();
+}
+
+function renderFilters() {
+  const lang = currentLang;
+  const allLabel = lang === 'en' ? 'All' : 'Все';
+  let html = `<button class="filter-pill${activeGroup==='all'?' active':''}" onclick="setGroup('all')">${allLabel}</button>`;
+  Object.keys(GROUPS).forEach(g => {
+    if (!TERMS.some(t => t.group === g)) return;  // hide groups with no terms yet
+    html += `<button class="filter-pill${activeGroup===g?' active':''}" onclick="setGroup('${g}')">${GROUPS[g][lang]}</button>`;
+  });
+  document.getElementById('filterRow').innerHTML = html;
+}
+
+function render() {
+  const lang = currentLang;
+  const query = document.getElementById('searchInput').value.toLowerCase().trim();
+
+  // Filter terms
+  let filtered = TERMS;
+  if (activeGroup !== 'all') {
+    filtered = filtered.filter(t => t.group === activeGroup);
+  }
+  if (query) {
+    filtered = filtered.filter(t =>
+      t.term.en.toLowerCase().includes(query) ||
+      t.term.ru.toLowerCase().includes(query) ||
+      t.def.en.toLowerCase().includes(query) ||
+      t.def.ru.toLowerCase().includes(query)
+    );
+  }
+
+  if (filtered.length === 0) {
+    document.getElementById('glossaryContent').innerHTML =
+      `<div class="no-results">${lang === 'en' ? 'No terms found.' : 'Термины не найдены.'}</div>`;
+    return;
+  }
+
+  // Group and sort
+  const groupOrder = Object.keys(GROUPS);
+  const grouped = {};
+  filtered.forEach(t => {
+    if (!grouped[t.group]) grouped[t.group] = [];
+    grouped[t.group].push(t);
+  });
+
+  // Sort within groups
+  Object.values(grouped).forEach(arr => {
+    arr.sort((a, b) => a.term[lang].localeCompare(b.term[lang], lang));
+  });
+
+  let html = '';
+  groupOrder.forEach(g => {
+    if (!grouped[g]) return;
+    html += `<div class="term-group">
+      <div class="term-group-title">${GROUPS[g][lang]}</div>`;
+    if (GROUPS[g].desc) html += `<div class="term-group-desc">${GROUPS[g].desc[lang]}</div>`;
+    grouped[g].forEach(t => {
+      html += `<div class="term-item" data-slug="${vtmSlug(t.term.en)}">
+        <div class="term-word">${t.term[lang]}</div>
+        <div class="term-def">${t.def[lang]}</div>
+      </div>`;
+    });
+    html += '</div>';
+  });
+
+  document.getElementById('glossaryContent').innerHTML = html;
+}
+
+// Opens at the term named in the address: glossary.html#frenzy, #blood-bond
+function openFromHash() {
+  const [slug] = vtmHash();
+  if (!slug || !TERMS.some(t => vtmSlug(t.term.en) === slug)) return false;
+  activeGroup = 'all';
+  document.getElementById('searchInput').value = '';
+  renderFilters();
+  render();
+  vtmReveal(document.querySelector(`#glossaryContent [data-slug="${slug}"]`));
+  return true;
+}
+
+setLang(getLang());
+openFromHash();
+vtmOnHash(openFromHash);
+</script>
+<div class="footer">
+  Vampire: The Masquerade © White Wolf Entertainment
+</div>
+</body>
+</html>

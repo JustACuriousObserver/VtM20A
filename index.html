@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VtM Reference — 20th Anniversary Edition</title>
+<link rel="stylesheet" href="vtm.css">
+<script src="vtm.js"></script>
+<style>
+  body{background-image:none}
+
+  /* ── Parallax Hero ── */
+  .hero{
+    position:relative;
+    height:100vh;
+    min-height:500px;
+    max-height:900px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    overflow:hidden;
+  }
+  .hero-bg{
+    position:absolute;
+    inset:0;
+    background-image:url('assets/VtM_bacground.webp');
+    background-size:cover;
+    background-position:center center;
+    background-repeat:no-repeat;
+    will-change:transform;
+    z-index:0;
+  }
+  .hero-overlay{
+    position:absolute;inset:0;z-index:1;
+    background:
+      radial-gradient(ellipse at center, rgba(0,0,0,0.3) 0%, rgba(0,0,0,0.7) 70%, rgba(10,10,10,0.95) 100%);
+  }
+  .hero-fade{
+    position:absolute;bottom:0;left:0;right:0;height:120px;z-index:2;
+    background:linear-gradient(transparent, #0a0a0a);
+  }
+  .hero-content{
+    position:relative;z-index:3;
+    text-align:center;
+    padding:0 24px;
+  }
+  .hero-title{
+    font-family:'Cinzel',serif;
+    font-size:3.2em;font-weight:900;
+    color:#c4a46c;
+    letter-spacing:6px;
+    text-transform:uppercase;
+    text-shadow:0 0 40px rgba(180,120,50,0.4), 0 2px 4px rgba(0,0,0,0.8);
+    line-height:1.15;
+  }
+  .hero-edition{
+    font-family:'Cinzel',serif;
+    font-size:0.95em;font-weight:400;
+    color:#6a5a40;
+    letter-spacing:4px;
+    text-transform:uppercase;
+    margin-top:12px;
+  }
+  .hero-divider{
+    width:80px;height:1px;
+    background:linear-gradient(90deg,transparent,#5a3020,transparent);
+    margin:24px auto;
+  }
+  .hero-sub{
+    font-family:'Crimson Text',serif;
+    font-size:1.15em;
+    color:#8a7a5a;
+    font-style:italic;
+    max-width:500px;
+    margin:0 auto;
+    line-height:1.6;
+  }
+
+  /* ── Language toggle on hero ── */
+  .hero-lang{
+    margin-top:28px;
+    display:flex;justify-content:center;
+  }
+  .lang-toggle{
+    display:flex;border:1px solid #3a2020;border-radius:3px;overflow:hidden;
+    background:rgba(10,10,10,0.6);
+  }
+  .lang-toggle button{
+    padding:8px 20px;background:transparent;border:none;
+    color:#6a5a40;font-family:'Cinzel',serif;font-size:0.75em;
+    letter-spacing:1px;text-transform:uppercase;cursor:pointer;
+    transition:all .3s;
+  }
+  .lang-toggle button.active{background:#4a1515;color:#c4a46c}
+  .lang-toggle button:hover:not(.active){color:#b0a080}
+
+  /* ── Navigation Grid ── */
+  .nav-section{
+    max-width:960px;
+    margin:0 auto;
+    padding:40px 24px 80px;
+  }
+  .nav-section-title{
+    font-family:'Cinzel',serif;font-size:0.8em;font-weight:700;
+    color:#5a4a30;letter-spacing:3px;text-transform:uppercase;
+    text-align:center;margin-bottom:32px;
+  }
+
+  .nav-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(280px, 1fr));
+    gap:16px;
+  }
+
+  .nav-card{
+    display:block;
+    text-decoration:none;
+    border:1px solid #2a1a1a;
+    border-radius:4px;
+    background:linear-gradient(180deg,rgba(20,15,10,0.8),rgba(12,8,6,0.6));
+    padding:28px 24px;
+    transition:all .35s;
+    position:relative;
+    overflow:hidden;
+  }
+  .nav-card::before{
+    content:'';
+    position:absolute;top:0;left:0;right:0;
+    height:2px;
+    background:linear-gradient(90deg,transparent,#5a2020,transparent);
+    opacity:0;transition:opacity .35s;
+  }
+  .nav-card:hover{
+    border-color:#4a2020;
+    transform:translateY(-3px);
+    box-shadow:0 8px 30px rgba(80,0,0,0.2);
+  }
+  .nav-card:hover::before{opacity:1}
+
+  .nav-card-icon{
+    font-size:1.6em;margin-bottom:12px;
+    opacity:0.7;
+  }
+  .nav-card-title{
+    font-family:'Cinzel',serif;font-size:1.05em;font-weight:700;
+    color:#c4a46c;letter-spacing:1.5px;text-transform:uppercase;
+    margin-bottom:8px;
+  }
+  .nav-card-desc{
+    font-size:0.95em;line-height:1.6;color:#8a7a5a;
+  }
+  .nav-card-count{
+    font-family:'Cinzel',serif;font-size:0.7em;
+    color:#5a4a30;letter-spacing:1px;
+    margin-top:12px;text-transform:uppercase;
+  }
+
+  /* ── Mobile ── */
+  @media(max-width:700px){
+    .hero{height:70vh;min-height:400px}
+    .hero-title{font-size:2em;letter-spacing:3px}
+    .hero-edition{font-size:0.75em}
+    .hero-sub{font-size:1em}
+    .nav-grid{grid-template-columns:1fr}
+    .nav-section{padding:32px 16px 60px}
+  }
+
+  @media(max-width:400px){
+    .hero-title{font-size:1.6em}
+  }
+
+
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-bg" id="heroBg"></div>
+  <div class="hero-overlay"></div>
+  <div class="hero-fade"></div>
+  <div class="hero-content">
+    <h1 class="hero-title" data-en="Vampire<br>The Masquerade" data-ru="Vampire<br>The Masquerade">Vampire<br>The Masquerade</h1>
+    <div class="hero-edition" data-en="20th Anniversary Edition" data-ru="20th Anniversary Edition">20th Anniversary Edition</div>
+    <div class="hero-divider"></div>
+    <p class="hero-sub" data-en="Session reference for Storytellers and players" data-ru="Справочник для Рассказчиков и игроков">Session reference for Storytellers and players</p>
+    <div class="hero-lang">
+      <div class="lang-toggle">
+        <button class="active" onclick="setLang('en')">EN</button>
+        <button onclick="setLang('ru')">RU</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="nav-section">
+  <div class="nav-section-title" data-en="Reference Materials" data-ru="Справочные Материалы">Reference Materials</div>
+  <div class="nav-grid" id="navGrid"></div>
+</div>
+
+<div class="footer">
+  Vampire: The Masquerade © White Wolf Entertainment
+</div>
+
+<script>
+// ════════════════════════════════════════
+// NAV CARDS DATA
+// ════════════════════════════════════════
+
+const NAV_ITEMS = [
+  {
+    href: 'clans.html',
+    icon: '🩸',
+    title: { en: 'Clans & Bloodlines', ru: 'Кланы и Линии Крови' },
+    desc: { en: 'The 13 clans and 17 minor bloodlines — their disciplines, weaknesses, and histories.', ru: '13 кланов и 17 побочных линий крови — их дисциплины, слабости и история.' },
+    count: { en: '13 clans · 17 bloodlines', ru: '13 кланов · 17 линий крови' }
+  },
+  {
+    href: 'disciplines.html',
+    icon: '✦',
+    title: { en: 'Disciplines', ru: 'Дисциплины' },
+    desc: { en: 'Supernatural powers available to Kindred — from basic abilities to elder-level devastation.', ru: 'Сверхъестественные способности Сородичей — от базовых умений до разрушительных сил старейшин.' },
+    count: { en: '17 disciplines · up to 9 dots each', ru: '17 дисциплин · до 9 точек каждая' }
+  },
+  {
+    href: 'sects.html',
+    icon: '⚜',
+    title: { en: 'Sects', ru: 'Секты' },
+    desc: { en: 'The Camarilla, the Sabbat, the Anarch Movement, the Independents, the Inconnu, and the Tal’Mahe’Ra — structure, titles, Traditions, and philosophy.', ru: 'Камарилья, Шабаш, Движение Анархов, Независимые, Инконну и Тал’Махе’Ра — структура, титулы, Традиции и философия.' },
+    count: { en: '6 sects · Overview', ru: '6 сект · Обзор' }
+  },
+  {
+    href: 'system.html',
+    icon: '⚔',
+    title: { en: 'System', ru: 'Система' },
+    desc: { en: 'The rules of the game: character creation step by step — Archetypes, Attributes, Abilities, Backgrounds, Virtues, Generation and experience — plus weapons, armour and combat maneuvers.', ru: 'Правила игры: создание персонажа шаг за шагом — Архетипы, Атрибуты, Способности, Предыстории, Добродетели, Поколение и опыт, — а также оружие, броня и боевые приёмы.' },
+    count: { en: 'Character creation · Combat', ru: 'Создание персонажа · Бой' }
+  },
+  {
+    href: 'character.html',
+    icon: '✒',
+    title: { en: 'Character Creator', ru: 'Конструктор персонажа' },
+    desc: { en: 'Build a character by the V20 rules, step by step, with every dot and point counted. Characters are saved in the browser, export to a file and print as a character sheet.', ru: 'Создайте персонажа по правилам V20, шаг за шагом, с подсчётом каждой точки и очка. Персонажи сохраняются в браузере, выгружаются в файл и печатаются как лист персонажа.' },
+    count: { en: 'Interactive tool · Save · Print', ru: 'Интерактивный инструмент · Сохранение · Печать' }
+  },
+  {
+    href: 'glossary.html',
+    icon: '📜',
+    title: { en: 'Glossary', ru: 'Глоссарий' },
+    desc: { en: 'The Kindred lexicon — common parlance, Old Form, and street argot, plus sect terms. Searchable and filterable for quick reference.', ru: 'Лексикон Сородичей — общая лексика, Старая Речь и уличный жаргон, а также термины сект. С поиском и фильтрами.' },
+    count: { en: '108 terms · Searchable', ru: '108 терминов · С поиском' }
+  },
+  {
+    href: 'dice-roller.html',
+    icon: '🎲',
+    title: { en: 'Dice Roller', ru: 'Бросок Кубиков' },
+    desc: { en: 'Roll d10 pools with difficulty, specialization, and botch tracking — built for V20 rules.', ru: 'Бросок пулов d10 со сложностью, специализацией и отслеживанием провалов — по правилам V20.' },
+    count: { en: 'Interactive tool', ru: 'Интерактивный инструмент' }
+  }
+];
+
+// ════════════════════════════════════════
+// STATE
+// ════════════════════════════════════════
+
+let currentLang = 'en';
+
+function setLang(lang) {
+  currentLang = lang;
+  saveLang(lang);
+  document.querySelectorAll('.lang-toggle button').forEach(b => {
+    b.classList.toggle('active', b.textContent.trim() === lang.toUpperCase());
+  });
+  // Update data-en/data-ru elements (use innerHTML for elements with <br>)
+  document.querySelectorAll('[data-en]').forEach(el => {
+    const val = el.getAttribute('data-' + lang);
+    if (val.includes('<')) {
+      el.innerHTML = val;
+    } else {
+      el.textContent = val;
+    }
+  });
+  renderGrid();
+}
+
+function renderGrid() {
+  const lang = currentLang;
+  const html = NAV_ITEMS.map(item => {
+    return `<a class="nav-card" href="${item.href}">
+      <div class="nav-card-icon">${item.icon}</div>
+      <div class="nav-card-title">${item.title[lang]}</div>
+      <div class="nav-card-desc">${item.desc[lang]}</div>
+      <div class="nav-card-count">${item.count[lang]}</div>
+    </a>`;
+  }).join('');
+  document.getElementById('navGrid').innerHTML = html;
+}
+
+// ════════════════════════════════════════
+// PARALLAX
+// ════════════════════════════════════════
+
+const heroBg = document.getElementById('heroBg');
+let ticking = false;
+
+window.addEventListener('scroll', () => {
+  if (!ticking) {
+    requestAnimationFrame(() => {
+      const scrollY = window.scrollY;
+      const heroHeight = document.querySelector('.hero').offsetHeight;
+      if (scrollY < heroHeight) {
+        heroBg.style.transform = `translateY(${scrollY * 0.4}px) scale(1.05)`;
+      }
+      ticking = false;
+    });
+    ticking = true;
+  }
+}, { passive: true });
+
+// Scale up slightly to prevent edge gaps during parallax
+heroBg.style.transform = 'scale(1.05)';
+
+setLang(getLang());
+</script>
+</body>
+</html>

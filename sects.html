@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sects — VtM Reference</title>
+<link rel="stylesheet" href="vtm.css">
+<script src="vtm.js"></script>
+<script src="vtm-links.js"></script>
+<style>
+  .sidebar{padding:20px 0}
+  .sidebar-item{display:block;padding:10px 20px;font-size:1em}
+  .main{flex:1;padding:32px 40px 60px;max-width:900px}
+  .sect-header{margin-bottom:28px;padding-bottom:20px;border-bottom:1px solid #2a1212}
+  .sect-title{font-family:'Cinzel',serif;font-size:1.6em;font-weight:700;color:#c4a46c;letter-spacing:2px;text-transform:uppercase;text-shadow:0 0 15px rgba(180,120,50,0.2)}
+  .sect-desc{font-size:1.05em;line-height:1.7;color:#b8a880}
+  .sect-desc p{font-size:1em;line-height:1.7}
+  .sect-desc strong{color:#c4a46c}
+  .sect-block{margin-bottom:24px}
+  .sect-block h3{font-family:'Cinzel',serif;font-size:0.95em;font-weight:700;color:#c4a46c;letter-spacing:1px;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid #1a1212}
+  .sect-block p{font-size:1em;line-height:1.75;color:#b8a880}
+  .sect-block strong{color:#c4a46c}
+  .position-list{display:flex;flex-direction:column;gap:8px}
+  .position-item{padding:12px 16px;border:1px solid #1a1a1a;border-radius:3px;background:rgba(20,15,10,0.4)}
+  .position-title{font-family:'Cinzel',serif;font-size:0.85em;font-weight:700;color:#c4a46c;letter-spacing:1px;margin-bottom:4px}
+  .position-desc{font-size:0.95em;line-height:1.6;color:#9a8a6a}
+  .clan-list-inline{font-size:1em;color:#b8a880;line-height:1.7}
+  .sect-meta{display:flex;flex-wrap:wrap;gap:12px 32px;margin-top:16px}
+  .sect-meta-item{display:flex;flex-direction:column;gap:3px;flex:1 1 260px}
+  .sect-meta-label{font-family:'Cinzel',serif;font-size:0.7em;color:#6a5a40;letter-spacing:1.5px;text-transform:uppercase}
+  .sect-meta-value{font-size:0.95em;color:#b8a880;line-height:1.5}
+  .sect-block h4{font-family:'Cinzel',serif;font-size:0.85em;font-weight:700;color:#c4a46c;letter-spacing:1px;margin:20px 0 10px}
+  .code-list{list-style:none;display:flex;flex-direction:column;gap:6px;margin-bottom:8px}
+  .code-list li{display:flex;gap:14px;padding:9px 14px;border:1px solid #1a1a1a;border-radius:3px;background:rgba(20,15,10,0.4);font-size:0.97em;line-height:1.6;color:#b8a880}
+  .code-num{font-family:'Cinzel',serif;font-weight:700;color:#c4a46c;min-width:44px;flex-shrink:0}
+  .view-list{display:flex;flex-direction:column;gap:6px}
+  .view-item{display:flex;gap:10px;padding:8px 12px;background:rgba(20,15,10,0.4);border:1px solid #1a1a1a;border-radius:3px}
+  .view-sect{font-family:'Cinzel',serif;font-size:0.85em;font-weight:700;color:#c4a46c;min-width:140px;letter-spacing:0.5px}
+  .view-text{font-size:0.95em;color:#9a8a6a;font-style:italic;line-height:1.5}
+  .sect-summary{margin-bottom:28px;padding:14px 20px;border-left:3px solid #3a2020;background:rgba(30,15,15,0.3);border-radius:0 4px 4px 0;font-size:1.02em;line-height:1.7;color:#a89870}
+  .position-desc p{font-size:1em;line-height:1.6;color:#9a8a6a}
+  .position-desc p:last-child{margin-bottom:0}
+  .tradition-text{margin:0 0 12px;padding:10px 16px;border-left:3px solid #3a2020;background:rgba(30,15,15,0.3);border-radius:0 4px 4px 0;font-style:italic;color:#c4b490 !important}
+  @media(max-width:800px){
+    .sidebar{display:none}
+    .main{padding:20px 16px 40px}
+    .mobile-nav{display:block;padding:12px 16px;border-bottom:1px solid #2a1212;background:rgba(15,10,10,0.8)}
+    .page-header h1{font-size:1.4em}
+    .view-item{flex-direction:column;gap:4px}
+    .view-sect{min-width:auto}
+    .code-list li{gap:10px}
+    .code-num{min-width:36px}
+  }
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <h1>Sects</h1>
+  <div class="subtitle">Vampire: The Masquerade — 20th Anniversary Edition</div>
+  <div class="header-controls">
+    <a href="index.html" class="back-link">← Index</a>
+    <div class="lang-toggle">
+      <button class="active" onclick="setLang('en')">EN</button>
+      <button onclick="setLang('ru')">RU</button>
+    </div>
+  </div>
+</div>
+
+<div class="mobile-nav">
+  <select class="mobile-select" id="mobileSelect" onchange="selectSect(this.value)"></select>
+</div>
+
+<div class="layout">
+  <nav class="sidebar">
+    <h2 data-en="Sects" data-ru="Секты">Sects</h2>
+    <div id="sidebarList"></div>
+  </nav>
+  <main class="main" id="mainContent"></main>
+</div>
+
+<script>
+// ════════════════════════════════════════
+// DATA
+// ════════════════════════════════════════
+// Each sect has:
+// {
+//   id: 'camarilla',
+//   name: { en: '...', ru: '...' },
+//   strongholds: { en: '...', ru: '...' },           // optional, "Traditional Strongholds"
+//   summary: { en: '...', ru: '...' },               // optional, Chapter One overview shown in a box
+//   description: { en: '<p>...</p>', ru: '<p>...</p>' },
+//   clans: { en: '...', ru: '...' },                 // optional
+//   positions: [ { title: {en,ru}, desc: {en,ru} }, ... ],   // desc 'TODO' shows the title only
+//   sections: [ { title: {en,ru}, content: {en,ru} }, ... ],  // content is HTML: <p>, <h4>, <ol class="code-list">
+//   views: [ { sect: {en,ru}, text: {en,ru} }, ... ]  // "The View From Without"
+// }
+// Text from V20 Chapter Two (Clans.pdf, pp. 38–47) and Chapter One (A World of Darkness.pdf,
+// pp. 20–27: summaries, titles, Traditions, Overview, Inconnu, Tal'Mahe'Ra).
+// Markdown in "Reference Markdown Documents/Sects/".
+
+const SECTS = [
+  {
+    id: 'overview',
+    name: { en: "Overview", ru: "Обзор" },
+    description: {
+      en: `<p>A Sect is an artificial organization of vampires, usually composed of multiple Clans that form a league or compact. In most cases, one’s Clan has immense influence on one’s Sect, but exceptions do occur. Some Clans belong to no Sect at all, and in most cases, Caitiff may be found among any of the Sects.</p>
+<p>The interplay of Clan and Sect realities shapes much of a Kindred’s nightly experiences: A Camarilla Ventrue’s understanding of her city is radically different from a Sabbat Tzimisce’s perspective.</p>
+<p>Sect — a vampire’s political and philosophical affiliation — is ostensibly a matter of choice. If a Cainite dwells in a Sabbat city, however, she’s almost certainly a Sabbat member whether she wants to be or not, and a vampire in a Camarilla-held city had better have an exquisite explanation if he chooses not to honor the word of the Prince.</p>
+<p>Each Sect has a dogma and an objective its members seek to attain. Being broadly distributed organizations populated by creatures as selfish as vampires makes a Sect’s nature in each city a unique thing. Some Sect-dominated cities might be paragons of their organization’s virtues, while others pay only lip service to Sect creeds.</p>`,
+      ru: `<p>Секта — это искусственное объединение вампиров, обычно состоящее из нескольких кланов, которые образуют союз или заключают договор. Как правило, клан оказывает огромное влияние на то, к какой секте принадлежит вампир, но бывают и исключения. Некоторые кланы не входят ни в одну секту, а Каитиффов в большинстве случаев можно встретить в любой из сект.</p>
+<p>Переплетение клановых и сектантских реалий во многом определяет ночную жизнь Сородича: Вентру из Камарильи понимает свой город совершенно иначе, чем Цимисх из Шабаша.</p>
+<p>Секта — политическая и философская принадлежность вампира — на первый взгляд дело выбора. Однако если Каинит живёт в городе Шабаша, он почти наверняка член Шабаша, хочет он того или нет, а вампиру в городе Камарильи лучше иметь безупречное объяснение, если он решит не подчиняться слову Князя.</p>
+<p>У каждой секты есть своя догма и цель, к которой стремятся её члены. Секты — широко раскинувшиеся организации, населённые такими себялюбивыми созданиями, как вампиры, поэтому в каждом городе секта приобретает свой неповторимый облик. Одни города, где господствует секта, служат образцом её добродетелей, а другие лишь на словах чтят её заветы.</p>`
+    },
+    positions: [],
+    sections: [
+      {
+        title: { en: "Domains of the Dead", ru: "Домены мёртвых" },
+        content: {
+          en: `<p>A city’s Kindred society and even its mortal character depend a great deal upon which Sect holds sway there, or if any Sect holds sway at all. Camarilla domains such as Chicago, London, and Paris look and feel a great deal differently from Sabbat strongholds such as Mexico City, Detroit, and Montreal, which likewise have a different cast than Anarch cities like Los Angeles, San Diego, and San Francisco.</p>
+<p>Individual Kindred define these domains, of course, but simply learning which titles a city employs for its high-status vampires can offer a wealth of insight to the observer. For instance, if a Kindred learns that Detroit has an Archbishop, he’s pretty well assured that the city belongs to the Sabbat, while discovering that all of London is Prince Mithras’ domain lets the vampire know that the city is one of Camarilla allegiance.</p>
+<p>The titles listed on each Sect’s page describe the Sect alignment and duties of that title. Note that not every domain has a member of every given title. Indeed, some domains have many members with a given title, while in others, certain powerful Kindred may hold numerous titles, or there might be so few competent Kindred that each vampire must attend to multiple responsibilities.</p>`,
+          ru: `<p>Общество Сородичей в городе и даже его облик в мире смертных во многом зависят от того, какая секта там властвует и властвует ли там вообще какая-либо секта. Домены Камарильи, такие как Чикаго, Лондон и Париж, выглядят и ощущаются совсем иначе, чем оплоты Шабаша вроде Мехико, Детройта и Монреаля, а те, в свою очередь, не похожи на города Анархов — Лос-Анджелес, Сан-Диего и Сан-Франциско.</p>
+<p>Разумеется, облик этих доменов определяют отдельные Сородичи, но уже одно знание того, какие титулы носят в городе высокопоставленные вампиры, многое скажет наблюдателю. Например, если Сородич узнаёт, что в Детройте есть Архиепископ, он может быть вполне уверен, что город принадлежит Шабашу, а узнав, что весь Лондон — домен Князя Митраса, вампир поймёт, что город верен Камарилье.</p>
+<p>Титулы, перечисленные на странице каждой секты, указывают, к какой секте они относятся и какие обязанности несут их носители. Учтите, что не в каждом домене есть носитель каждого титула. Более того, в одних доменах один и тот же титул носят многие, в других могущественные Сородичи совмещают сразу несколько титулов, а где-то толковых Сородичей так мало, что каждому вампиру приходится нести несколько обязанностей одновременно.</p>`
+        }
+      },
+      {
+        title: { en: "Autarkis", ru: "Автаркис" },
+        content: { en: "<p>Not every Kindred belongs to a Sect, nor swears fealty to a Clan, Prince, Bishop, or other such entity. These Autarkis often lead solitary unlives not unlike hermits or outcasts. The lot of the Autarkis is unique in every case — what drove her into self-rule, and why does the local Sect allow an individual to flout its primacy? In some cases, an Autarkis is beneath notice, as with a Nosferatu who keeps to his warrens on the outskirts of town or an irretrievably damaged Malkavian who dwells in the Barrens. In other cases, the Autarkis is simply too powerful or otherwise ungovernable for the local Sect to bring under its sway. These latter are often terrifying, warlike when prodded, and nearly legendary in the domain. If you’re such a badass that you can thumb your nose at every pack of Templars or Archon strike team the local Kindred call in to force you to toe the line, you’d make a fine Autarkis.</p>", ru: "<p>Не каждый Сородич принадлежит к секте или присягает на верность клану, Князю, Епископу или иной подобной власти. Эти Автаркис часто ведут одинокую не-жизнь, подобно отшельникам или изгоям. Судьба каждого Автаркиса неповторима: что толкнуло его к самоуправлению и почему местная секта позволяет одиночке пренебрегать её главенством? Иногда Автаркис попросту не стоит внимания — как Носферату, не покидающий своих нор на окраине города, или безнадёжно повреждённый рассудком Малкавиан, обитающий в Пустошах. В других случаях Автаркис слишком могущественен или вовсе неуправляем, чтобы местная секта могла его подчинить. Такие, как правило, внушают ужас, воинственны, если их раздразнить, и в домене почти легендарны. Если вы настолько круты, что можете показать нос любой стае Тамплиеров или ударной группе Архонтов, которых местные Сородичи вызовут, чтобы поставить вас на место, из вас выйдет отличный Автаркис.</p>" }
+      }
+    ],
+    views: []
+  },
+  {
+    id: 'camarilla',
+    name: { en: "The Camarilla", ru: "Камарилья" },
+    strongholds: { en: "Chicago, New Orleans, Vienna, London, Paris", ru: "Чикаго, Новый Орлеан, Вена, Лондон, Париж" },
+    summary: { en: "The Camarilla holds up the Traditions as the highest authority, with a figure known as the Prince acting as the ultimate authority to both interpret and enforce those laws in each domain. First and foremost, the Camarilla sees its role as maintaining the Masquerade, but in domains with accomplished Kindred, the conflicts between them regularly bring the rest of the Traditions into consideration as well. The Camarilla considers itself a well-heeled Sect of genteel vampires, and the term Kindred originates with it, in the idea that all members of the Camarilla are peers in the same august organization. Of course, the social hierarchy of the Camarilla is an elaborate construct, and vicious interpersonal politics and ancient grudges shape the nightly affairs of the “Ivory Tower.”", ru: "Камарилья почитает Традиции высшей властью, а фигура, именуемая Князем, служит верховной властью, которая толкует эти законы и следит за их соблюдением в каждом домене. Прежде всего Камарилья видит свою роль в поддержании Маскарада, но в доменах, где немало искушённых Сородичей, их распри то и дело заставляют вспоминать и об остальных Традициях. Камарилья считает себя благовоспитанной сектой утончённых вампиров, и само слово «Сородичи» пошло от неё — от идеи, что все члены Камарильи равны в одной почтенной организации. Разумеется, социальная иерархия Камарильи — затейливое сооружение, и ночную жизнь «Башни из Слоновой Кости» определяют жестокие личные интриги и древние обиды." },
+    description: {
+      en: `<p>The Camarilla is also known as “The Ivory Tower,” and the Sect lives up to that moniker. Created in the 15th century, the Camarilla was formed to preserve and protect vampire society against the decimation brought on by the Inquisition as well as the power drain presented by the War of Princes during the Dark Ages. The leaders of the Camarilla ruthlessly enforced the Tradition of the Masquerade, elevating it to the Sect’s highest law, a priority they continue to pursue even in modern nights. These so-called “Kindred” seek to maintain a quiet harmony between vampires and humanity — a goal constantly threatened by the Sabbat.</p>
+<p>The Camarilla considers itself to be vampire society, and there is some validity to their hubris. It is the largest Sect of Kindred, after all, and nearly any city on the globe likely has some Camarilla presence. A Kindred who walks into a new city and looks for the local vampire population will, more often than not, find a Camarilla court. This expansiveness is partially due to the fact that the Camarilla says that any vampire, regardless of Clan or bloodline, may go to a Prince and claim membership in the Camarilla. It’s also partially due to the fact that the Camarilla claims that all vampire society falls under its authority, regardless of what other vampires believe. Many Kindred find it easier to sit in the shadow of the Ivory Tower than debate the point.</p>
+<p>Over the centuries, the Camarilla has moved to make good on its claims of global dominance, but with limited success. Vampires are territorial by nature, and there is a world of difference between a Prince supporting the idea that a Justicar claims total authority over the globe and Archons showing up at the borders of her domain and demanding total obedience. Elder vampires who remember a time before Sects scoff at what they see as “neonate audacity.” Still, the fires of the Inquisition continue to burn in many elders’ memories, and many are willing to give up a few rights to continue preserving the Masquerade and assure their safety against mortal society.</p>
+<p>Camarilla cities are not as cosmopolitan as the Sect asserts. While Kindred of any lineage can claim membership, most come from the founding Clans of the Camarilla: the Brujah, Gangrel, Malkavians, Nosferatu, Toreador, Tremere, and Ventrue. These Clans helped to create the Camarilla, and they have a seat on the <a href="sects.html#camarilla/inner-circle">Inner Circle</a>. Vampires of other bloodlines can attend conclave and meetings, but they are treated as minority voices or simply ignored.</p>
+<p>After the Sabbat formed, the Camarilla opposed them as the only way to preserve and protect the Masquerade and its own Kindred. As the Sabbat threw away the Traditions and all pretenses of humanity due to their paranoia about Gehenna, the Ivory Tower stood its ground and declared the Sabbat as enemies of the Sect. Since then, the Camarilla has been in an alternating cold and hot war, trading territories like two warring nations, and anyone who does not stand with the Camarilla against the Sabbat may be considered to be aiding the enemy.</p>
+<p>As a result of this ongoing conflict with the Sabbat, in modern nights the Ivory Tower is crumbling, losing a few bricks here and there while it proudly proclaims itself to be strong and whole. The elders cling to their power bases, growing increasingly paranoid that other Kindred are Sabbat infiltrators or Anarch sympathizers. Neonates feel more and more like serfs to the elder nobility, asked to protect and uphold an organization in which they have little hope of advancement but plenty of opportunities for punishment. The ancillae end up in the worst position: unable to break the glass ceiling of elder dominance, but given enough scraps of power to make the younger Kindred sharpen their knives in jealousy.</p>
+<p>The neonates and younger ancillae have an increasing advantage — modern technology. Elders find themselves unable or unwilling to master the tools and concepts of the modern nights: smartphones, tablet computers, concealable body armor, portable weaponry, social networking. They fall further and further behind in a world where even children know how to blog and media becomes increasingly fragmented. Some young Kindred co-opt these tools and use them to further the preservation of the Masquerade, but others wonder why they can’t take the power that the elders so jealously guard — not only political power, but the very blood in their veins through the foul act of diablerie. Therefore, the elders increasingly lash out at things they don’t understand, destroying loyal servant and treacherous childer alike.</p>
+<p>The enemies of the Camarilla have taken notice, and bide their time.</p>`,
+      ru: `<p>Камарилью также называют «Башней из Слоновой Кости», и секта вполне оправдывает это прозвище. Созданная в XV веке, Камарилья была призвана сохранить и защитить общество вампиров от истребления, которое несла Инквизиция, и от истощения сил, вызванного Войной Князей в Тёмные века. Вожди Камарильи безжалостно насаждали Традицию Маскарада, возведя её в высший закон секты, и остаются верны этому и в современные ночи. Эти так называемые «Сородичи» стремятся сохранять тихую гармонию между вампирами и человечеством — цель, которой постоянно угрожает Шабаш.</p>
+<p>Камарилья считает себя обществом вампиров как таковым, и в этой гордыне есть доля истины. В конце концов, это крупнейшая секта Сородичей, и почти в любом городе мира, скорее всего, есть хоть какое-то присутствие Камарильи. Сородич, который приезжает в новый город и ищет местных вампиров, чаще всего найдёт двор Камарильи. Отчасти такой размах объясняется тем, что, по словам Камарильи, любой вампир, независимо от клана или линии крови, может явиться к Князю и заявить о своём членстве в секте. Отчасти же тем, что Камарилья объявляет всё общество вампиров подвластным себе, что бы ни думали об этом другие вампиры. Многим Сородичам проще жить в тени Башни из Слоновой Кости, чем спорить об этом.</p>
+<p>На протяжении веков Камарилья пыталась подкрепить делом свои притязания на мировое господство, но с ограниченным успехом. Вампиры по природе своей ревностно охраняют свою территорию, и одно дело, когда Князь поддерживает саму идею, что Юстициар обладает полной властью над всем миром, и совсем другое — когда на границах её домена появляются Архонты и требуют беспрекословного подчинения. Старейшины, помнящие времена до появления сект, насмехаются над тем, что считают «дерзостью неонатов». И всё же костры Инквизиции по-прежнему пылают в памяти многих старейшин, и многие готовы поступиться частью своих прав, чтобы и дальше хранить Маскарад и оберегать себя от общества смертных.</p>
+<p>Города Камарильи не так космополитичны, как утверждает секта. Хотя заявить о членстве могут Сородичи любого происхождения, большинство принадлежит к кланам-основателям Камарильи: Бруха, Гангрелам, Малкавианам, Носферату, Тореадорам, Тремерам и Вентру. Эти кланы помогли создать Камарилью и имеют место во <a href="sects.html#camarilla/inner-circle">Внутреннем Круге</a>. Вампиры других линий крови могут посещать конклавы и собрания, но к ним относятся как к голосу меньшинства или попросту не замечают.</p>
+<p>Когда появился Шабаш, Камарилья выступила против него, видя в этом единственный способ сохранить и защитить Маскарад и собственных Сородичей. Когда Шабаш отбросил Традиции и всякое подобие человечности из-за своего параноидального страха перед Геенной, Башня из Слоновой Кости не сдала позиций и объявила Шабаш врагом секты. С тех пор Камарилья ведёт с ним то холодную, то горячую войну, обмениваясь территориями, словно два враждующих государства, и любого, кто не стоит на стороне Камарильи против Шабаша, могут счесть пособником врага.</p>
+<p>Из-за этого непрекращающегося противостояния с Шабашем в современные ночи Башня из Слоновой Кости рушится, теряя то тут, то там по кирпичику, но при этом гордо провозглашая себя сильной и несокрушимой. Старейшины цепляются за свою власть, всё сильнее подозревая в других Сородичах лазутчиков Шабаша или сочувствующих Анархам. Неонаты всё больше чувствуют себя крепостными при знати-старейшинах: от них требуют защищать и поддерживать организацию, в которой у них мало надежды на продвижение, зато предостаточно поводов для наказания. Хуже всего приходится анциллам: пробить стеклянный потолок власти старейшин они не могут, но получают достаточно крох власти, чтобы младшие Сородичи из зависти точили на них ножи.</p>
+<p>У неонатов и молодых анцилл есть растущее преимущество — современные технологии. Старейшины не могут или не хотят осваивать инструменты и понятия современных ночей: смартфоны, планшеты, скрытые бронежилеты, портативное оружие, социальные сети. Они всё сильнее отстают в мире, где даже дети умеют вести блоги, а медиапространство становится всё более раздробленным. Одни молодые Сородичи обращают эти инструменты на пользу Маскараду, другие же задаются вопросом, почему бы им не забрать власть, которую старейшины так ревностно охраняют, — не только политическую власть, но и саму кровь в их жилах, через гнусное деяние диаблери. Поэтому старейшины всё чаще обрушиваются на то, чего не понимают, уничтожая без разбора и верных слуг, и вероломных потомков.</p>
+<p>Враги Камарильи это заметили — и выжидают.</p>`
+    },
+    clans: { en: "Brujah, Gangrel, Malkavian, Nosferatu, Toreador, Tremere, Ventrue", ru: "Бруха, Гангрел, Малкавиан, Носферату, Тореадор, Тремер, Вентру" },
+    positions: [
+      {
+        title: { en: "Prince", ru: "Князь" },
+        desc: {
+          en: `<p>The preeminent vampire of a Camarilla city and probably the most numerous position of ultimate authority among Western Kindred, Princes are the rulers of given cities. Some Princes are tyrants or absolute monarchs of the Damned while others are politically feeble puppets propped up by more powerful supporters, but the position of Prince is one acknowledged and even (grudgingly) respected by all vampires, even those not of the Camarilla.</p>
+<p>A Prince’s duties and privileges are many, but the most important is the interpretation and enforcement of the Traditions, particularly the Masquerade. Beyond that, a Prince has any individual powers he can claim and uphold, such as declaring Elysium, calling a Blood Hunt, adjudicating disputes between residents of his domain, the right to claim a blood-tribute, and potentially even the right to name, ignore, or even disband the Primogen.</p>
+<p>Kindred of any age can in theory be Princes, but in reality, praxis — the right of Princes to rule — goes only so far as the Kindred members of a domain respect and allow it. A weak or young Prince might be ineffectual or even a laughingstock, while just speaking the name of the aforementioned Mithras or Prince Lodin of Chicago might be enough to cause a shiver of fear down the spines of those cities’ vampires.</p>
+<p>The role of Prince is a complex and varied one and much has been said about it, but ultimately, a Prince is master of the domain.</p>`,
+          ru: `<p>Первенствующий вампир города Камарильи и, вероятно, самая распространённая высшая власть среди западных Сородичей, Князья — правители городов. Одни Князья — тираны или абсолютные монархи Проклятых, другие — политически слабые марионетки, которых держат на плаву более могущественные сторонники, но положение Князя признают и даже (пусть и неохотно) уважают все вампиры, даже не принадлежащие к Камарилье.</p>
+<p>Обязанностей и привилегий у Князя много, но важнейшая из них — толкование Традиций и надзор за их соблюдением, в особенности Маскарада. Помимо этого, Князь обладает теми полномочиями, какие сумеет заявить и отстоять: объявлять Элизиум, объявлять Охоту Крови, разрешать споры между обитателями своего домена, требовать кровавую дань и, возможно, даже назначать, игнорировать или распускать Примоген.</p>
+<p>Теоретически Князем может стать Сородич любого возраста, но на деле праксис — право Князя править — простирается лишь настолько, насколько его уважают и допускают Сородичи домена. Слабый или молодой Князь может оказаться беспомощным и даже посмешищем, тогда как одного имени Митраса, Князя Лондона, или Князя Чикаго Лодина достаточно, чтобы по спинам вампиров этих городов пробежал холодок.</p>
+<p>Роль Князя сложна и многогранна, и о ней сказано немало, но в конечном счёте Князь — хозяин домена.</p>`
+        }
+      },
+      {
+        title: { en: "Seneschal", ru: "Сенешаль" },
+        desc: { en: "The Prince's right hand, who may act with the Prince's authority in their absence.", ru: "Правая рука Князя, имеющая право действовать от его имени в его отсутствие." }
+      },
+      {
+        title: { en: "Primogen", ru: "Примоген" },
+        desc: {
+          en: `<p>Primogen is a flexible title. In some domains, a Primogen is simply the eldest and most influential Kindred of a given Clan. In others, a Primogen is a member of a council of advisors to the Prince. In some domains, Princes appoint the Primogen (and they may even appoint multiple Primogen of the same Clan, to keep that Clan divided) while in other cities, Primogen arise from among the most powerful members of that Clan or as a result of popular Clan politics.</p>
+<p>This is perhaps the most difficult of Camarilla titles for a new Kindred to understand.</p>`,
+          ru: `<p>Примоген — гибкий титул. В одних доменах Примоген — просто старейший и самый влиятельный Сородич данного клана. В других Примоген — член совета советников при Князе. В некоторых доменах Князья сами назначают Примогенов (и могут даже назначить нескольких Примогенов от одного клана, чтобы держать этот клан разобщённым), тогда как в других городах Примогенами становятся самые могущественные члены клана или победители в его внутренней политике.</p>
+<p>Пожалуй, для нового Сородича это самый трудный для понимания титул Камарильи.</p>`
+        }
+      },
+      {
+        title: { en: "Harpy", ru: "Гарпия" },
+        desc: { en: "Harpies are the opinion leaders and the trend-setters to whom other Kindred look when it comes to matters of taste, style, philosophy, or politics. A Harpy’s word influences the domain’s attitudes and can be a powerful supporter of the status quo or a force for insidious change. Harpies are rarely appointed directly (and Kindred rarely trust those who are). Instead, a Harpy paradoxically becomes so by acting as a Harpy. The Harpy’s role is often intertwined with domain politics, and it is a bold or foolish Prince who neglects those vampires who represent the cutting edge of popular opinion in her domain.", ru: "Гарпии — законодатели мнений и моды, на которых равняются другие Сородичи в вопросах вкуса, стиля, философии или политики. Слово Гарпии влияет на настроения в домене и может стать мощной опорой существующего порядка — или силой исподволь подтачивающих перемен. Гарпий редко назначают напрямую (а назначенным Сородичи редко доверяют). Парадоксальным образом Гарпией становятся, ведя себя как Гарпия. Роль Гарпии часто тесно переплетена с политикой домена, и лишь смелый или глупый Князь пренебрегает вампирами, которые олицетворяют передний край общественного мнения в его домене." }
+      },
+      {
+        title: { en: "Sheriff", ru: "Шериф" },
+        desc: { en: "The Sheriff is the Prince’s right-hand Kindred, responsible for the physical enforcement of Princely decree. Some Sheriffs are diligent masters-at-arms while others are thuggish, bloody fuckheads who abuse their authority to torment those beneath their station. A Sheriff may appoint Hounds to assist him (or the Prince may appoint them, in the interests of curtailing a Sheriff’s overt power).", ru: "Шериф — правая рука Князя, отвечающая за силовое исполнение княжеских указов. Одни Шерифы — усердные мастера боя, другие — кровожадные громилы и мерзавцы, злоупотребляющие властью, чтобы мучить тех, кто ниже их по положению. Шериф может назначать себе в помощь Гончих (или их назначает Князь, чтобы ограничить явную власть Шерифа)." }
+      },
+      {
+        title: { en: "Keeper of Elysium", ru: "Хранитель Элизиума" },
+        desc: { en: "This is a largely honorific title, though it has many practical responsibilities. The Keeper of Elysium assures that the customs of Elysium are observed, and is a caretaker of sites declared Elysium by a Prince.", ru: "Во многом почётный титул, хотя и с немалыми практическими обязанностями. Хранитель Элизиума следит за соблюдением обычаев Элизиума и опекает места, объявленные Элизиумом Князем." }
+      },
+      {
+        title: { en: "Scourge", ru: "Бич" },
+        desc: { en: "In this time, which many elders believe to be the Time of Thin Blood, the Scourge is responsible for destroying those vampires of 14th and higher Generation. This is a position most often found in paranoid domains where elders believe that fighting the symptoms of the Final Nights will stave off the coming of Gehenna.", ru: "В нынешние времена, которые многие старейшины считают Временем Жидкой Крови, Бич отвечает за уничтожение вампиров 14-го и более высоких поколений. Эта должность чаще всего встречается в параноидальных доменах, где старейшины верят, что борьба с признаками Последних Ночей отсрочит приход Геенны." }
+      },
+      {
+        title: { en: "Justicar", ru: "Юстициар" },
+        desc: { en: "These are the judges appointed by the Inner Circle to be the Camarilla’s eyes, hands and, if necessary, fists. It is the Justicars who decide the punishment for those who have violated the Traditions on a widespread level. A Justicar serves for 13 years, and her actions may be challenged only by another Justicar.", ru: "Судьи, назначаемые Внутренним Кругом, — глаза, руки и, если потребуется, кулаки Камарильи. Именно Юстициары определяют наказание для тех, кто нарушил Традиции в широком масштабе. Юстициар служит 13 лет, и оспорить его действия может только другой Юстициар." }
+      },
+      {
+        title: { en: "Archon", ru: "Архонт" },
+        desc: { en: "Each Justicar selects a number of minions, known as Archons, to act in his name as suits his purposes. Archons are typically chosen from the upper ranks of ancillae and occasionally elders of lesser station. Justicars occasionally choose Archons to carry out specific missions, and prefer political savvy, insight, and skill over standing and clout. An Archon’s position typically lasts for as long as a Justicar wishes to retain her, but no longer than the Justicar’s tenure.", ru: "Каждый Юстициар выбирает себе подручных — Архонтов, — которые действуют от его имени так, как ему угодно. Архонтов обычно набирают из высших рядов анцилл, а иногда и из старейшин невысокого положения. Порой Юстициары выбирают Архонтов для конкретных заданий и ценят политическое чутьё, проницательность и умения выше положения и веса. Архонт обычно остаётся в должности, пока этого хочет Юстициар, но не дольше срока полномочий самого Юстициара." }
+      },
+      {
+        title: { en: "Alastor", ru: "Аластор" },
+        desc: { en: "If the Archons and Justicars are the law enforcement agencies of the Camarilla, the Alastors are the secret police. Moving unseen and unnoticed through the Camarilla, they serve a variety of purposes at the Inner Circle’s command. Mostly, however, the Alastors hunt the most dangerous criminals to the Camarilla — those on the so-called “Red List.” While the anonymous existence of the Alastors can be a difficult one, it does have its rewards, specifically a more-or-less universal immunity to prosecution from local Princes.", ru: "Если Архонты и Юстициары — правоохранительные органы Камарильи, то Аласторы — её тайная полиция. Незримо и незаметно перемещаясь по Камарилье, они выполняют самые разные поручения Внутреннего Круга. Но в основном Аласторы охотятся на самых опасных для Камарильи преступников — тех, кто внесён в так называемый «Красный Список». Анонимное существование Аластора бывает нелёгким, но у него есть свои награды, в частности почти всеобщая неприкосновенность перед судом местных Князей." }
+      },
+      {
+        title: { en: "The Inner Circle", ru: "Внутренний Круг" },
+        desc: { en: "The true hub of the Camarilla, this group meets once every 13 years to plan out the business and direction of vampire society — as much as any group can presume to dictate the doings of a race of immortal predators. Every Clan is permitted one representative, usually the eldest member of the Clan, as only the eldest may cast the Clan’s vote.", ru: "Подлинное средоточие Камарильи. Эта группа собирается раз в 13 лет, чтобы определить дела и направление общества вампиров — насколько вообще какая-либо группа может диктовать поступки расы бессмертных хищников. Каждому клану дозволен один представитель, обычно старейший член клана, поскольку лишь старейший может отдать голос клана." }
+      }
+    ],
+    sections: [
+      {
+        title: { en: "Practices", ru: "Обычаи" },
+        content: {
+          en: `<p>At the heart of the Camarilla lie the Traditions, and at the heart of the Traditions lies the Prince. Whether in name or deed, the Prince enforces the Traditions within their domains and punishes those who violate their law. Many Princes hold a regular court, which function as a combination of social affair and legal proceeding. At court, vampires gossip, politick, and gain favor with the Prince, and the Prince and his officers handle matters of the law and render judgment or enact policies.</p>
+<p>When a vampire is found guilty of high crimes (such as an egregious breach of the Masquerade, the diablerie of another Kindred, or offending the Prince), the Prince can call for the Lextalionis – the dreaded blood hunt. The Prince declares the hunt in his court, and the word filters down through his Primogen to the Clans. All who hear the call must participate (although “participation” can simply mean staying out of the way when the hunters come through). Once in a while such a hunt is called to hound the criminal Kindred into exile outside the city’s borders, but more often than not the hunt only ends when the hunted suffers the Final Death. Some Princes even turn a blind eye to the act of Amaranth during such a hunt.</p>
+<p>But not all legality centers around discipline and punishment. The currency of the Camarilla (and many other independent vampires that deal with the Camarilla) is a system of favors and debts. Such debts (or “boons”) are not only given and incurred, but are also traded between vampires in a healthy, invisible economy. The boon you owe to the Brujah Primogen might ultimately be paid off to an elder of the Malkavian Clan, so vampires are always careful about whom they owe favors to. Because ignoring a boon can threaten this entire economy, any hint of rebellion against the system is met with an overwhelming response by the Harpy and the rest of the local vampires.</p>`,
+          ru: `<p>В сердце Камарильи лежат Традиции, а в сердце Традиций — Князь. По титулу или на деле, Князь следит за соблюдением Традиций в своём домене и карает тех, кто нарушает его закон. Многие Князья регулярно собирают двор, который служит одновременно светским раутом и судебным заседанием. При дворе вампиры сплетничают, плетут интриги и добиваются расположения Князя, а Князь и его приближённые решают правовые вопросы, выносят приговоры и устанавливают порядки.</p>
+<p>Если вампира признают виновным в тяжком преступлении (например, в вопиющем нарушении Маскарада, диаблери другого Сородича или оскорблении Князя), Князь может объявить Лекс Талионис — грозную Охоту Крови. Князь объявляет охоту при своём дворе, и через Примогенов весть расходится по кланам. Все, кто услышал призыв, обязаны участвовать (хотя «участие» может означать просто не путаться под ногами у охотников). Изредка такую охоту объявляют, чтобы изгнать преступника за пределы города, но гораздо чаще она заканчивается лишь Окончательной Смертью жертвы. Некоторые Князья во время такой охоты даже закрывают глаза на Амарант.</p>
+<p>Но не всё правосудие сводится к дисциплине и наказаниям. Валютой Камарильи (и многих независимых вампиров, имеющих с ней дела) служит система одолжений и долгов. Такими долгами, или «услугами», не только обмениваются — их ещё и передают от вампира к вампиру в здоровой незримой экономике. Услуга, которую вы задолжали Примогену Бруха, в итоге может быть выплачена старейшине клана Малкавиан, поэтому вампиры всегда внимательно следят за тем, кому они должны. Поскольку пренебрежение долгом угрожает всей этой экономике, любой намёк на бунт против системы встречает сокрушительный ответ Гарпии и остальных местных вампиров.</p>`
+        }
+      },
+      {
+        title: { en: "Conclaves", ru: "Конклавы" },
+        content: {
+          en: `<p>Conclaves are the center of global Camarilla politics, serving as the highest court of Camarilla legislation, a high-level session of Sect-wide policy, and a political rally all rolled into one. Only called by a Justicar, all Kindred that the Camarilla claims authority over can attend a conclave, and the proceedings can be over in a few hours or stretch on for many weeks. Given the open-door policy of conclaves, security is an issue, and the location of a particular conclave might not be announced until a few days beforehand.</p>
+<p>Generally, conclaves are called because of the actions of a powerful individual (such as a Prince) or due to a serious breach of the Traditions, but once called, any Kindred may bring a grievance to the conclave and have it addressed. Entire domains have been reshaped by conclaves: wars declared, blood hunts called, and Princes politely encouraged to suddenly retire. The Traditions are also interpreted here, and amendments or precedents might be added. Princes might be given emergency powers or special dispensation to deal with particularly unruly problems (such as a local Sabbat infestation).</p>
+<p>Not all conclaves are convened due to a problem, however. Some Justicars schedule regular conclaves to allow for more long-term policy discussions and to handle less immediate but still pressing cases that have accumulated over the year. Many Camarilla Kindred use the opportunity to fraternize with others of their position or lineage, and some view it as a chance to blow off some steam and party. Over the years, however, security has become tighter and tighter due to concerns about the Camarilla’s enemies, and more and more only key elders seem to be able to attend and have their voices heard.</p>`,
+          ru: `<p>Конклавы — центр мировой политики Камарильи: высший законодательный суд секты, совещание на высшем уровне по вопросам политики всей секты и политический митинг одновременно. Созвать конклав может только Юстициар; присутствовать на нём вправе все Сородичи, над которыми Камарилья заявляет свою власть, а заседание может завершиться за несколько часов или растянуться на много недель. Раз двери конклава открыты для всех, безопасность становится серьёзной заботой, и место проведения конклава порой объявляют лишь за несколько дней.</p>
+<p>Обычно конклавы созывают из-за действий какой-то влиятельной особы (например, Князя) или из-за серьёзного нарушения Традиций, но раз уж конклав созван, любой Сородич может вынести на него свою жалобу и добиться её рассмотрения. Конклавы перекраивали целые домены: объявляли войны и Охоты Крови, а Князьям вежливо советовали внезапно уйти на покой. Здесь же толкуют Традиции и могут добавлять к ним поправки или прецеденты. Князьям могут предоставить чрезвычайные полномочия или особое разрешение для решения особо трудных проблем (например, Шабаша, обосновавшегося в городе).</p>
+<p>Впрочем, не все конклавы созываются из-за проблем. Некоторые Юстициары регулярно проводят конклавы, чтобы обсуждать долгосрочную политику и разбирать накопившиеся за год дела — не самые срочные, но всё же важные. Многие Сородичи Камарильи пользуются случаем, чтобы пообщаться с равными по положению или происхождению, а некоторые видят в этом возможность выпустить пар и повеселиться. Однако с годами меры безопасности становятся всё строже из-за опасений перед врагами Камарильи, и всё чаще присутствовать на конклаве и быть услышанными удаётся лишь ключевым старейшинам.</p>`
+        }
+      },
+      {
+        title: { en: "The Six Traditions", ru: "Шесть Традиций" },
+        content: {
+          en: `<p>Vampires observe a set of customs that exists somewhere between being coded into their undead natures and a social contract that’s ratified every night among the courts of the Damned. Not every vampire affords the idea of the Traditions the respect they deserve — the Sabbat in particular make bold claims about the flaws of the Traditions and the weak wills of those who hide behind them — but in practice, most vampires observe the Traditions to some extent. This is most true of the Masquerade, for as bold as the Sabbat or Anarchs may be, even they don’t have the concentrated might to stand against a world of mortals who learn the secret that the undead walk among them.</p>
+<p>Interpreting and enforcing the Traditions is the privilege and responsibility of the Kindred Prince. In some domains, particularly those of non-Camarilla Sects, both the titles and the Traditions themselves may vary, but the core principle is found everywhere: That an undead authority makes the rules and woe to any who feel that they don’t have to heed them.</p>
+<h4>The First Tradition: The Masquerade</h4>
+<p class="tradition-text">Thou shall not reveal thy true nature to those not of the Blood. Doing such shall renounce thy claims of Blood.</p>
+<p>This is the most important Tradition, for its observance protects the race of Caine from discovery by a mortal world that would unite against them in fear and hatred. Many Princes and other Kindred authorities spend a great deal of time using their influence or wealth to cover up breaches of the Masquerade, for the greater good of the Damned who may not even understand the peril in which they place themselves when they breach it. The Camarilla tends to err on the side of the pragmatic, cultivating its power from the shadows, but the Sabbat longs for a time when the Masquerade is no longer necessary, when mortals are little more than blood-thralls born into the shackles of their vampiric masters.</p>
+<h4>The Second Tradition: The Domain</h4>
+<p class="tradition-text">Thy domain is thine own concern. All others owe thee respect while in it. None may challenge thy word while in thy domain.</p>
+<p>Of all the Traditions, Princes often employ the widest range of interpretations when it comes to the Second Tradition. Some Princes maintain that the Second Tradition applies only to those of their station, that a given city is entirely a Prince’s domain and that everyone in it owes him fealty and perhaps tribute. Other Princes are much more liberal, granting each (acknowledged) Kindred in her domain the power of sovereignty over their own territory. Most Princes fall somewhere in the middle, acknowledging that each Kindred makes his own fortune and has a right to authority in areas accepted as his, but not complete autonomy.</p>
+<h4>The Third Tradition: The Progeny</h4>
+<p class="tradition-text">Thou shall only Sire another with the permission of thine Elder. If thou createst another without thine Elder’s leave, both thou and thy Progeny shall be slain.</p>
+<p>Many if not most Princes require that prospective sires seek their permission before performing the Embrace to create fledglings. However, some domains interpret “thine elder” to signify either the elder of one’s own Clan, or even one’s own sire. Note that such liberal domains are often the ones with the greatest Kindred populations, and often ones that come closest to jeopardizing the Masquerade due to Kindred overpopulation.</p>
+<h4>The Fourth Tradition: The Accounting</h4>
+<p class="tradition-text">Those thou create are thine own children. Until thy Progeny shall be Released, thou shall command them in all things. Their sins are thine to endure.</p>
+<p>This Tradition imposes a twofold rule. First, a sire effectively owns her progeny until such a time as she deems them fit to face Kindred society on their own. Second, a wayward childe brings trouble upon his sire’s head, for the sire is responsible for the actions and consequences of her childe until the point at which she is emancipated. This Tradition is simultaneously at the center of some Kindred’s policy of making their childer earn their freedom through a long and arduous process, and other Kindred’s policy of, “Fuck it; you’re a vampire now. Don’t ruin it for the rest of us or I’ll tear your heart out myself. Good luck.”</p>
+<h4>The Fifth Tradition: Hospitality</h4>
+<p class="tradition-text">Honor one another’s domain. When thou comest to a foreign city, thou shall present thyself to the one who ruleth there. Without the word of acceptance, thou art nothing.</p>
+<p>A Prince has the right to dictate who may stay in his domain and who must leave or suffer punishment. This Tradition also imposes the responsibility on a traveling or relocating Kindred to present herself to the local Kindred authority and make herself known and accountable for any missteps. Again, this Tradition’s enforcement falls to the whim of individual Princes. Some are iron-fisted dictators who demand to know the comings and goings of all the Kindred in their cities, while others don’t mind so long as everyone heeds the other Traditions and doesn’t disturb the social order.</p>
+<h4>The Sixth Tradition: Destruction</h4>
+<p class="tradition-text">Thou art forbidden to destroy another of thy kind. The right of destruction belongeth only to thine Elder. Only the Eldest among thee shall call the Blood Hunt.</p>
+<p>The Blood Hunt — the Lextalionis — is the Princely decree that declares another vampire persona non grata. The right of Princes (or “elders,” depending upon the interpretation of the Tradition) to call the Blood Hunt effectively forfeits the hunted Kindred’s unlife; it is the ultimate punishment levied for the most grievous of crimes. Indeed, it is used so sparingly and so severely in most domains that many Princes will even pardon those Kindred who perform diablerie on a vampire under the Lextalionis.</p>`,
+          ru: `<p>Вампиры соблюдают свод обычаев, который находится где-то между законом, вписанным в саму их не-мёртвую природу, и общественным договором, который каждую ночь заново утверждается при дворах Проклятых. Не каждый вампир оказывает Традициям должное уважение — особенно Шабаш, громко заявляющий о недостатках Традиций и слабоволии тех, кто за ними прячется, — но на практике большинство вампиров в той или иной мере их соблюдают. Особенно это касается Маскарада: как бы ни были дерзки Шабаш или Анархи, даже у них не хватит сосредоточенной мощи, чтобы выстоять против мира смертных, узнавших тайну о том, что среди них ходят не-мёртвые.</p>
+<p>Толковать Традиции и следить за их соблюдением — привилегия и обязанность Князя Сородичей. В некоторых доменах, особенно принадлежащих другим сектам, и титулы, и сами Традиции могут отличаться, но основной принцип един повсюду: правила устанавливает власть не-мёртвых, и горе тому, кто решит, что может им не подчиняться.</p>
+<h4>Первая Традиция: Маскарад</h4>
+<p class="tradition-text">Не раскрывай свою истинную природу тем, кто не принадлежит к Крови. Поступив так, ты отрекаешься от права Крови.</p>
+<p>Это важнейшая Традиция, ведь её соблюдение защищает род Каина от разоблачения миром смертных, который объединился бы против вампиров в страхе и ненависти. Многие Князья и другие власти Сородичей тратят немало времени, пуская в ход влияние или богатство, чтобы скрыть нарушения Маскарада ради общего блага Проклятых, которые, возможно, даже не понимают, какой опасности себя подвергают, нарушая его. Камарилья склонна действовать прагматично, взращивая свою власть в тени, а Шабаш мечтает о временах, когда Маскарад станет не нужен, а смертные будут лишь кровавыми рабами, рождёнными в оковах своих хозяев-вампиров.</p>
+<h4>Вторая Традиция: Домен</h4>
+<p class="tradition-text">Твой домен — твоя забота. Все прочие обязаны оказывать тебе уважение, пребывая в нём. Никто не вправе оспаривать твоё слово в твоём домене.</p>
+<p>Из всех Традиций именно Вторую Князья толкуют наиболее по-разному. Одни Князья утверждают, что Вторая Традиция относится лишь к носителям их сана: весь город — домен Князя, и каждый в нём обязан ему верностью, а возможно, и данью. Другие Князья гораздо либеральнее и даруют каждому (признанному) Сородичу своего домена право властвовать над собственной территорией. Большинство Князей держатся где-то посередине: они признают, что каждый Сородич сам кует свою судьбу и имеет право на власть в тех местах, которые признаны его, но не на полную самостоятельность.</p>
+<h4>Третья Традиция: Потомство</h4>
+<p class="tradition-text">Обращай другого лишь с разрешения своего Старейшины. Если ты создашь кого-то без его дозволения — и ты, и твоё Дитя будете уничтожены.</p>
+<p>Многие, если не большинство, Князья требуют, чтобы будущие сиры испрашивали их разрешения, прежде чем даровать Становление и создать птенца. Однако в некоторых доменах слова «твой Старейшина» толкуют как старейшину собственного клана или даже собственного сира. Заметим, что в таких либеральных доменах часто живёт больше всего Сородичей и именно они чаще других ставят Маскарад под угрозу из-за перенаселённости.</p>
+<h4>Четвёртая Традиция: Ответственность</h4>
+<p class="tradition-text">Те, кого ты создал — твои дети. Пока твоё Дитя не будет Освобождено, ты повелеваешь им во всём. Их грехи — твоё бремя.</p>
+<p>Эта Традиция устанавливает двойное правило. Во-первых, сир фактически владеет своим потомством до тех пор, пока не сочтёт его готовым самостоятельно предстать перед обществом Сородичей. Во-вторых, своенравное дитя навлекает беду на голову сира, ведь сир отвечает за поступки дитя и их последствия до тех пор, пока оно не будет освобождено. На этой Традиции держится и обычай одних Сородичей заставлять потомков заслуживать свободу долгим и трудным путём, и подход других: «Да пошло оно всё, теперь ты вампир. Не порти жизнь остальным, а не то я сам вырву тебе сердце. Удачи».</p>
+<h4>Пятая Традиция: Гостеприимство</h4>
+<p class="tradition-text">Уважай домен друг друга. Придя в чужой город, представься тому, кто там правит. Без слова принятия, ты — ничто.</p>
+<p>Князь вправе решать, кто может остаться в его домене, а кто должен уйти или понести наказание. Эта Традиция также обязывает Сородича, который путешествует или переезжает, представиться местной власти Сородичей, заявить о себе и отвечать за любые свои промахи. И снова соблюдение этой Традиции зависит от прихоти отдельных Князей. Одни — железные диктаторы, требующие знать о каждом приезде и отъезде Сородичей в своих городах, другие не слишком возражают, лишь бы все соблюдали остальные Традиции и не нарушали общественный порядок.</p>
+<h4>Шестая Традиция: Уничтожение</h4>
+<p class="tradition-text">Тебе запрещено уничтожать себе подобных. Право на уничтожение принадлежит лишь твоему Старейшине. Только Старейший среди вас может объявить Охоту Крови.</p>
+<p>Охота Крови — Лекс Талионис — это княжеский указ, объявляющий другого вампира персоной нон грата. Право Князей (или «старейшин», в зависимости от толкования Традиции) объявлять Охоту Крови фактически лишает преследуемого Сородича его не-жизни; это высшая мера наказания за самые тяжкие преступления. Более того, в большинстве доменов к ней прибегают так редко и так сурово, что многие Князья даже милуют Сородичей, совершивших диаблери над вампиром, на которого объявлен Лекс Талионис.</p>`
+        }
+      }
+    ],
+    views: [
+      { sect: { en: "The Sabbat", ru: "Шабаш" },
+        text: { en: "The world has spun ever closer to Gehenna, and these so-called “Kindred” are woefully unprepared for the final nights. They will be torn apart, the whole time bleating their delusions of superiority.", ru: "Мир всё ближе подходит к Геенне, а эти так называемые «Сородичи» совершенно не готовы к последним ночам. Их разорвут на части, а они до самого конца будут блеять о своём превосходстве." } },
+      { sect: { en: "The Anarchs", ru: "Анархи" },
+        text: { en: "I don’t hate them because they’re in charge. I hate them because they’re a bunch of psychotic, power-hungry assholes surrounded by mindless sycophants that hope that political power comes from the end of a dick.", ru: "Я ненавижу их не за то, что они у власти. Я ненавижу их за то, что они — кучка психованных, властолюбивых мудаков в окружении безмозглых подхалимов, которые верят, что политическая власть растёт из члена." } },
+      { sect: { en: "The Independents", ru: "Независимые" },
+        text: { en: "They say they rule over all Kindred? The Romans had something similar going, and things will end up the same for the Camarilla. I only deal with them because they’re the largest pool of clients.", ru: "Они говорят, что правят всеми Сородичами? У римлян было нечто похожее, и Камарилья кончит так же. Я имею с ними дело только потому, что у них больше всего клиентов." } }
+    ]
+  },
+  {
+    id: 'sabbat',
+    name: { en: "The Sabbat", ru: "Шабаш" },
+    strongholds: { en: "Detroit, Miami, Mexico City, Montreal, Madrid", ru: "Детройт, Майами, Мехико, Монреаль, Мадрид" },
+    summary: { en: "The Sabbat holds an apocalyptic outlook, believing that the time for Gehenna is nigh, and the Ancients will soon rise from their graves and devour their errant get. It has little regard for the Traditions other than immediate self-preservation, and its domains are hellish urban warzones where people may well have seen vampire activity but simply chalk it up to the weirdness and horror of the World of Darkness. The Masquerade (or “The Silence of the Blood,” as they call it) is tenuous in Sabbat domains, and much of its poor relationship with the Camarilla owes to its recklessness and shortsighted brand of fiery fanaticism. The Sabbat believes that ultimately, vampires must assert their place over the mortal world instead of hiding from it, if they are to survive the fangs of their creators. Part fanatical death worshippers, part millennial doomsday cult, the “Sword of Caine” is neither subtle nor tolerant.", ru: "Шабаш придерживается апокалиптических взглядов: он верит, что время Геенны близко и что вскоре Древние восстанут из могил и пожрут своё заблудшее потомство. К Традициям он почти не питает уважения, если не считать соображений сиюминутного самосохранения, а его домены — адские городские зоны боевых действий, где люди вполне могли видеть проявления вампиров, но списывают их на странности и ужасы Мира Тьмы. Маскарад (или «Безмолвие Крови», как его называют в Шабаше) в доменах Шабаша держится на волоске, и плохие отношения секты с Камарильей во многом объясняются её безрассудством и недальновидным огненным фанатизмом. Шабаш верит, что в конечном счёте вампиры должны утвердить своё господство над миром смертных, а не прятаться от него, если хотят уцелеть перед клыками своих создателей. Отчасти фанатичные поклонники смерти, отчасти милленаристский культ судного дня, «Меч Каина» не отличается ни тонкостью, ни терпимостью." },
+    description: {
+      en: `<p>Opposite the Camarilla stand the Sect of inhuman vampires known as the Sabbat. Most of the vampiric factions believe that the so-called “Sword of Caine” is a collection of mindless barbarians and ultraviolent fiends, or even demon worshippers bent on bringing Satan to earth. As such, the Sabbat are vilified all throughout vampire society.</p>
+<p>They’re right to fear the Sabbat, but not for those reasons.</p>
+<p>While the “Kindred” (a term the Sabbat despise) of the Ivory Tower cower among mortals and cling to outdated Traditions, the Sabbat prefer to indulge in their vampiric nature. They refuse to wear the tattered rags of humanity or to act as slaves and cattle to their elders. Besides, vampires are clearly and openly superior to mortals — do humans lie down with cows and call them brother? As such, Sabbat vampires consider mortals to be tools and food at best, and have little tolerance for “Cainites” who pretend to be human. They are inherently alien and literally inhumane.</p>
+<p>But the Sword of Caine isn’t just a collection of gore-streaked psychotics running around shopping malls with chainsaws. They reject humanity as a moral basis for their lives, so they have turned to other alternatives. They adhere to a wide variety of Paths of Enlightenment, philosophical tenets that force the Beast into a narrow channel and allow the Cainite to maintain a day-to-day existence that resembles stability (if not sanity). Further, the Sabbat not only rebel against morality, but also against their own inclinations towards solitude. They frequently join together into packs that act as one part religious cult, one part political faction, and one part combat unit.</p>
+<p>Between moral devotion, pack loyalty, and the need to rebel, Sabbat cities are devoid of the calm, quiet society of the Camarilla court. Tensions are always high in Sabbat “dioceses,” and the Cainite’s surroundings often reflect their explosive natures. In cities controlled by Sabbat, murder, robberies, rape, and assault are commonplace. The Sword of Caine threatens every city it possesses, insinuating itself into urban landscapes until they become nothing but raw resources for the eternal crusade. Although the Sabbat might not be any more “evil” than some of the elders of the Camarilla, they are certainly more overt with their acts of destruction and elaborate games of terror.</p>
+<p>Because of these tensions, the Sabbat is hardly a unified entity, and the Sect is home to numerous factions of vampires united under the Sabbat’s banner. One of the most feared is the Black Hand, a special militia hidden within the packs of the Sword of Caine. All members of the Black Hand bear a distinguishing mark — a permanent, mystical sigil on the palms of their right hands. Although this brand may be concealed or made over, it may never be removed — once you’re in the Hand, you’re a member until Final Death. The Sabbat also has its own Inquisition, a small faction of Cainites charged with rooting out heretics and infernalists. If it labels someone as an infernalist, the accusation is unlikely to be denied, and the faction uses torturous tactics to gain the confessions it needs.</p>
+<p>The Loyalist faction believes that it is the “true” Sabbat, claiming that each vampire is his own master. They preach that the freedom to do whatever you want belongs to all vampires, and they tend to act against their leaders’ orders just because they feel they should. There is also the Status Quo faction, who accepts the nature of vampires and knows that shaking the foundations of the Sabbat serves only to distract it from its greater goal. The Moderates oppose the encroachment of rules and guidelines that have no place among such creatures as vampires, resting between Loyalist dogma and Status Quo conservatism. Finally, the eldest members of the Sabbat belong to the Ultra-Conservatives, those who favor centralization and authoritarianism in order to turn the Sabbat into a military force against the Antediluvians and the Camarilla.</p>
+<p>The thread that holds the Sabbat together is a religious zeal to tear down the Antediluvians. When packs or ideologies threaten to explode into all-out civil war, the Sabbat manage to pull together around their common hatred for the Camarilla (who they view as puppets of the Antediluvians). The entire Sect claims that Gehenna is coming, and that they must prepare for those end times when the Antediluvians awake and destroy the world. When the time comes, the Sword of Caine will save the world and take their rightful places as the vampiric lords of the night.</p>
+<p>And the Sabbat has proven to be a serious threat to the Camarilla. Neonates disgusted with staring at the same elders every night dangling power eternally out of their reach have openly joined the Sabbat. Every Prince grows increasingly terrified that one night the Sabbat will show up in his Elysium and murder him. Various cities that have stood as Camarilla strongholds for years are contested or have fallen into Sabbat control. As the nights roll on, the Camarilla has been forced into harsh measures, killing vampires with known (or even suspected) Sabbat affiliation outright. Some Kindred use this increasingly hard-line stance to help remove rivals or better themselves in the eyes of their sires, but for every Sabbat Cainite killed, more join their ranks.</p>`,
+      ru: `<p>Напротив Камарильи стоит секта бесчеловечных вампиров, известная как Шабаш. Большинство вампирских группировок считают так называемый «Меч Каина» сборищем безмозглых варваров и сверхжестоких извергов, а то и демонопоклонников, стремящихся привести на землю Сатану. Поэтому Шабаш поносят во всём обществе вампиров.</p>
+<p>Шабаша боятся не зря — но совсем не по этим причинам.</p>
+<p>Пока «Сородичи» (слово, которое Шабаш презирает) из Башни из Слоновой Кости трусливо прячутся среди смертных и цепляются за устаревшие Традиции, Шабаш предпочитает потакать своей вампирской природе. Его вампиры отказываются носить истрёпанные лохмотья человечности или быть рабами и скотом для своих старейшин. К тому же вампиры явно и открыто превосходят смертных — разве люди ложатся рядом с коровами и называют их братьями? Поэтому вампиры Шабаша считают смертных в лучшем случае орудиями и пищей и с трудом терпят «Каинитов», которые притворяются людьми. Они по самой своей сути чужды людям и в буквальном смысле бесчеловечны.</p>
+<p>Но Меч Каина — это не просто толпа забрызганных кровью психопатов, которые носятся с бензопилами по торговым центрам. Они отвергают человечность как нравственную основу своего существования и потому обратились к иным опорам. Они следуют самым разным Путям Просветления — философским учениям, которые загоняют Зверя в узкое русло и позволяют Каиниту вести повседневное существование, похожее на стабильность (если не на здравомыслие). Более того, Шабаш бунтует не только против морали, но и против собственной склонности вампиров к одиночеству. Его вампиры часто объединяются в стаи, каждая из которых отчасти религиозный культ, отчасти политическая фракция и отчасти боевое подразделение.</p>
+<p>Из-за преданности своим учениям, верности стае и потребности бунтовать в городах Шабаша нет и следа спокойного, тихого общества двора Камарильи. В «диоцезах» Шабаша всегда царит напряжение, и окружение Каинитов часто отражает их взрывной нрав. В городах, подвластных Шабашу, убийства, грабежи, изнасилования и нападения — обычное дело. Меч Каина угрожает каждому городу, которым владеет, проникая в городскую среду, пока та не станет лишь сырьём для вечного крестового похода. Возможно, Шабаш и не «злее» некоторых старейшин Камарильи, но его вампиры определённо куда откровеннее в своих разрушениях и изощрённых играх с террором.</p>
+<p>Из-за этих противоречий Шабаш едва ли един: под его знаменем объединено множество фракций. Одна из самых грозных — Чёрная Рука, особое ополчение, скрытое в стаях Меча Каина. Все члены Чёрной Руки носят отличительный знак — постоянный мистический символ на ладони правой руки. Это клеймо можно скрыть или замаскировать, но удалить его нельзя: вступив в Руку, остаёшься в ней до Окончательной Смерти. Есть у Шабаша и собственная Инквизиция — небольшая фракция Каинитов, призванная искоренять еретиков и инферналистов. Если она объявила кого-то инферналистом, опровергнуть обвинение почти невозможно, а нужные признания эта фракция добывает пытками.</p>
+<p>Фракция Лоялистов считает себя «истинным» Шабашем и утверждает, что каждый вампир сам себе хозяин. Лоялисты проповедуют, что свобода делать всё, что хочется, принадлежит всем вампирам, и нередко идут против приказов своих лидеров просто потому, что считают это правильным. Есть также фракция Статус-кво, которая принимает природу вампиров и понимает, что расшатывание основ Шабаша лишь отвлекает его от главной цели. Умеренные выступают против засилья правил и установлений, которым не место среди таких созданий, как вампиры, и занимают место между догмами Лоялистов и консерватизмом Статус-кво. Наконец, старейшие члены Шабаша принадлежат к Ультраконсерваторам, которые выступают за централизацию и авторитарную власть, чтобы превратить Шабаш в военную силу против Допотопных и Камарильи.</p>
+<p>Шабаш скрепляет религиозное рвение, с которым он стремится низвергнуть Допотопных. Когда стаи или идеологии грозят взорваться полномасштабной гражданской войной, Шабаш сплачивается вокруг общей ненависти к Камарилье (которую считает марионеткой Допотопных). Вся секта утверждает, что Геенна близка и что нужно готовиться к последним временам, когда Допотопные пробудятся и уничтожат мир. Когда этот час настанет, Меч Каина спасёт мир и займёт принадлежащее ему по праву место вампирских владык ночи.</p>
+<p>И Шабаш доказал, что представляет серьёзную угрозу для Камарильи. Неонаты, которым опротивело каждую ночь видеть одних и тех же старейшин, вечно дразнящих их недосягаемой властью, открыто переходят в Шабаш. Каждый Князь всё сильнее боится, что однажды ночью Шабаш явится в его Элизиум и убьёт его. Многие города, долгие годы бывшие оплотами Камарильи, оспариваются или уже перешли под контроль Шабаша. С каждой ночью Камарилья вынуждена прибегать ко всё более жёстким мерам и без разговоров убивает вампиров с известной (или хотя бы подозреваемой) связью с Шабашем. Некоторые Сородичи пользуются этой всё более жёсткой линией, чтобы избавиться от соперников или выслужиться перед своими сирами, но на место каждого убитого Каинита Шабаша приходят новые.</p>`
+    },
+    clans: { en: "Lasombra, Tzimisce (and numerous antitribu)", ru: "Ласомбра, Цимисхи (и многочисленные антитрибу)" },
+    positions: [
+      {
+        title: { en: "Regent", ru: "Регент" },
+        desc: { en: "The Regent is the ultimate authority over all of the Sabbat, ruling the Sect from the Sabbat stronghold in Mexico City. Each of the Archbishops or councils of Bishops is ultimately accountable to the Regent.", ru: "Регент — высшая власть над всем Шабашем; он правит сектой из её твердыни в Мехико. Каждый Архиепископ или совет Епископов в конечном счёте подотчётен Регенту." }
+      },
+      {
+        title: { en: "Cardinal", ru: "Кардинал" },
+        desc: { en: "Cardinals oversee Sabbat affairs in large geographical regions. As the superiors of the Archbishops, Cardinals coordinate the Sabbat in their cities and direct them in the Jyhad. Further, it is their direct duty to bring any cities within their territory under the Sabbat’s sway. Most Sabbat see their Cardinals no more than once per year, if at all, as the duties of the office keep them in constant communication with Bishops, Archbishops, Prisci, and the Regent herself.", ru: "Кардиналы руководят делами Шабаша в обширных географических регионах. Как начальники Архиепископов, Кардиналы координируют Шабаш в своих городах и направляют его в Джихаде. Кроме того, их прямая обязанность — подчинить Шабашу все города на своей территории. Большинство вампиров Шабаша видят своих Кардиналов не чаще раза в год, если вообще видят, поскольку обязанности должности требуют постоянной связи с Епископами, Архиепископами, Прискусами и самим Регентом." }
+      },
+      {
+        title: { en: "Archbishop", ru: "Архиепископ" },
+        desc: { en: "With many of the same powers as the Prince, the Archbishop is the closest analog the Sabbat has to that position. An Archbishop is different, though, in that the Sabbat is less concerned with enforcing the Traditions and more concerned with waging its holy war against the Antediluvians and everyone else. Thus, the Archbishop is part spiritual leader and part warlord, advancing the Sword of Caine’s agenda and establishing Cainite primacy. This last is a difficult task to undertake, as it’s not simply a question of turning a Sabbat city into a living hell and declaring that vampires rule; the fundamentals of the Masquerade and the sheer weight of the mortal population means that is a war to be waged in stages. Too many Sabbat fail to understand this, especially among the young, and lose faith in their leadership because they’re too impatient to play out the long-game Jyhad. This subversion of ignorance is perhaps the Archbishop’s greatest challenge to overcome.", ru: "Обладая многими из полномочий Князя, Архиепископ — ближайший аналог этой должности в Шабаше. Однако Архиепископ отличается тем, что Шабаш меньше заботится о соблюдении Традиций и больше — о ведении священной войны против Допотопных и всех остальных. Поэтому Архиепископ — отчасти духовный лидер, отчасти военачальник, продвигающий замыслы Меча Каина и утверждающий главенство Каинитов. Последнее — задача непростая: недостаточно превратить город Шабаша в сущий ад и объявить, что правят вампиры; основы Маскарада и сама численность смертных означают, что эту войну придётся вести поэтапно. Слишком многие в Шабаше, особенно молодые, этого не понимают и теряют веру в своих вождей, потому что им не хватает терпения разыгрывать долгую партию Джихада. Преодолеть этот подрыв, рождённый невежеством, — пожалуй, главная трудность Архиепископа." }
+      },
+      {
+        title: { en: "Bishop", ru: "Епископ" },
+        desc: { en: "Bishops are those immediately below the Archbishop in Sabbat domains, with the same high-level duties but much narrower scope. A Bishop may be in charge of a single aspect of Cainite unlife in the domain, or she may be a more general spiritual leader, inquisitor against diabolism, military general, or any other specific aspect of Sabbat agenda. Some Sabbat domains have no Archbishop, but are instead ruled by a council of Bishops.", ru: "Епископы стоят непосредственно под Архиепископом в доменах Шабаша и несут те же высокие обязанности, но в гораздо более узкой сфере. Епископ может отвечать за какую-то одну сторону не-жизни Каинитов в домене или быть более общим духовным лидером, инквизитором против дьяволопоклонства, военачальником или кем-то ещё, ведающим определённой частью замыслов Шабаша. В некоторых доменах Шабаша нет Архиепископа — ими правит совет Епископов." }
+      },
+      {
+        title: { en: "Priscus", ru: "Прискус" },
+        desc: { en: "Superficially, a Priscus is similar to a Primogen, but is never appointed by an Archbishop or Bishop; Prisci rise to the rank over time and according to no specific criteria. A Priscus, politically, is an advisor to the local Sabbat authority figures, with no formal role in Sect politics but great practical influence.", ru: "Внешне Прискус похож на Примогена, но его никогда не назначает Архиепископ или Епископ: Прискусы обретают этот ранг со временем и без каких-либо определённых критериев. Политически Прискус — советник местных властей Шабаша, без формальной роли в политике секты, но с большим практическим влиянием." }
+      },
+      {
+        title: { en: "Templar", ru: "Тамплиер" },
+        desc: { en: "Also known as Paladins, the Templars are an elite force of bodyguards appointed by a Bishop or greater leader. Templars serve a variety of duties, always in a martial capacity. Most Archbishops keep a cadre of Paladins in their retinues to handle delicate matters best solved by a judicious application of violence.", ru: "Тамплиеры, которых также называют Паладинами, — элитный отряд телохранителей, назначаемых Епископом или более высоким лидером. Тамплиеры выполняют самые разные обязанности, но всегда военные. Большинство Архиепископов держат в свите отряд Паладинов для деликатных дел, которые лучше всего решаются разумным применением насилия." }
+      },
+      {
+        title: { en: "Ductus", ru: "Дуктор" },
+        desc: { en: "Leaders of individual packs, Ducti attend to the operational matters of their charges, resembling gang leaders or chiefs of small tribes. The title of Ductus is largely honorific, according recognition to the most accomplished member of a pack. Some authority accompanies the title, but the Ductus who throws his weight around is likely to find his ass dumped unceremoniously in a trash bin, if not staked out to welcome the next sunrise.", ru: "Дукторы руководят отдельными стаями и ведают практическими делами своих подопечных, напоминая главарей банд или вождей небольших племён. Титул Дуктора во многом почётный: так признают самого достойного члена стаи. Некоторая власть к титулу прилагается, но Дуктор, который слишком размахивает ею, скорее всего обнаружит себя бесцеремонно выброшенным в мусорный бак, а то и пригвождённым колом встречать следующий рассвет." }
+      },
+      {
+        title: { en: "Pack Priest", ru: "Священник" },
+        desc: { en: "Priests bear the responsibility for the spiritual wellbeing of their packs. Second in command to the Ductus, the Pack Priest officiates all the rituals observed by the pack, and often creates a few for the sole use of the pack. All packs have at least one Pack Priest, though some rare and large packs have two. In the event that the Ductus is eliminated, the Pack Priest becomes a temporary leader until a new leader can be appointed by the Bishop, Archbishop, or (in autonomous packs) the pack itself.", ru: "Священники отвечают за духовное благополучие своих стай. Будучи вторым после Дуктора, Священник совершает все ритуалы, которые соблюдает стая, и часто создаёт несколько ритуалов исключительно для неё. В каждой стае есть хотя бы один Священник, хотя в редких больших стаях их бывает двое. Если Дуктор погибает, Священник становится временным лидером, пока нового не назначит Епископ, Архиепископ или (в автономных стаях) сама стая." }
+      }
+    ],
+    sections: [
+      {
+        title: { en: "Practices", ru: "Обычаи" },
+        content: {
+          en: `<p>Everything in the Sabbat points back to two key (and often conflicting) principles: freedom and loyalty. Their set of laws, the Code of Milan (see below), reinforces these two points. Cainites are free to do what they wish, but they must always remain loyal to the Sword, because only the Sect can protect free vampires from manipulative elders, especially the Antediluvians. Two of the most influential Clans of the Sect, the Lasombra and the Tzimisce, are believed to have destroyed their Antediluvian progenitors and diablerized them, setting the example for the other Sabbat vampire Clans to follow.</p>
+<p>But principles and fervor don’t always hold the Beast at bay. Just like the Camarilla, the Sect contains its own rivalries and political maneuvers, as well as religious and philosophical conflicts that can become just as bloody. These conflicts constantly tear at the Sword, often setting them back from their goals as much (or more) than their enemies do. Although the Sect has organization and structure, each Cainite has too many conflicting loyalties to support a rigid structure. The Sabbat is constantly struggling against itself, only coming together when an enemy appears.</p>
+<p>The core of the Sabbat is the pack, a collection of vampires bound by <a href="glossary.html#vaulderie">Vinculum</a> and common interest. Packs are such an integral part of Sabbat society that Cainites without a pack are often viewed with suspicion and distrust. Each pack usually fights within itself until some authority rises to the top, such as a priest to conduct rituals and a Ductus to lead in secular matters. <a href="sects.html#sabbat/positions">Higher positions</a> exist, but unlike the Camarilla where all power stems from the Prince, in the Sabbat positions tend to build upon the packs. Some dioceses forego higher positions entirely, choosing to have the packs manage and police themselves (often with very mixed results).</p>
+<p>Outside of the Lasombra and Tzimisce, most Sabbat vampires consider themselves to be the “anti-Clans” or <em>antitribu</em> of their parent Clans. Some pervert the expectations of their Clans, while others take the core ideas of their lineage to their most monstrous extreme. A few have even become new bloodlines, manifesting different Disciplines because of their place within the Sabbat. (<em>Antitribu</em> are described under <a href="clans.html#variations">Variations of the Blood</a> on the Clans page.)</p>`,
+          ru: `<p>Всё в Шабаше сводится к двум ключевым (и часто противоречащим друг другу) принципам: свободе и верности. Свод законов Шабаша, Миланский Кодекс (см. ниже), подкрепляет оба этих принципа. Каиниты вольны делать что пожелают, но всегда должны оставаться верны Мечу, потому что лишь секта может защитить свободных вампиров от старейшин-манипуляторов, и прежде всего от Допотопных. Считается, что два самых влиятельных клана секты, Ласомбра и Цимисхи, уничтожили своих Допотопных прародителей и совершили над ними диаблери, подав пример остальным кланам Шабаша.</p>
+<p>Но принципы и пыл не всегда удерживают Зверя. Как и в Камарилье, в секте есть свои соперничества и политические манёвры, а также религиозные и философские конфликты, которые бывают не менее кровавыми. Эти конфликты постоянно раздирают Меч, нередко отбрасывая его от целей не меньше (а то и больше), чем враги. Хотя у секты есть организация и структура, у каждого Каинита слишком много противоречивых привязанностей, чтобы выдерживать жёсткую иерархию. Шабаш постоянно борется сам с собой и объединяется лишь тогда, когда появляется враг.</p>
+<p>Основа Шабаша — стая, группа вампиров, связанных <a href="glossary.html#vaulderie">Винкулумом</a> и общими интересами. Стаи настолько неотъемлемая часть общества Шабаша, что к Каинитам без стаи часто относятся с подозрением и недоверием. Обычно внутри стаи идёт борьба, пока наверх не выдвинется какая-то власть — например, Священник, проводящий ритуалы, и Дуктор, руководящий мирскими делами. Существуют и <a href="sects.html#sabbat/positions">более высокие должности</a>, но в отличие от Камарильи, где вся власть исходит от Князя, в Шабаше должности, как правило, вырастают из стай. Некоторые диоцезы вовсе обходятся без высших должностей, предоставляя стаям самим управлять собой и следить за порядком (часто с весьма неоднозначными результатами).</p>
+<p>Кроме Ласомбра и Цимисхи, большинство вампиров Шабаша считают себя «анти-кланами», или <em>антитрибу</em>, своих родительских кланов. Одни извращают то, чего ждут от их клана, другие доводят основные идеи своего рода до самой чудовищной крайности. Некоторые даже стали новыми линиями крови и обрели иные Дисциплины благодаря своему месту в Шабаше. (<em>Антитрибу</em> описаны в разделе <a href="clans.html#variations">«Вариации Крови»</a> на странице кланов.)</p>`
+        }
+      },
+      {
+        title: { en: "Rituals", ru: "Ритуалы" },
+        content: {
+          en: `<p>Unless they are hasty war-time “shovelheads” that are Embraced, hit over the head with a shovel, and forced to dig their way out of their own grave, most Sabbat vampires go through Creation Rites designed to prove themselves True Sabbat. The rite forces the vampire to prove himself to his new sire or pack, often in a way that strips away much of his Humanity, turning the fledgling from a weak, pathetic human into a proper monster worthy of the Sect.</p>
+<p>Out of mockery of human religious belief, many of the rituals (or “ritae”) and conventions of the Sabbat are perversions of those of the Catholic Church. One of the most notable is the <a href="glossary.html#vaulderie">Vaulderie</a>, a corruption of the Eucharist in which Cainites pour their blood into a chalice and then each drinks the commingled vitae in order to strengthen their loyalty to each other. They also participate in a wide variety of other rituals. Fire, blood, and violence are common themes in their “ritae,” and the rituals involved range from fire dances to ceremonial killing to the corruption of existing games and sports into excuses for violent, bloody slaughter. Their unlives are tense and hostile, and ritae allow Cainites to blow off some steam and reconnect with other vampires before heading back down a road towards mistrust and internal conflict. The goal of these rituals is not only to help create solidarity among Sabbat vampires, but also to push the boundaries of their vampiric bodies and test their capabilities for war.</p>`,
+          ru: `<p>Если не считать наспех созданных в военное время «лопатников», которых обращают, бьют лопатой по голове и заставляют выкапываться из собственной могилы, большинство вампиров Шабаша проходят Обряды Сотворения, призванные доказать, что они — истинный Шабаш. Обряд заставляет вампира проявить себя перед новым сиром или стаей, часто так, что он лишается значительной части Человечности, превращаясь из слабого, жалкого человека в настоящее чудовище, достойное секты.</p>
+<p>В насмешку над человеческой верой многие ритуалы (или «ритаэ») и обычаи Шабаша — это извращённые обряды Католической Церкви. Один из самых известных — <a href="glossary.html#vaulderie">Валдери</a>, искажённое причастие, во время которого Каиниты сливают свою кровь в чашу, а затем каждый пьёт смешанную витэ, чтобы укрепить верность друг другу. Они участвуют и во множестве других ритуалов. Огонь, кровь и насилие — частые мотивы их «ритаэ», а сами ритуалы бывают самыми разными: от огненных плясок и ритуальных убийств до превращения обычных игр и видов спорта в повод для жестокой кровавой резни. Их не-жизнь полна напряжения и враждебности, и ритаэ позволяют Каинитам выпустить пар и вновь сблизиться с другими вампирами, прежде чем вернуться на путь недоверия и внутренних распрей. Цель этих ритуалов — не только сплотить вампиров Шабаша, но и испытать пределы их вампирских тел и проверить их готовность к войне.</p>`
+        }
+      },
+      {
+        title: { en: "The Code of Milan", ru: "Миланский Кодекс" },
+        content: {
+          en: `<ol class="code-list">
+<li><span class="code-num">I.</span><span>The Sabbat shall remain united in its support of the Sect’s Regent. If necessary, a new Regent shall be elected. The Regent shall support relief from tyranny, granting all Sabbat freedom.</span></li>
+<li><span class="code-num">II.</span><span>All Sabbat shall do their best to serve their leaders as long as said leaders serve the will of the Regent.</span></li>
+<li><span class="code-num">III.</span><span>All Sabbat shall faithfully observe all the <em>auctoritas ritae</em>.</span></li>
+<li><span class="code-num">IV.</span><span>All Sabbat shall keep their word of honor to one another.</span></li>
+<li><span class="code-num">V.</span><span>All Sabbat shall treat their peers fairly and equally, upholding the strength and unity of the Sabbat. If necessary, they shall provide for the needs of their brethren.</span></li>
+<li><span class="code-num">VI.</span><span>All Sabbat must put the good of the Sect and the race of Cainites before their own personal needs, despite all costs.</span></li>
+<li><span class="code-num">VII.</span><span>Those who are not honorable under this code will be considered less than equal and therefore unworthy of assistance.</span></li>
+<li><span class="code-num">VIII.</span><span>As it has always been, so shall it always be. The Lextalionis shall be the model for undying justice by which all Sabbat shall abide.</span></li>
+<li><span class="code-num">IX.</span><span>All Sabbat shall protect one another from the enemies of the Sect. Personal enemies shall remain a personal responsibility, unless they undermine Sect security.</span></li>
+<li><span class="code-num">X.</span><span>All Sect members shall protect Sabbat territory from all other powers.</span></li>
+<li><span class="code-num">XI.</span><span>The spirit of freedom shall be the fundamental principle of the Sect. All Sabbat shall expect and demand freedom from their leaders.</span></li>
+<li><span class="code-num">XII.</span><span>The Ritus of Monomacy shall be used to settle disputes among all Sabbat.</span></li>
+<li><span class="code-num">XIII.</span><span>All Sabbat shall support the Black Hand.</span></li>
+</ol>
+<h4>Addenda to the Code of Milan</h4>
+<ol class="code-list">
+<li><span class="code-num">XIV.</span><span>All Sabbat have the right to monitor the behavior and activities of their fellow Sect members in order to maintain freedom and security.</span></li>
+<li><span class="code-num">XV.</span><span>All Sabbat possess the right to call a council of their peers and immediate leaders.</span></li>
+<li><span class="code-num">XVI.</span><span>All Sabbat shall act against Sect members who use the powers and authority the Sabbat has given them for personal gain at the expense of the Sabbat. Action shall be taken only through accepted means, approved by a quorum of Prisci.</span></li>
+</ol>`,
+          ru: `<ol class="code-list">
+<li><span class="code-num">I.</span><span>Шабаш должен оставаться единым в поддержке Регента секты. При необходимости избирается новый Регент. Регент должен способствовать избавлению от тирании, даруя свободу всем членам Шабаша.</span></li>
+<li><span class="code-num">II.</span><span>Все члены Шабаша должны по мере сил служить своим лидерам, пока эти лидеры служат воле Регента.</span></li>
+<li><span class="code-num">III.</span><span>Все члены Шабаша должны неукоснительно соблюдать все <em>auctoritas ritae</em>.</span></li>
+<li><span class="code-num">IV.</span><span>Все члены Шабаша должны держать данное друг другу слово чести.</span></li>
+<li><span class="code-num">V.</span><span>Все члены Шабаша должны относиться к равным справедливо и как к равным, поддерживая силу и единство Шабаша. При необходимости они должны заботиться о нуждах своих собратьев.</span></li>
+<li><span class="code-num">VI.</span><span>Все члены Шабаша должны ставить благо секты и рода Каинитов выше собственных нужд, чего бы это ни стоило.</span></li>
+<li><span class="code-num">VII.</span><span>Те, кто не следует этому кодексу с честью, будут считаться неравными и потому недостойными помощи.</span></li>
+<li><span class="code-num">VIII.</span><span>Как было всегда, так будет всегда. Лекс Талионис станет образцом неумирающего правосудия, которому подчиняются все члены Шабаша.</span></li>
+<li><span class="code-num">IX.</span><span>Все члены Шабаша должны защищать друг друга от врагов секты. Личные враги остаются личной заботой, если только они не подрывают безопасность секты.</span></li>
+<li><span class="code-num">X.</span><span>Все члены секты должны защищать территорию Шабаша от всех прочих сил.</span></li>
+<li><span class="code-num">XI.</span><span>Дух свободы должен быть основополагающим принципом секты. Все члены Шабаша должны ожидать и требовать свободы от своих лидеров.</span></li>
+<li><span class="code-num">XII.</span><span>Для разрешения споров между членами Шабаша используется Ритус Мономахии.</span></li>
+<li><span class="code-num">XIII.</span><span>Все члены Шабаша должны поддерживать Чёрную Руку.</span></li>
+</ol>
+<h4>Дополнения к Миланскому Кодексу</h4>
+<ol class="code-list">
+<li><span class="code-num">XIV.</span><span>Все члены Шабаша имеют право наблюдать за поведением и деятельностью собратьев по секте ради сохранения свободы и безопасности.</span></li>
+<li><span class="code-num">XV.</span><span>Все члены Шабаша имеют право созвать совет равных себе и своих непосредственных лидеров.</span></li>
+<li><span class="code-num">XVI.</span><span>Все члены Шабаша должны выступать против тех членов секты, кто использует данные им Шабашем силу и власть ради личной выгоды в ущерб Шабашу. Действовать следует только принятыми способами, одобренными кворумом Прискусов.</span></li>
+</ol>`
+        }
+      }
+    ],
+    views: [
+      { sect: { en: "The Camarilla", ru: "Камарилья" },
+        text: { en: "A Sabbat city is like a third-world country run by demon worshippers. Trust me – we’re doing the right thing hunting those bastards down.", ru: "Город Шабаша — это как страна третьего мира, которой правят демонопоклонники. Поверь мне — мы правильно делаем, что охотимся на этих ублюдков." } },
+      { sect: { en: "The Anarchs", ru: "Анархи" },
+        text: { en: "They dress up blood bonds and religious fanaticism as “freedom.” Some of the newer recruits dig the violence and the bad boy attitude, but I see what’s really going on.", ru: "Они выдают Узы Крови и религиозный фанатизм за «свободу». Некоторым новичкам нравятся насилие и повадки плохих парней, но я-то вижу, что там на самом деле происходит." } },
+      { sect: { en: "The Independents", ru: "Независимые" },
+        text: { en: "One day they’re your friend, and the next they’re trying to rip your face off because you said the wrong thing. If you have to play ball with the Sabbat, play hard or go home.", ru: "Сегодня они тебе друзья, а завтра пытаются содрать с тебя лицо, потому что ты сказал что-то не то. Если уж приходится иметь дело с Шабашем, играй всерьёз или не играй вовсе." } }
+    ]
+  },
+  {
+    id: 'anarchs',
+    name: { en: "The Anarch Movement", ru: "Движение Анархов" },
+    strongholds: { en: "Los Angeles, San Diego, San Francisco", ru: "Лос-Анджелес, Сан-Диего, Сан-Франциско" },
+    summary: { en: "The Anarch Movement is localized and sporadic, without any real central organization outside the individual cities where it establishes itself. In fact, the Camarilla considers the “Anarchs” under its own purview. The central tenet of the Anarchs is that rule by elders is an outmoded concept, and that Kindred domains should be governed by merit, with a fundamental respect for the individual Kindred. Effectively, the Movement seeks to redistribute the power in domains from the hands of the old elite into a more equitable arrangement. While this may seem modern and reasonable, that’s not how Kindred society works in most domains, and those who already benefit from consolidated power find the idea laughable at best and treasonous at worst. As well, many Anarchs style themselves as revolutionaries, willing to do whatever it takes to strip power from the corrupt old guard who hoard it. These are no utopian domains of happy Kindred-kine relationships. These are petty kingdoms ruled by individual undead lords of whatever territory they can seize.", ru: "Движение Анархов локально и разрозненно, у него нет настоящей центральной организации за пределами отдельных городов, где оно утвердилось. Более того, Камарилья считает «Анархов» подвластными себе. Главный принцип Анархов — правление старейшин отжило своё, и доменами Сородичей следует управлять по заслугам, с основополагающим уважением к каждому отдельному Сородичу. По сути, Движение стремится перераспределить власть в доменах из рук старой элиты в более справедливое устройство. Хотя это может показаться современным и разумным, в большинстве доменов общество Сородичей устроено иначе, и те, кто уже пользуется сосредоточенной властью, находят эту идею в лучшем случае смехотворной, а в худшем — изменнической. К тому же многие Анархи мнят себя революционерами, готовыми на всё, чтобы отнять власть у продажной старой гвардии, которая её копит. Это не утопические домены, где Сородичи и смертные живут в счастливом согласии. Это мелкие королевства, которыми правят отдельные владыки не-мёртвых на тех территориях, какие им удалось захватить." },
+    description: {
+      en: `<p>Nominally a faction within the Camarilla, most “Anarchs” are still under the authority of the Ivory Tower. The Camarilla would say that the Anarchs are under the protection of the Sect, while the Anarchs would likely call it oppression. Still, many in the Anarch Movement understand the usefulness of the structure, with only the most radical calling for total withdrawal from the Camarilla. The Anarchs seek to change the Ivory Tower from within, turning it into the benevolent Kindred society it so often claims to be.</p>
+<p>What needs to change? Ask twelve Anarchs, and you’ll get thirteen different answers. They agree that change needs to happen, but they aren’t collectively committed to any particular plan. Common threads pop up, such as the redistribution of power from the elders to all vampires, and for political authority to be based on merit rather than age. Whether those changes come through passionate debate in Elysium or guerrilla action against specific elders, however, depends on the Anarch in question. Unlike the Sabbat who rebel because vampires should be superior, the Movement’s goals are at least nominally egalitarian.</p>
+<p>Naturally, it’s that very sense of equality that makes the Anarch Movement so dangerous to vampire society. This resistance to change isn’t unique to the Camarilla; elders in the Sabbat or the independent Clans have just as little desire to relinquish their power, and ancillae have worked equally hard to be next in line for the elders’ station. If the Anarch rhetoric takes hold, all that work will have been for nothing. So it’s not surprising that Anarchs spend much of their time frustrated, and they tend to adopt a siege mentality.</p>
+<p>Despite their integration within the Camarilla, the Anarch Movement is essentially a Sect, although they don’t have the level of organization that would keep them from being on the same level as the Camarilla, Sabbat, or the independent Clans. The only thing that unifies them is that they know what they don’t want to be. That’s helpful as a rallying call, but doesn’t work well as an organizational chart. Moreover, structure quickly leads to stagnation, and that’s exactly what the Anarchs are against.</p>
+<p>That doesn’t mean that Anarchs are against organization, however. Despite their name, not all Anarchs are actually anarchists; many seek to change the Camarilla or the Sabbat into some sort of new structure, usually based on mortal governmental ideas. Most of these structures tend to revolve around some form of democracy, but variations of neo-feudalism and even fascism have been tried (with varying success) throughout the Movement. One of the few things that Anarchs seem to agree on is that at some point there needs to be someone at the top, and that vampire is commonly called the <a href="sects.html#anarchs/baron">Baron</a>.</p>
+<p>But it’s only been recently that the Anarchs have been able to have any kind of common identity. After the Second Anarch Revolt in 1944 that led to the creation of the Anarch Free State in California, the Revolutionary Council decided to adopt a set of principles of self-governance for the Free State before dissolving itself — the “Status Perfectus,” or “The Perfect State.” This was a revolutionary document, the first to state the Anarch dream clearly and unequivocally in modern times. It called on Anarchs everywhere to protect one another, regardless of Clan affiliation. It promised a Kindred nation free of political oppression and elder prejudice, and swore to extend that freedom to all Kindred everywhere. They declared that free will, or “libertas,” is an inherent part of Kindred spiritual nature, and that all vampires must work to free themselves from the forces that would rob them of their libertas. Some Anarchs disagree with parts or the whole of the Status Perfectus, but it has proved to be a massively influential document for the Movement, and the closest the Sect has had to a unifying set of principles.</p>
+<p>Regardless, what the Anarchs lack in organization, they more than make up in passion. From the most in-your-face angry neonate punk to the most eloquent and soft-spoken intellectual, Anarchs are collectively driven, which provides a momentum that most Kindred simply aren’t used to. Even more terrifying to most vampires, the Anarchs appear to actually believe in what they say. Elders try to pass it off as naiveté or inexperience with the Jyhad, but these young vampires seem to accomplish things that centuries of manipulation and power couldn’t do. And change terrifies those in power.</p>
+<p>The Anarch Revolt from centuries ago is flaring back up in the modern nights, and many Anarchs think the time has come for them to take the night back.</p>`,
+      ru: `<p>Движение Анархов номинально является фракцией внутри Камарильи, и большинство «Анархов» по-прежнему подчиняются власти Башни из Слоновой Кости. Камарилья сказала бы, что Анархи находятся под защитой секты, а сами Анархи, скорее всего, назвали бы это угнетением. И всё же многие в Движении Анархов понимают пользу этой структуры, и лишь самые радикальные призывают полностью выйти из Камарильи. Анархи стремятся изменить Башню из Слоновой Кости изнутри, превратив её в то благожелательное общество Сородичей, каким она так часто себя называет.</p>
+<p>Что нужно изменить? Спросите двенадцать Анархов — и получите тринадцать разных ответов. Они согласны, что перемены необходимы, но сообща не придерживаются никакого определённого плана. Общие мотивы всё же встречаются: например, перераспределение власти от старейшин ко всем вампирам и политическая власть, основанная на заслугах, а не на возрасте. Но придут ли эти перемены через страстные дебаты в Элизиуме или через партизанские вылазки против конкретных старейшин — зависит от самого Анарха. В отличие от Шабаша, который бунтует потому, что считает вампиров высшими существами, цели Движения хотя бы на словах эгалитарны.</p>
+<p>Естественно, именно это стремление к равенству и делает Движение Анархов столь опасным для общества вампиров. Такое сопротивление переменам свойственно не одной Камарилье: старейшины Шабаша или независимых кланов так же мало желают поступаться властью, а анциллы так же усердно трудились, чтобы стать следующими в очереди на место старейшин. Если риторика Анархов возьмёт верх, все эти труды пойдут прахом. Неудивительно, что Анархи большую часть времени пребывают в досаде и склонны к осадному мышлению.</p>
+<p>Несмотря на свою встроенность в Камарилью, Движение Анархов по сути является сектой, хотя ему и не хватает организованности, чтобы стоять на одном уровне с Камарильей, Шабашем или независимыми кланами. Единственное, что объединяет Анархов, — они знают, кем быть не хотят. Как боевой клич это полезно, но как организационная схема работает плохо. К тому же структура быстро ведёт к застою, а именно против застоя Анархи и выступают.</p>
+<p>Это, впрочем, не значит, что Анархи против организации. Вопреки названию, не все Анархи на самом деле анархисты; многие стремятся преобразовать Камарилью или Шабаш в некую новую структуру, обычно основанную на идеях смертных о государственном устройстве. Большинство таких структур так или иначе строится вокруг демократии, но в Движении пробовали (с переменным успехом) и разновидности неофеодализма, и даже фашизм. Одно из немногого, в чём Анархи, похоже, согласны, — в какой-то момент наверху всё же должен кто-то быть, и такого вампира обычно называют <a href="sects.html#anarchs/baron">Бароном</a>.</p>
+<p>Но лишь недавно у Анархов появилось хоть какое-то общее самосознание. После Второго Восстания Анархов в 1944 году, которое привело к созданию Свободного Государства Анархов в Калифорнии, Революционный Совет перед самороспуском решил принять для Свободного Государства свод принципов самоуправления — «Status Perfectus», или «Совершенное Государство». Это был революционный документ, впервые в новое время ясно и недвусмысленно выразивший мечту Анархов. Он призывал Анархов повсюду защищать друг друга независимо от клановой принадлежности. Он обещал народ Сородичей, свободный от политического гнёта и предрассудков старейшин, и клялся распространить эту свободу на всех Сородичей повсюду. Его авторы провозгласили, что свобода воли, или «libertas», — неотъемлемая часть духовной природы Сородичей и что все вампиры должны стремиться освободиться от сил, которые хотят лишить их libertas. Некоторые Анархи не согласны с частью Status Perfectus или с ним целиком, но этот документ оказал огромное влияние на Движение и ближе всего подошёл к тому, чтобы стать единым сводом принципов секты.</p>
+<p>Как бы то ни было, недостаток организованности Анархи с лихвой восполняют страстью. От самого вызывающего, злого неоната-панка до самого красноречивого и негромкого интеллектуала — всех Анархов несёт общий порыв, и это даёт им напор, к которому большинство Сородичей попросту не привыкли. Что ещё страшнее для большинства вампиров, Анархи, похоже, действительно верят в то, что говорят. Старейшины пытаются списать это на наивность или неопытность в Джихаде, но эти молодые вампиры, кажется, добиваются того, чего не смогли добиться века манипуляций и власти. А перемены пугают тех, кто у власти.</p>
+<p>Восстание Анархов, случившееся много веков назад, в современные ночи разгорается вновь, и многие Анархи считают, что пришло время вернуть себе ночь.</p>`
+    },
+    clans: { en: "Any (predominantly Brujah, Gangrel, Caitiff)", ru: "Любые (преимущественно Бруха, Гангрел, Каитифф)" },
+    positions: [
+      {
+        title: { en: "Baron", ru: "Барон" },
+        desc: { en: "Much of Anarch philosophy decries the tyranny of Princes, but despite their name, the Anarchs often recognize that leadership in a domain is necessary. Thus, the Baron: a Prince in all but name and reputation. Many Barons take great pains to avoid Camarilla-style autocracy, but power can corrupt even the most zealous freedom fighter. A Baron forever straddles a fine line between being a wise leader and a power-mad autocrat, and the impractical nature of revolutionary ideology dooms many of them when the nightly affairs of the domain need attention.", ru: "Значительная часть философии Анархов осуждает тиранию Князей, но, вопреки своему названию, Анархи нередко признают, что домену необходимо руководство. Отсюда и Барон: Князь во всём, кроме названия и репутации. Многие Бароны изо всех сил стараются избегать самовластия в духе Камарильи, но власть способна развратить даже самого ревностного борца за свободу. Барон вечно балансирует на тонкой грани между мудрым лидером и обезумевшим от власти самодуром, и непрактичность революционной идеологии губит многих из них, когда повседневные дела домена требуют внимания." }
+      }
+    ],
+    sections: [
+      {
+        title: { en: "Practices", ru: "Обычаи" },
+        content: {
+          en: `<p>Some Kindred mistakenly think of the Anarch Movement as just a collection of newly-Embraced Brujah raging against their betters. They are often surprised to learn just how cosmopolitan the Sect really is. For every loud, brash neonate that wants to tear everything down, there’s a sober, thoughtful ancilla committed to the Movement’s ideals. The Anarchs wouldn’t have lasted as long as they have if they were all rebels without a clue, or if they were only a handful of Clans wrapped up in their passions. Diversity, the very thing that causes such disorganization, is also one of the greatest strengths of the Movement.</p>
+<p>Unfortunately vampires often default to establishing dominance among themselves, and such a diverse collection of Cainites needs something to help show the pecking order. For Kindred bent on proving that merit should be the guiding principle of vampire governance, status is not only an incompatible concept, but actively offensive to some Anarchs. Instead, Anarchs rely on whether they have personally heard of another Anarch, instead of what some other vampire said was important. As a result, the Status Background for Anarchs relies on reputation: a combination of self-promotion, word-of-mouth, and outright braggadocio that gets the Anarch recognized both inside and out of his own barony. It doesn’t correspond to a political title or a measure of authority — there are untitled vampires (such as the notorious prankster Smiling Jack) with a universally higher reputation than Kindred who claim the title of Baron. Whether this recognition confers respect or disdain is a secondary concern; as Oscar Wilde said, “There is only one thing in life worse than being talked about, and that is not being talked about.”</p>`,
+          ru: `<p>Некоторые Сородичи ошибочно считают Движение Анархов всего лишь сборищем недавно обращённых Бруха, бунтующих против старших. Обычно они удивляются, узнав, насколько на самом деле космополитична эта секта. На каждого громкого, наглого неоната, который хочет всё снести, приходится трезвый, вдумчивый анцилла, преданный идеалам Движения. Анархи не продержались бы так долго, будь они все бунтарями без царя в голове или будь они лишь горсткой кланов, поглощённых своими страстями. Разнообразие — то самое, что порождает такую неорганизованность, — одновременно и одна из главных сил Движения.</p>
+<p>К сожалению, вампиры по привычке стремятся установить между собой иерархию, и столь пёстрому собранию Каинитов нужно что-то, что покажет, кто есть кто. Для Сородичей, стремящихся доказать, что главным принципом правления вампиров должны быть заслуги, статус — понятие не только несовместимое с этим, но для некоторых Анархов и откровенно оскорбительное. Поэтому Анархи судят о другом Анархе по тому, слышали ли они о нём лично, а не по тому, что какой-то другой вампир назвал важным. В итоге Предыстория «Статус» у Анархов отражает репутацию: сочетание саморекламы, сарафанного радио и откровенного бахвальства, благодаря которому Анарха узнают и в его собственном баронстве, и за его пределами. Она не соответствует политическому титулу или мере власти — есть вампиры без титулов (например, печально известный шутник Улыбчивый Джек), чья репутация повсеместно выше, чем у Сородичей, носящих титул Барона. Вызывает ли эта известность уважение или презрение — вопрос второстепенный; как сказал Оскар Уайльд, «Есть только одна вещь на свете хуже, чем когда о тебе говорят, — это когда о тебе не говорят».</p>`
+        }
+      },
+      {
+        title: { en: "Games and Pranks", ru: "Игры и розыгрыши" },
+        content: {
+          en: `<p>Unlike the blood-splattered games that the Sabbat use as part of their ritae or the forced civility of Elysium, the Anarchs genuinely like to have fun and joke with each other. They believe that Kindred existence shouldn’t be all backstabbing and bloodletting, but rather about enjoying each night to the fullest. Sabbat fiends consider this idea to be a disgusting show of humanity while Camarilla cynics believe it to be the folly of youth, but the Anarchs don’t care. They frequently play games and pull pranks on each other (and on other unsuspecting Kindred), both as tests of courage and as a way to blow off some steam.</p>
+<p>Some Anarchs disapprove of the games and the pranks. They say it brings down the level of the discourse. They say it makes it harder for the Movement to be taken seriously. They say that these games and pranks are dangerous, and that they threaten the Masquerade. Worst of all, they say that they’re all just a waste of time, time better suited for bringing about the glorious revolution of vampire society. And sure, playing tag with 9mm pistols is pretty dangerous, even if you tell everyone not to aim for the head. Baiting elders in Elysium into frenzy probably is making it harder for the Baron to conduct his debate with the local Prince. Staging accidents and pretending to be a corpse around a mortal likely is a hair away from breaking the Masquerade.</p>
+<p>But the young Anarchs say “Fuck it; eternity’s too short.” And so the games continue.</p>`,
+          ru: `<p>В отличие от забрызганных кровью игр, которые Шабаш устраивает в рамках своих ритаэ, и от вынужденной учтивости Элизиума, Анархи искренне любят повеселиться и подшутить друг над другом. Они считают, что существование Сородичей не должно сводиться к ударам в спину и кровопусканию, а должно состоять в том, чтобы наслаждаться каждой ночью сполна. Изверги Шабаша считают эту идею отвратительным проявлением человечности, а циники Камарильи — глупостью юности, но Анархам всё равно. Они часто играют в игры и разыгрывают друг друга (и других ничего не подозревающих Сородичей) — и чтобы проверить смелость, и чтобы выпустить пар.</p>
+<p>Некоторые Анархи не одобряют игры и розыгрыши. Они говорят, что это снижает уровень дискуссии. Они говорят, что из-за этого Движение труднее воспринимать всерьёз. Они говорят, что эти игры и розыгрыши опасны и угрожают Маскараду. А хуже всего, они говорят, что всё это — пустая трата времени, которое лучше употребить на то, чтобы приблизить славную революцию общества вампиров. И да, играть в салочки с 9-миллиметровыми пистолетами довольно опасно, даже если всех предупредить не целиться в голову. Доводить старейшин в Элизиуме до Безумия, пожалуй, и правда мешает Барону вести переговоры с местным Князем. А инсценировать несчастные случаи и притворяться трупом перед смертным — наверняка в шаге от нарушения Маскарада.</p>
+<p>Но молодые Анархи отвечают: «Да пошло оно всё, вечность слишком коротка». И игры продолжаются.</p>`
+        }
+      }
+    ],
+    views: [
+      { sect: { en: "The Camarilla", ru: "Камарилья" },
+        text: { en: "They, at least, understand that their place is within the Ivory Tower, but their destabilizing influence can be a problem. Best to keep them quiet, one way or another.", ru: "Они хотя бы понимают, что их место — в Башне из Слоновой Кости, но их расшатывающее влияние может стать проблемой. Лучше заставить их молчать — так или иначе." } },
+      { sect: { en: "The Sabbat", ru: "Шабаш" },
+        text: { en: "They have the right idea, but they aren’t willing to give up their comfortable Humanity in order to go to the next step. There’s some potential recruitment material there, but they break easy.", ru: "Мыслят они в верном направлении, но не готовы отказаться от своей уютной Человечности, чтобы сделать следующий шаг. Есть среди них и годный материал для вербовки, но ломаются они легко." } },
+      { sect: { en: "The Independents", ru: "Независимые" },
+        text: { en: "We should all hold hands and be brothers? Hardly, young Cainite. My Clan had fought hard to stay outside of your Jyhad, and I will not give it up because you tell me I am not fair.", ru: "Нам всем взяться за руки и стать братьями? Едва ли, юный Каинит. Мой клан упорно боролся, чтобы остаться в стороне от вашего Джихада, и я не откажусь от этого лишь потому, что ты называешь меня несправедливым." } }
+    ]
+  },
+  {
+    id: 'independents',
+    name: { en: "The Independents", ru: "Независимые" },
+    strongholds: { en: "Alamut (Assamites), Cairo (Followers of Set), Venice (Giovanni), Kolkata (Ravnos)", ru: "Аламут (Ассамиты), Каир (Последователи Сета), Венеция (Джованни), Калькутта (Равнос)" },
+    summary: { en: "The Independent Clans often function like small-scale Sects themselves, with specific agendas in mind, though this is not always the case.", ru: "Независимые кланы нередко и сами действуют как маленькие секты со своими особыми целями, хотя так бывает не всегда." },
+    description: {
+      en: `<p>Over the past few centuries, the fatal dance between the Camarilla and the Sabbat has changed vampire society. Their bloody Jyhad has shaped the secret history of the world, destroying millions of mortal lives in the process. However, there are some Clans who witness both Sects tear at each other’s throats in the name of their ancient feud and decide that they would prefer to watch from the sidelines.</p>
+<p>These four lineages can claim their place as proper Clans, but share a strong disinterest in getting involved in the war between the Camarilla and the Sabbat. Granted, individual members of these Clans (usually younger Kindred) show up in the ranks of both Sects from time to time, but the elders of the independent Clans have their own goals in mind, goals that would conflict with allegiance or loyalty to a Sect.</p>
+<p>Of course, independent Kindred are vampires first and Clan members second; they don’t all possess mindless, unwavering devotion to the ideals of their Clan. Most of them focus on their personal goals first, whether or not they coincide with their Clan’s goals. This has the side-benefit of confusing outside Kindred even more, since it’s never clear whether a particular independent will act with their Clan’s interests in mind, their personal interests, or some hybrid of the two. (She may even pretend to serve one set of interests while secretly serving another.) Individual independents are always wildcards, with no set of laws or politics forcing them into a clear, defined path.</p>
+<p>At least, that’s the outside perspective.</p>
+<p>It’s believed that the elders of the independent Clans are active in greater numbers than those that dominate the Sects. One Clan has an Antediluvian that has been actively assisting their goals for centuries. Another seems to benefit from murdering other Kindred. The terrifying Methuselahs of a third are rumored to be waking and possibly organizing their childer for some terrible purpose. As for the fourth…</p>
+<p>Regardless of the rumors, the independents continue as if nothing is wrong, working with and against their Clans in the same measure as any Sect vampire. If they are indeed the pawns of their ancient masters, they act as if they are ignorant of it.</p>`,
+      ru: `<p>За последние несколько веков смертельный танец Камарильи и Шабаша изменил общество вампиров. Их кровавый Джихад определил тайную историю мира, унеся по пути миллионы жизней смертных. Однако есть кланы, которые смотрят, как обе секты рвут друг другу глотки во имя своей древней вражды, и решают, что предпочли бы наблюдать со стороны.</p>
+<p>Эти четыре рода вправе называться полноценными кланами, но их объединяет стойкое нежелание ввязываться в войну между Камарильей и Шабашем. Конечно, отдельные члены этих кланов (обычно молодые Сородичи) время от времени появляются в рядах обеих сект, но у старейшин независимых кланов свои цели — цели, которые не согласуются с союзом или верностью какой-либо секте.</p>
+<p>Разумеется, независимые Сородичи — прежде всего вампиры и лишь потом члены клана; далеко не все они слепо и беззаветно преданы идеалам своего клана. Большинство из них в первую очередь заботятся о личных целях, совпадают те с целями клана или нет. Попутно это ещё больше сбивает с толку посторонних Сородичей, ведь никогда не ясно, будет ли конкретный независимый действовать в интересах своего клана, в своих личных интересах или в некой их смеси. (Он может даже притворяться, что служит одним интересам, втайне служа другим.) Каждый независимый — тёмная лошадка: никакие законы или политика не вынуждают его следовать ясному, определённому пути.</p>
+<p>По крайней мере, так это выглядит со стороны.</p>
+<p>Считается, что старейшин независимых кланов действует больше, чем тех, что господствуют в сектах. Одному клану уже много веков деятельно помогает его Допотопный. Другой, похоже, извлекает выгоду из убийства других Сородичей. О третьем ходят слухи, что его ужасные Мафусаилы пробуждаются и, возможно, собирают своих потомков ради какой-то страшной цели. Что же до четвёртого…</p>
+<p>Несмотря на слухи, независимые продолжают жить так, будто ничего не происходит, работая и на свои кланы, и против них в той же мере, что и любой вампир из секты. Если они и вправду пешки своих древних хозяев, то ведут себя так, будто ничего об этом не знают.</p>`
+    },
+    clans: { en: "Assamite, Followers of Set, Giovanni, Ravnos", ru: "Ассамиты, Последователи Сета, Джованни, Равнос" },
+    positions: [],
+    sections: [
+      {
+        title: { en: "The Clans", ru: "Кланы" },
+        content: {
+          en: `<p>The independent Clans have almost nothing in common except their unwillingness to join a Sect en masse. Each Clan has a different role in the Jyhad, and each pursues its own goals. Standing apart even from each other, they keep their own laws outside of those of the Sects.</p>
+<h4>The Assamites</h4>
+<p>The Assamites (who call themselves the Children of Haqim) are a Clan of murderous vampires. For many years they acted as independent assassins, contracted by the Sects (or anyone who gave them blood) to murder targets. Of all the independents, the Assamites are the most feared, both for their role as assassins and the rumors of their thirst for the blood of elders.</p>
+<p>Although they have traditionally acted as mercenary assassins, in the modern nights some of the Children of Haqim question whether an allegiance with one of the Sects might not be more beneficial for them. Ultimately, however, most Assamites follow the will and the orders of Alamut, their ancestral stronghold, as well as their own internal laws, known collectively as the Laws of Haqim. The most loyal of the Assamites believe that other vampires are a plague that needs to be exterminated, while others claim that individual Kindred need to be judged (and perhaps killed) based on their own sins, not merely because they are vampires.</p>
+<p>For more on the Assamites, see <a href="clans.html#assamite">Assamite on the Clans page</a>.</p>
+<h4>The Followers of Set</h4>
+<p>The Followers of Set have different reasons for refusing to join a Sect. They consider themselves to be part of something much older than either the Camarilla or the Sabbat, and dismiss the idea that goals established since antiquity should be cast aside merely because some vampires started calling themselves by a new name a few centuries ago. They claim that their faith dates back to the very start of civilization, and that this ancient trust is far more important than politics.</p>
+<p>That doesn’t mean that the Setites aren’t above playing the mercenary between the Sects. Their Clan lives and worships in secret places, and this gives them access to dark favors and a wealth of knowledge that they can offer to any vampire willing to pay the right price. Many Kindred know the trap that dealing with the Setites entails, and yet time and again Cainites come to them, each time swearing that it will be the last. Each favor traded or addiction fulfilled brings the Setites one step closer to their ultimate goal: the resurrection of Set himself.</p>
+<p>For more on the Followers of Set, see <a href="clans.html#followers-of-set">Followers of Set on the Clans page</a>.</p>
+<h4>The Giovanni</h4>
+<p>The Giovanni are a Clan in multiple senses — not only do they share common vampiric blood, but most of their new Embraces come from the mortal descendants of other Clan members as well. The Necromancers are known to pursue two goals — learning the secrets of the dead and acquiring mortal power and wealth — both of which help their Clan as a whole. Only a few trusted elders know that their founder, Augustus Giovanni, seeks to use the knowledge and power of the Clan to destroy the Shroud that separates the realm of the dead from this world.</p>
+<p>As such, the Giovanni don’t have any need for Sects. They survived the past several centuries all on their own; they don’t need protection from the mortals through any flimsy Masquerade. They have their own family to act as allies, resources, and internal enforcement, so they don’t need help. What can membership in a Sect give to them that they can’t already get through deals, trading, and occasional espionage? They have a Promise that keeps them from interfering in the affairs of the Camarilla (and vice versa), but overall the Giovanni are extremely self-sufficient and stand totally outside the authority of the Sects. That, combined with their mastery of Necromancy, makes many vampires very, very nervous.</p>
+<p>For more on the Giovanni, see <a href="clans.html#giovanni">Giovanni on the Clans page</a>.</p>
+<h4>The Ravnos</h4>
+<p>The Ravnos are masters of illusion, compelled by their blood to indulge in vice. Their primary allegiance is to themselves, though some consider their Clan to be almost as important. Compared to the other independent Clans they are very loosely organized: partially due to their diaspora all over the world, and partially due to a very un-vampire like wanderlust that pervades the Ravnos. They travel to Camarilla and Sabbat cities alike, where most Princes and Archbishops have learned that it is better to let them pass through than to deal with the headaches that come from trying to prevent them from entering.</p>
+<p>As such, the Ravnos are completely indifferent to the politics of the Sects, or indeed to politics of any kind. Many outside observers consider the Ravnos to be too chaotic to have a meaningful impact on the Jyhad as a whole – and the Ravnos nod their heads and continue doing what they want. The Clan believes that one day their Clan founder will awaken and destroy all of the other Antediluvians. Until that day, they wander without allegiance, and see no reason to change.</p>
+<p>For more on the Ravnos, see <a href="clans.html#ravnos">Ravnos on the Clans page</a>.</p>`,
+          ru: `<p>У независимых кланов почти нет ничего общего, кроме нежелания целиком вступать в какую-либо секту. У каждого клана своя роль в Джихаде, и каждый преследует собственные цели. Держась особняком даже друг от друга, они соблюдают собственные законы, а не законы сект.</p>
+<h4>Ассамиты</h4>
+<p>Ассамиты (которые называют себя Детьми Хакима) — клан вампиров-убийц. Много лет они действовали как независимые ассасины, которых секты (или любой, кто платил им кровью) нанимали для убийств. Из всех независимых Ассамитов боятся больше всего — и из-за их ремесла наёмных убийц, и из-за слухов об их жажде крови старейшин.</p>
+<p>Хотя традиционно они были наёмными убийцами, в современные ночи некоторые Дети Хакима задаются вопросом, не будет ли союз с одной из сект для них выгоднее. Но в конечном счёте большинство Ассамитов следуют воле и приказам Аламута, своей родовой твердыни, а также собственным внутренним законам, известным под общим названием Законы Хакима. Самые преданные Ассамиты считают других вампиров чумой, которую нужно истребить, а другие утверждают, что каждого Сородича нужно судить (и, возможно, убить) за его собственные грехи, а не просто за то, что он вампир.</p>
+<p>Подробнее об Ассамитах см. <a href="clans.html#assamite">страницу клана</a>.</p>
+<h4>Последователи Сета</h4>
+<p>У Последователей Сета иные причины не вступать в секты. Они считают себя частью чего-то гораздо более древнего, чем Камарилья или Шабаш, и отвергают мысль, что цели, поставленные ещё в древности, следует отбросить лишь потому, что несколько веков назад какие-то вампиры начали называть себя по-новому. Они утверждают, что их вера восходит к самому началу цивилизации и что этот древний завет куда важнее политики.</p>
+<p>Это не значит, что Сетиты гнушаются ролью наёмников между сектами. Их клан живёт и молится в тайных местах, и это даёт им доступ к тёмным услугам и богатым знаниям, которые они готовы предложить любому вампиру, согласному заплатить нужную цену. Многие Сородичи знают, какой ловушкой оборачиваются сделки с Сетитами, и всё же Каиниты раз за разом приходят к ним, каждый раз клянясь, что это в последний раз. Каждая оказанная услуга и каждая утолённая зависимость приближают Сетитов к их конечной цели — воскрешению самого Сета.</p>
+<p>Подробнее о Последователях Сета см. <a href="clans.html#followers-of-set">страницу клана</a>.</p>
+<h4>Джованни</h4>
+<p>Джованни — клан во многих смыслах: их не только объединяет общая вампирская кровь, но и большинство новых Становлений приходится на смертных потомков других членов клана. Известно, что Некроманты преследуют две цели — постигать тайны мёртвых и приобретать власть и богатство в мире смертных, — и обе служат клану в целом. Лишь немногие доверенные старейшины знают, что основатель клана, Августус Джованни, стремится использовать знания и силу клана, чтобы уничтожить Саван, отделяющий царство мёртвых от этого мира.</p>
+<p>Поэтому Джованни не нужны секты. Последние несколько веков они выживали сами по себе; им не нужна защита от смертных в виде какого-то хлипкого Маскарада. У них есть собственная семья, которая служит им союзниками, ресурсами и внутренней полицией, так что в помощи они не нуждаются. Что может дать им членство в секте такого, чего они не могут получить сделками, торговлей и время от времени шпионажем? Их связывает Обещание, не позволяющее им вмешиваться в дела Камарильи (и наоборот), но в целом Джованни чрезвычайно самодостаточны и стоят полностью вне власти сект. Это, вкупе с их мастерством в Некромантии, очень, очень тревожит многих вампиров.</p>
+<p>Подробнее о Джованни см. <a href="clans.html#giovanni">страницу клана</a>.</p>
+<h4>Равнос</h4>
+<p>Равнос — мастера иллюзий, которых собственная кровь вынуждает предаваться пороку. Прежде всего они верны самим себе, хотя некоторые считают свой клан почти столь же важным. По сравнению с другими независимыми кланами они очень слабо организованы — отчасти из-за своего рассеяния по всему миру, отчасти из-за совершенно не свойственной вампирам тяги к странствиям, которая пронизывает весь клан. Они бывают и в городах Камарильи, и в городах Шабаша, где большинство Князей и Архиепископов усвоили, что лучше пропустить их, чем мучиться с головной болью, пытаясь их не впустить.</p>
+<p>Поэтому Равнос совершенно безразличны к политике сект, да и к политике вообще. Многие сторонние наблюдатели считают Равнос слишком хаотичными, чтобы всерьёз влиять на Джихад в целом, — а Равнос кивают и продолжают делать что хотят. Клан верит, что однажды его основатель пробудится и уничтожит всех остальных Допотопных. А до того дня Равнос странствуют, не храня ни перед кем верности, и не видят причин что-то менять.</p>
+<p>Подробнее о Равнос см. <a href="clans.html#ravnos">страницу клана</a>.</p>`
+        }
+      }
+    ],
+    views: [
+      { sect: { en: "The Camarilla", ru: "Камарилья" },
+        text: { en: "They are clearly up to something. A trickle of these “independent” Kindred end up joining the Ivory Tower, but too many more do as they will, with no laws or society to contain them. They cannot stand up to us on their own, but they are powerful enough to shift the balance of things.", ru: "Они явно что-то затевают. Тонкий ручеёк этих «независимых» Сородичей в итоге вливается в Башню из Слоновой Кости, но куда больше их поступают как вздумается, и нет ни законов, ни общества, которые бы их сдерживали. В одиночку им против нас не выстоять, но они достаточно сильны, чтобы нарушить равновесие." } },
+      { sect: { en: "The Sabbat", ru: "Шабаш" },
+        text: { en: "These Clans claim that they’re free? Bullshit. They’re just as much the puppets of the Antediluvians as the Camarilla. No point trying to kill a Giovanni in his mansion or a Setite in his temple, but when the world ends, they’ll fall just like everyone else.", ru: "Эти кланы утверждают, что они свободны? Чушь собачья. Они такие же марионетки Допотопных, как и Камарилья. Нет смысла пытаться убить Джованни в его особняке или Сетита в его храме, но когда миру придёт конец, они падут, как и все остальные." } },
+      { sect: { en: "The Anarchs", ru: "Анархи" },
+        text: { en: "These guys get it. They can stand outside the Jyhad, make their own plans, and people listen. That’s freedom, man. Too bad I can’t trust any of these fuckers as far as I could throw them.", ru: "Вот эти ребята всё понимают. Они могут стоять вне Джихада, строить собственные планы, и к ним прислушиваются. Вот это свобода, чувак. Жаль только, что ни одному из этих ублюдков нельзя доверять ни на грош." } }
+    ]
+  },
+  {
+    id: 'inconnu',
+    name: { en: "The Inconnu", ru: "Инконну" },
+    description: { en: "<p>The Inconnu is an enigmatic elder Sect about which little is known. Indeed, it seems less of a cogent Sect and more of a confederation of Kindred who seek the state of Golconda, a sort of redemptive transcendence of Damnation. The Sect rarely has more than one or two Kindred in any given domain, and territory acquisitions don’t appear to be part of its agenda. A few territories belong to prominent Inconnu, and thus the Sect may be said to be dominant in that domain, but in most cases of Inconnu presence, a “Monitor” takes up residence in another Sect’s domain to watch its affairs and pursue her own salvation. What the Sect formally wants — if anything — remains unknown, and speculation runs rampant as to their origin. Some believe that they are little more than a cult of would-be gods while others suspect that they are the remnants of an ancient Roman conspiracy that pre-dates the modern idea of Sects.</p>", ru: "<p>Инконну — загадочная секта старейшин, о которой известно немногое. По правде говоря, она похожа не столько на стройную секту, сколько на содружество Сородичей, стремящихся к Голконде — своего рода искупительному преодолению Проклятия. В каждом домене у секты редко бывает больше одного-двух Сородичей, и захват территорий, по-видимому, не входит в её планы. Несколько территорий принадлежат видным Инконну, и там секту можно назвать господствующей, но чаще всего присутствие Инконну выражается в том, что в домене другой секты поселяется «Наблюдатель», чтобы следить за его делами и искать собственного спасения. Чего секта формально хочет — если хочет чего-то вообще, — остаётся неизвестным, а о её происхождении ходит множество догадок. Одни считают её не более чем культом несостоявшихся богов, другие подозревают, что это остатки древнеримского заговора, который старше самой современной идеи сект.</p>" },
+    positions: [],
+    sections: [],
+    views: []
+  },
+  {
+    id: 'talmahera',
+    name: { en: "The Tal’Mahe’Ra", ru: "Тал’Махе’Ра" },
+    description: { en: "<p>The Tal’Mahe’Ra is a bizarre paranoid conspiracy of a Sect that spends little time in contact with the other factions of Kindred society. Very little is known about the “True Black Hand,” and some Kindred consider stories of its existence apocryphal. Its stronghold lies in the Underworld, the realm of the dead occupied by ghosts of things long lost to the modern world. Its mission seems to be one of shepherding and protecting the world toward an end only it understands. Their vision is similar to the First City as described in the Book of Nod. The Sect holds no cities in the physical world as its domains, though it maintains estates and other odd nexuses where it breeds ghoul servants and sends its agents forth into the world.</p>", ru: "<p>Тал'Махе'Ра — причудливая параноидальная секта-заговор, которая почти не соприкасается с другими фракциями общества Сородичей. Об «Истинной Чёрной Руке» известно очень мало, и некоторые Сородичи считают рассказы о её существовании апокрифами. Её твердыня находится в Подземном мире — царстве мёртвых, населённом призраками того, что давно утрачено для современного мира. Её миссия, судя по всему, — вести и оберегать мир на пути к цели, понятной лишь ей самой. Её видение сходно с Первым Городом, описанным в Книге Нод. В мире живых секта не владеет ни одним городом, хотя содержит поместья и другие странные узлы, где выращивает слуг-гулей и откуда рассылает своих агентов по миру.</p>" },
+    positions: [],
+    sections: [],
+    views: []
+  }
+];
+
+// ════════════════════════════════════════
+// STATE & RENDERING
+// ════════════════════════════════════════
+
+let currentLang = 'en';
+let currentSect = 'overview';
+
+function setLang(lang) {
+  currentLang = lang;
+  saveLang(lang);
+  document.querySelectorAll('.lang-toggle button').forEach(b => {
+    b.classList.toggle('active', b.textContent.trim() === lang.toUpperCase());
+  });
+  document.querySelectorAll('[data-en]').forEach(el => {
+    el.textContent = el.getAttribute('data-' + lang);
+  });
+  renderSidebar();
+  render();
+}
+
+function selectSect(id) {
+  currentSect = id;
+  vtmSetHash([id]);
+  renderSidebar();
+  render();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function renderSidebar() {
+  const lang = currentLang;
+  const sidebarList = document.getElementById('sidebarList');
+  sidebarList.innerHTML = SECTS.map(s => {
+    const active = s.id === currentSect ? ' active' : '';
+    return `<button class="sidebar-item${active}" onclick="selectSect('${s.id}')">${s.name[lang]}</button>`;
+  }).join('');
+
+  const mobileSelect = document.getElementById('mobileSelect');
+  mobileSelect.innerHTML = SECTS.map(s => {
+    const selected = s.id === currentSect ? ' selected' : '';
+    return `<option value="${s.id}"${selected}>${s.name[lang]}</option>`;
+  }).join('');
+}
+
+function render() {
+  const lang = currentLang;
+  const s = SECTS.find(s => s.id === currentSect);
+  if (!s) return;
+
+  let html = '';
+
+  const isTodo = t => !t || t.trim() === 'TODO' || t.trim() === '<p>TODO</p>';
+
+  // Header: title, strongholds, member clans
+  let meta = '';
+  if (s.strongholds) meta += `<div class="sect-meta-item">
+      <span class="sect-meta-label">${lang === 'en' ? 'Traditional Strongholds' : 'Традиционные оплоты'}</span>
+      <span class="sect-meta-value">${s.strongholds[lang]}</span>
+    </div>`;
+  if (s.clans) meta += `<div class="sect-meta-item">
+      <span class="sect-meta-label">${lang === 'en' ? 'Member Clans' : 'Кланы-Члены'}</span>
+      <span class="sect-meta-value">${vtmLinkNames(s.clans[lang], 'lineages')}</span>
+    </div>`;
+  html += `<div class="sect-header">
+    <div class="sect-title">${s.name[lang]}</div>
+    ${meta ? `<div class="sect-meta">${meta}</div>` : ''}
+  </div>`;
+
+  // Chapter One summary
+  if (s.summary) html += `<div class="sect-summary">${s.summary[lang]}</div>`;
+
+  // Description
+  if (!isTodo(s.description[lang])) html += `<div class="sect-block sect-desc">${s.description[lang]}</div>`;
+
+  // Positions (a 'TODO' description shows the title only)
+  if (s.positions.length > 0) {
+    html += `<div class="sect-block" data-slug="positions">
+      <h3>${lang === 'en' ? 'Positions & Titles' : 'Должности и Титулы'}</h3>
+      <div class="position-list">`;
+    s.positions.forEach(p => {
+      html += `<div class="position-item" data-slug="${vtmSlug(p.title.en)}">
+        <div class="position-title">${p.title[lang]}</div>
+        ${isTodo(p.desc[lang]) ? '' : `<div class="position-desc">${p.desc[lang]}</div>`}
+      </div>`;
+    });
+    html += `</div></div>`;
+  }
+
+  // Additional sections
+  s.sections.forEach(sec => {
+    html += `<div class="sect-block" data-slug="${vtmSlug(sec.title.en)}">
+      <h3>${sec.title[lang]}</h3>
+      ${sec.content[lang]}
+    </div>`;
+  });
+
+  // The View From Without
+  if (s.views && s.views.length) {
+    html += `<div class="sect-block">
+      <h3>${lang === 'en' ? 'The View From Without' : 'Взгляд со стороны'}</h3>
+      <div class="view-list">`;
+    s.views.forEach(v => {
+      html += `<div class="view-item"><span class="view-sect">${vtmLinkLabel(v.sect[lang])}</span><span class="view-text">${v.text[lang]}</span></div>`;
+    });
+    html += `</div></div>`;
+  }
+
+  document.getElementById('mainContent').innerHTML = html;
+}
+
+// Opens the sect named in the address: sects.html#sabbat, #camarilla/inner-circle, #sabbat/positions
+function openFromHash() {
+  const [id, part] = vtmHash();
+  if (!SECTS.some(s => s.id === id)) return false;
+  currentSect = id;
+  renderSidebar();
+  render();
+  vtmReveal(part ? document.querySelector(`#mainContent [data-slug="${part}"]`) : null);
+  return true;
+}
+
+setLang(getLang());
+openFromHash();
+vtmOnHash(openFromHash);
+</script>
+<div class="footer">
+  Vampire: The Masquerade © White Wolf Entertainment
+</div>
+</body>
+</html>
